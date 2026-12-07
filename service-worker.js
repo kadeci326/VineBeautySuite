@@ -1,4 +1,4 @@
-const CACHE_NAME = "vine-beautysuite-v2";
+const CACHE_NAME = "vine-beautysuite-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
