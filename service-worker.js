@@ -1,10 +1,13 @@
-const CACHE_NAME = "vine-beautysuite-v3";
+const CACHE_NAME = "vine-beautysuite-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./vine-admin.html",
   "./manifest.json",
   "./vine-admin-manifest.json",
-  "./vine-icon.svg"
+  "./vine-icon.svg",
+  "./vine-admin-icon-192.svg",
+  "./vine-admin-icon-512.svg"
 ];
 
 self.addEventListener("install", event => {
@@ -32,17 +35,16 @@ self.addEventListener("fetch", event => {
 
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  // Always ask the network for pages so sign-in and subscription status stay current.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(() => caches.match("./index.html"))
+      fetch(request).catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
     );
     return;
   }
 
-  // Cache only the app's static shell assets, never API or customer data.
   if (["style", "script", "image", "font"].includes(request.destination) ||
-      (url.pathname.endsWith("/manifest.json") || url.pathname.endsWith("/vine-admin-manifest.json"))) {
+      url.pathname.endsWith("/manifest.json") ||
+      url.pathname.endsWith("/vine-admin-manifest.json")) {
     event.respondWith(
       caches.match(request).then(cached => cached || fetch(request).then(response => {
         if (response.ok) {
