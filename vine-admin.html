@@ -494,7 +494,7 @@ button:disabled{
 
   <span class="admin-chip">Administrator</span>
 
-  <button class="btn btn-light" id="installAdminApp" type="button">Install Admin App</button>
+  <button class="btn btn-light" id="installAdminApp" type="button" onclick="installVineAdminApp()">Install Admin App</button>
 
   <button class="btn btn-primary"
    type="button"
@@ -747,19 +747,54 @@ button:disabled{
 <script>
 /* VINE ADMIN INSTALLATION */
 (function(){
-  var installButton = document.getElementById("installAdminApp");
   var installPrompt = null;
+  var installButton = document.getElementById("installAdminApp");
   var messageBox = document.getElementById("message");
 
   function showInstallHelp(){
     if (!messageBox) return;
     messageBox.innerHTML =
-      '<div class="notice"><strong>Install VINE Admin</strong><br>' +
-      'If you are using an Android phone, open this exact page in Google Chrome. ' +
-      'Tap the three dots (⋮) in Chrome, then choose <strong>Install app</strong> ' +
-      'or <strong>Add to Home screen</strong> and confirm. ' +
-      'If you are on iPhone, open the page in Safari, tap Share, then Add to Home Screen. ' +
-      'If the install option is missing, refresh the page and try again in the browser itself, not inside another app.</div>';
+      '<div class="notice"><strong>Install VINE Admin on your phone</strong><br>' +
+      '1. Open this page directly in Google Chrome (not inside WhatsApp or another app).<br>' +
+      '2. Tap Chrome menu ⋮ at the top right.<br>' +
+      '3. Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>' +
+      '4. Tap Install/Add to confirm. Then find <strong>VINE Admin</strong> in your phone app list.<br><br>' +
+      'If Chrome does not show either option, reload this page once and check the menu again.</div>';
+    messageBox.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+
+  window.addEventListener("beforeinstallprompt", function(event){
+    event.preventDefault();
+    installPrompt = event;
+    if (installButton) {
+      installButton.disabled = false;
+      installButton.textContent = "Install Admin App";
+    }
+  });
+
+  window.installVineAdminApp = async function(){
+    if (!installPrompt) {
+      showInstallHelp();
+      return;
+    }
+    try {
+      var promptEvent = installPrompt;
+      installPrompt = null;
+      await promptEvent.prompt();
+      var choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        installButton.textContent = "Installing...";
+      } else {
+        showInstallHelp();
+      }
+    } catch (error) {
+      console.error("VINE Admin installation prompt failed:", error);
+      showInstallHelp();
+    }
+  };
+
+  if (installButton) {
+    installButton.addEventListener("click", window.installVineAdminApp);
   }
 
   if ("serviceWorker" in navigator) {
@@ -770,44 +805,20 @@ button:disabled{
     });
   }
 
-  if (!installButton) return;
-
-  window.addEventListener("beforeinstallprompt", function(event){
-    event.preventDefault();
-    installPrompt = event;
-    installButton.textContent = "Install Admin App";
-  });
-
-  installButton.addEventListener("click", async function(){
-    if (!installPrompt) {
-      showInstallHelp();
-      return;
-    }
-    try {
-      installPrompt.prompt();
-      var choice = await installPrompt.userChoice;
-      installPrompt = null;
-      if (choice && choice.outcome === "accepted") {
-        installButton.textContent = "Installing...";
-      } else {
-        showInstallHelp();
-      }
-    } catch (error) {
-      console.error("VINE Admin installation prompt failed:", error);
-      showInstallHelp();
-    }
-  });
-
   window.addEventListener("appinstalled", function(){
-    installButton.textContent = "Admin App Installed";
-    installButton.disabled = true;
+    if (installButton) {
+      installButton.textContent = "Admin App Installed";
+      installButton.disabled = true;
+    }
   });
 
   if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
-    installButton.textContent = "Admin App Installed";
-    installButton.disabled = true;
+    if (installButton) {
+      installButton.textContent = "Admin App Installed";
+      installButton.disabled = true;
+    }
   }
-})();</script>
+})();
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
