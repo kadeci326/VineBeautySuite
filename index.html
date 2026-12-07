@@ -418,6 +418,7 @@
         <a href="#features">Features</a>
         <a href="#pricing">Pricing</a>
         <a href="login.html">Login</a>
+        <button type="button" class="btn btn-outline" id="installAppBtn" style="cursor:pointer;border-radius:9px;">Install App</button>
         <a href="register.html" class="btn btn-primary">Get Started</a>
     </nav>
 </header>
@@ -645,6 +646,41 @@
     <p>© 2026 VINE BeautySuite. All rights reserved.</p>
 </footer>
 
+
+
+<script>
+(function () {
+    let deferredInstallPrompt = null;
+    const installButton = document.getElementById("installAppBtn");
+    if (!installButton) return;
+
+    window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        installButton.textContent = "Install App";
+    });
+
+    installButton.addEventListener("click", async function () {
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            return;
+        }
+
+        if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+            alert("VINE BeautySuite is already installed on this device.");
+        } else {
+            alert("To install VINE BeautySuite:\n\nAndroid/Chrome: Open the browser menu (⋮) and choose Install app or Add to Home screen.\n\niPhone/iPad: Tap Share, then Add to Home Screen.\n\nComputer: Use the install icon in the browser address bar, if shown.");
+        }
+    });
+
+    window.addEventListener("appinstalled", function () {
+        installButton.textContent = "App Installed";
+        installButton.disabled = true;
+    });
+})();
+</script>
 
 <script>
 if ("serviceWorker" in navigator) {
