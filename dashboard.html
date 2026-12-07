@@ -1,0 +1,933 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14243d">
+    <title>VINE BeautySuite | Business Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <h2>VINE</h2>
+            <p>BEAUTYSUITE</p>
+            <small>BUSINESS MANAGEMENT</small>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <button class="nav-item active" data-page="dashboard">
+                <span>▦</span> Dashboard
+            </button>
+
+            <button class="nav-item" data-page="appointments">
+                <span>▣</span> Appointments
+            </button>
+
+            <button class="nav-item" data-page="customers">
+                <span>♙</span> Customers
+            </button>
+
+            <button class="nav-item" data-page="services">
+                <span>✦</span> Services
+            </button>
+
+            <button class="nav-item" data-page="staff">
+                <span>♧</span> Staff Management
+            </button>
+
+            <button class="nav-item" data-page="inventory">
+                <span>▤</span> Inventory
+            </button>
+
+            <button class="nav-item" data-page="sales">
+                <span>▧</span> Sales & Payments
+            </button>
+
+            <button class="nav-item" data-page="invoices">
+                <span>▣</span> Invoices & Receipts
+            </button>
+
+            <button class="nav-item" data-page="reports">
+                <span>▥</span> Reports
+            </button>
+
+            <button class="nav-item" data-page="settings">
+                <span>⚙</span> Settings
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>VINE BeautySuite</p>
+            <small>Beauty business. Brilliantly managed.</small>
+
+            <button class="btn btn-secondary"
+                style="width:100%;margin-top:15px"
+                onclick="vineLogout()">
+                Sign Out
+            </button>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <button id="menuToggle" class="menu-toggle">☰</button>
+
+                <div>
+                    <h2 id="pageTitle">Dashboard</h2>
+                    <p id="pageSubtitle">
+                        Welcome to your business overview.
+                    </p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <span id="todayDate"></span>
+                <div class="user-avatar">V</div>
+            </div>
+
+        </header>
+
+
+        <div class="content-wrapper">
+
+
+            <!-- ================= DASHBOARD ================= -->
+
+            <section class="page-section active" id="dashboard">
+
+                <div class="welcome-banner">
+                    <div>
+                        <span class="welcome-label">WELCOME TO VINE</span>
+                        <h1>Your business, beautifully managed.</h1>
+                        <p>
+                            Manage appointments, customers, services,
+                            payments and your entire beauty business.
+                        </p>
+                    </div>
+
+                    <div class="welcome-icon">✦</div>
+                </div>
+
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Business Overview</h2>
+                        <p>Here's what's happening in your business today.</p>
+                    </div>
+                </div>
+
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-icon pink">KSh</div>
+                        <p>Today's Sales</p>
+                        <h2 id="revenueStat">KSh 0.00</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon navy">▣</div>
+                        <p>Today's Appointments</p>
+                        <h2 id="appointmentStat">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon pink">♙</div>
+                        <p>Total Customers</p>
+                        <h2 id="customerStat">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon navy">♧</div>
+                        <p>Active Staff</p>
+                        <h2 id="staffStat">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon pink">↗</div>
+                        <p>Monthly Revenue</p>
+                        <h2 id="monthlyRevenueStat">KSh 0.00</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon navy">▦</div>
+                        <p>Upcoming Appointments</p>
+                        <h2 id="upcomingAppointmentStat">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon pink">✦</div>
+                        <p>Available Services</p>
+                        <h2 id="serviceStat">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon navy">!</div>
+                        <p>Low Stock Products</p>
+                        <h2 id="lowStockStat">0</h2>
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-grid">
+
+                    <div class="dashboard-panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Recent Appointments</h3>
+                                <p>Your latest customer bookings</p>
+                            </div>
+
+                            <button class="btn btn-secondary"
+                                onclick="showPage('appointments')">
+                                View All
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Service</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentAppointments">
+                                    <tr><td colspan="4">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+
+                    <div class="dashboard-panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Recent Sales</h3>
+                                <p>Latest recorded transactions</p>
+                            </div>
+
+                            <button class="btn btn-secondary"
+                                onclick="showPage('sales')">
+                                View All
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentSales">
+                                    <tr><td colspan="4">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Upcoming Appointments</h3>
+                            <p>Customers scheduled for upcoming visits</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Service</th>
+                                    <th>Staff</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="upcomingAppointments">
+                                <tr><td colspan="6">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ================= APPOINTMENTS ================= -->
+
+            <section class="page-section" id="appointments">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Appointments</h2>
+                        <p>Manage your salon and beauty bookings.</p>
+                    </div>
+
+                    <button class="btn btn-primary"
+                        onclick="addAppointment()">
+                        + New Appointment
+                    </button>
+                </div>
+
+                <div class="dashboard-panel">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Service</th>
+                                    <th>Staff</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status / Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="appointmentsTable">
+                                <tr><td colspan="6">Loading appointments...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ================= CUSTOMERS ================= -->
+
+            <section class="page-section" id="customers">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Customers</h2>
+                        <p>Build and manage your customer database.</p>
+                    </div>
+
+                    <button class="btn btn-primary"
+                        onclick="addCustomer()">
+                        + Add Customer
+                    </button>
+                </div>
+
+                <div class="dashboard-panel">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Customer Name</th>
+                                    <th>Phone Number</th>
+                                    <th>Visits</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="customersTable">
+                                <tr><td colspan="4">Loading customers...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ================= SERVICES ================= -->
+
+            <section class="page-section" id="services">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Services</h2>
+                        <p>Manage the services offered by your business.</p>
+                    </div>
+
+                    <button class="btn btn-primary"
+                        onclick="addService()">
+                        + Add Service
+                    </button>
+                </div>
+
+                <div class="services-grid" id="servicesGrid">
+                    <p>Loading services...</p>
+                </div>
+
+            </section>
+
+
+            <!-- ================= STAFF ================= -->
+
+            <section class="page-section" id="staff">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Staff Management</h2>
+                        <p>Manage your employees and team members.</p>
+                    </div>
+
+                    <button class="btn btn-primary"
+                        onclick="addStaff()">
+                        + Add Staff
+                    </button>
+                </div>
+
+                <div class="dashboard-panel">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employee Name</th>
+                                    <th>Role</th>
+                                    <th>Phone</th>
+                                    <th>Status / Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="staffTable">
+                                <tr><td colspan="4">Loading staff...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ================= INVENTORY ================= -->
+
+            <section class="page-section" id="inventory">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Inventory</h2>
+                        <p>Monitor your products, quantities and stock.</p>
+                    </div>
+
+                    <button class="btn btn-primary"
+                        onclick="addProduct()">
+                        + Add Product
+                    </button>
+                </div>
+
+                <div class="dashboard-panel">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Quantity</th>
+                                    <th>Selling Price</th>
+                                    <th>Status / Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="inventoryTable">
+                                <tr><td colspan="5">Loading inventory...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ================= SALES ================= -->
+
+            <section class="page-section" id="sales">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Sales & Payments</h2>
+                        <p>Track your business transactions.</p>
+                    </div>
+
+                    <button class="btn btn-primary"
+                        onclick="addSale()">
+                        + Record Sale
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <p>Total Recorded Sales</p>
+                        <h2 id="salesTotal">KSh 0.00</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Transactions</p>
+                        <h2 id="transactionCount">0</h2>
+                    </div>
+
+                </div>
+
+                <div class="dashboard-panel">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Payment Method</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="salesTable">
+                                <tr><td colspan="4">Loading sales...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ================= INVOICES ================= -->
+
+            <section class="page-section" id="invoices">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Invoices & Receipts</h2>
+                        <p>Create invoices and record customer payments.</p>
+                    </div>
+
+                    <button class="btn btn-primary"
+                        onclick="showInvoiceForm()">
+                        + Create Invoice
+                    </button>
+                </div>
+
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <p>Total Invoices</p>
+                        <h2 id="invoiceCount">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Paid Invoices</p>
+                        <h2 id="paidInvoiceCount">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Unpaid Invoices</p>
+                        <h2 id="unpaidInvoiceCount">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Outstanding Balance</p>
+                        <h2 id="invoiceOutstanding">KSh 0.00</h2>
+                    </div>
+
+                </div>
+
+
+                <!-- CREATE INVOICE FORM -->
+
+                <div class="dashboard-panel"
+                    id="invoiceFormPanel"
+                    style="display:none">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Create New Invoice</h3>
+                            <p>Enter the customer and invoice details.</p>
+                        </div>
+
+                        <button class="btn btn-secondary"
+                            type="button"
+                            onclick="hideInvoiceForm()">
+                            Close
+                        </button>
+                    </div>
+
+
+                    <form id="invoiceForm">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="invoiceCustomer">Customer</label>
+
+                                <select id="invoiceCustomer" required>
+                                    <option value="">Select customer</option>
+                                </select>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="invoiceDescription">
+                                    Description
+                                </label>
+
+                                <input type="text"
+                                    id="invoiceDescription"
+                                    placeholder="Service or product description"
+                                    required>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="invoiceQuantity">Quantity</label>
+
+                                <input type="number"
+                                    id="invoiceQuantity"
+                                    min="1"
+                                    value="1"
+                                    required>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="invoiceUnitPrice">
+                                    Unit Price (KSh)
+                                </label>
+
+                                <input type="number"
+                                    id="invoiceUnitPrice"
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="0.00"
+                                    required>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="invoiceDiscount">
+                                    Discount (KSh)
+                                </label>
+
+                                <input type="number"
+                                    id="invoiceDiscount"
+                                    min="0"
+                                    step="0.01"
+                                    value="0">
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="invoiceAmountPaid">
+                                    Amount Paid (KSh)
+                                </label>
+
+                                <input type="number"
+                                    id="invoiceAmountPaid"
+                                    min="0"
+                                    step="0.01"
+                                    value="0">
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="invoicePaymentMethod">
+                                    Payment Method
+                                </label>
+
+                                <select id="invoicePaymentMethod">
+                                    <option value="">Not specified</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="M-Pesa">M-Pesa</option>
+                                    <option value="Card">Card</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                </select>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="invoiceDueDate">Due Date</label>
+
+                                <input type="date" id="invoiceDueDate">
+                            </div>
+
+
+                            <div class="form-group full-width">
+                                <label for="invoiceNotes">Notes</label>
+
+                                <textarea id="invoiceNotes"
+                                    rows="3"
+                                    placeholder="Additional invoice notes..."></textarea>
+                            </div>
+
+                        </div>
+
+
+                        <div class="invoice-preview">
+                            <span>Invoice Total</span>
+                            <h2 id="invoiceTotalPreview">KSh 0.00</h2>
+                        </div>
+
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                Save Invoice
+                            </button>
+
+                            <button type="button"
+                                class="btn btn-secondary"
+                                onclick="hideInvoiceForm()">
+                                Cancel
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- INVOICE TABLE -->
+
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Invoice Records</h3>
+                            <p>View, print and manage your invoices.</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Invoice No.</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Paid</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="invoicesTable">
+                                <tr><td colspan="8">Loading invoices...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ================= REPORTS ================= -->
+
+            <section class="page-section" id="reports">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Business Reports</h2>
+                        <p>Review your business performance.</p>
+                    </div>
+                </div>
+
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <p>Total Customers</p>
+                        <h2 id="reportCustomers">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total Services</p>
+                        <h2 id="reportServices">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total Sales</p>
+                        <h2 id="reportSales">KSh 0.00</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total Appointments</p>
+                        <h2 id="reportAppointments">0</h2>
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-panel">
+                    <h3>Business Summary</h3>
+
+                    <p id="businessSummary">
+                        Your business report will appear here after loading.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- ================= SETTINGS ================= -->
+
+            <section class="page-section" id="settings">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Business Settings</h2>
+                        <p>Manage your business information.</p>
+                    </div>
+                </div>
+
+
+                <div class="dashboard-panel">
+
+                    <h3>Business Profile</h3>
+
+                    <p>Update your business details below.</p>
+
+                    <form onsubmit="event.preventDefault();saveSettings();">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="businessName">
+                                    Business Name
+                                </label>
+
+                                <input type="text"
+                                    id="businessName"
+                                    placeholder="Enter business name"
+                                    required>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="businessPhone">
+                                    Business Phone
+                                </label>
+
+                                <input type="tel"
+                                    id="businessPhone"
+                                    placeholder="Enter phone number">
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="businessType">
+                                    Business Type
+                                </label>
+
+                                <select id="businessType">
+                                    <option value="Salon">Salon</option>
+                                    <option value="Barbershop">Barbershop</option>
+                                    <option value="Beauty Parlour">Beauty Parlour</option>
+                                    <option value="Salon & Beauty Parlour">
+                                        Salon & Beauty Parlour
+                                    </option>
+                                    <option value="Combined Business">
+                                        Combined Business
+                                    </option>
+                                </select>
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                Save Business Settings
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <div class="dashboard-panel">
+                    <h3>About VINE BeautySuite</h3>
+
+                    <p>
+                        VINE BeautySuite helps salon owners, barbershops
+                        and beauty parlours manage their daily operations
+                        from one convenient platform.
+                    </p>
+
+                    <p>
+                        Beauty business. Brilliantly managed.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <footer class="app-footer">
+                <p>© 2026 VINE BeautySuite. All rights reserved.</p>
+                <small>Beauty business. Brilliantly managed.</small>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- SUPABASE AND VINE APPLICATION SCRIPTS -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script src="app.js"></script>
+<script src="whatsapp.js"></script>
+<script src="mpesa.js"></script>
+<script src="mpesa-history.js"></script>
+<script src="subscriptions.js"></script>
+
+
+<script>
+    async function vineLogout() {
+        const confirmed = confirm("Are you sure you want to sign out?");
+
+        if (!confirmed) return;
+
+        try {
+            if (window.vineSupabase) {
+                await window.vineSupabase.auth.signOut();
+            }
+
+            localStorage.removeItem("vineBusinessId");
+            window.location.replace("login.html");
+
+        } catch (error) {
+            alert("Could not sign out: " + error.message);
+        }
+    }
+</script>
+
+</body>
+</html>

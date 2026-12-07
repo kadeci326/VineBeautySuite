@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | VINE BeautySuite</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f1f5;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .register-card {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            padding: 32px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(20, 30, 60, 0.10);
+            box-sizing: border-box;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .brand h1 {
+            color: #d63384;
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        .brand p {
+            color: #64748b;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .register-card h2 {
+            color: #14213d;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            color: #334155;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce1e8;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #d63384;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 14px;
+            background: #d63384;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .register-btn:hover {
+            background: #b8256d;
+        }
+
+        .register-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            display: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #d63384;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-card">
+
+    <div class="brand">
+        <h1>VINE</h1>
+        <p>BeautySuite</p>
+    </div>
+
+    <h2>Create Your Business Account</h2>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <form id="registerForm">
+
+        <div class="form-group">
+            <label for="ownerName">Your Full Name</label>
+            <input type="text" id="ownerName" required
+                   placeholder="Enter your full name">
+        </div>
+
+        <div class="form-group">
+            <label for="businessName">Business Name</label>
+            <input type="text" id="businessName" required
+                   placeholder="e.g. VINE Beauty Studio">
+        </div>
+
+        <div class="form-group">
+            <label for="businessType">Business Type</label>
+            <select id="businessType" required>
+                <option value="">Select business type</option>
+                <option value="Salon">Salon</option>
+                <option value="Barbershop">Barbershop</option>
+                <option value="Beauty Parlour">Beauty Parlour</option>
+                <option value="Salon & Beauty Parlour">
+                    Salon & Beauty Parlour
+                </option>
+                <option value="Combined Business">
+                    Combined Business
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Business Phone Number</label>
+            <input type="tel" id="phone" required
+                   placeholder="e.g. 0712345678">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" required
+                   placeholder="Enter your email">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" required
+                   minlength="8" placeholder="At least 8 characters">
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" required
+                   minlength="8" placeholder="Repeat your password">
+        </div>
+
+        <button type="submit" class="register-btn" id="registerBtn">
+            Create Account
+        </button>
+
+    </form>
+
+    <div class="login-link">
+        Already have an account?
+        <a href="login.html">Login here</a>
+    </div>
+
+    <div class="tagline">
+        Beauty business. Brilliantly managed.
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+    const registerBtn = document.getElementById("registerBtn");
+
+    function showMessage(text, success = false) {
+        message.style.display = "block";
+        message.style.background = success ? "#dcfce7" : "#fee2e2";
+        message.style.color = success ? "#166534" : "#991b1b";
+        message.textContent = text;
+    }
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const ownerName = document.getElementById("ownerName").value.trim();
+        const businessName = document.getElementById("businessName").value.trim();
+        const businessType = document.getElementById("businessType").value;
+        const phone = document.getElementById("phone").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+        if (password !== confirmPassword) {
+            showMessage("Your passwords do not match.");
+            return;
+        }
+
+        if (password.length < 8) {
+            showMessage("Your password must have at least 8 characters.");
+            return;
+        }
+
+        if (!window.vineSupabase) {
+            showMessage("VINE could not connect to its database. Check supabase-config.js.");
+            return;
+        }
+
+        registerBtn.disabled = true;
+        registerBtn.textContent = "Creating account...";
+
+        try {
+            const { data, error } = await window.vineSupabase.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    data: {
+                        owner_name: ownerName,
+                        business_name: businessName,
+                        business_type: businessType,
+                        business_phone: phone
+                    }
+                }
+            });
+
+            if (error) throw error;
+
+            if (data.session) {
+                showMessage(
+                    "Your account has been created! Your email is verified. You can now continue to login.",
+                    true
+                );
+            } else {
+                showMessage(
+                    "Registration successful! Please check your email and click the confirmation link. After confirming, return here and log in.",
+                    true
+                );
+            }
+
+            form.reset();
+
+        } catch (error) {
+            showMessage(error.message || "Registration failed. Please try again.");
+        } finally {
+            registerBtn.disabled = false;
+            registerBtn.textContent = "Create Account";
+        }
+    });
+</script>
+
+</body>
+</html>

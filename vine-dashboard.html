@@ -1,0 +1,519 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14243d">
+<title>VINE BeautySuite | Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+:root{--navy:#14243d;--navy2:#203653;--pink:#e889ae;--pinkdark:#d66a91;--light:#fff0f5;--bg:#f7f8fc;--text:#263449;--muted:#8993a4;--border:#edf0f5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+button{cursor:pointer;font-family:inherit}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:var(--navy);color:white;padding:25px 17px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:20}
+.brand{padding:5px 12px 30px}.brand h2{font-size:24px;letter-spacing:2px}.brand span{color:var(--pink);font-size:11px;letter-spacing:3px}
+.business-label{font-size:10px;color:#aebbd0;margin:0 12px 12px;letter-spacing:1px}
+.nav-item{border:0;background:transparent;color:#c5cede;width:100%;padding:13px 14px;border-radius:9px;display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:5px;font-size:14px}
+.nav-item:hover,.nav-item.active{background:var(--pink);color:white}
+.nav-item .ico{width:20px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto}.owner-card{padding:15px 12px;border-top:1px solid #ffffff20;margin-top:15px}
+.owner-card strong{display:block;font-size:13px}.owner-card small{color:#aebbd0;font-size:11px}
+.logout{margin-top:13px;color:#ffd5e3}
+.main{margin-left:250px;width:calc(100% - 250px);padding:28px 32px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:15px}
+.topbar h1{font-size:25px;color:var(--navy)}.topbar p{font-size:13px;color:var(--muted);margin-top:6px}
+.date-label{background:white;border:1px solid var(--border);padding:11px 14px;border-radius:9px;font-size:12px}
+.menu-btn{display:none;border:0;background:var(--navy);color:white;padding:10px;border-radius:8px}
+.page-section{display:none}.page-section.active{display:block}
+.welcome{background:linear-gradient(115deg,#14243d,#304c70);border-radius:16px;padding:27px;color:white;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.welcome h2{font-size:22px;margin-bottom:8px}.welcome p{color:#d3dbea;font-size:13px;line-height:1.6}.welcome-mark{font-size:55px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:25px}
+.stat-card{background:white;padding:20px;border-radius:13px;box-shadow:0 5px 22px #14243d0f}
+.stat-top{display:flex;justify-content:space-between;align-items:center}.stat-icon{width:39px;height:39px;border-radius:11px;background:var(--light);display:grid;place-items:center;font-size:19px}
+.stat-card small{color:var(--muted);font-size:12px}.stat-card h2{font-size:24px;margin-top:14px;color:var(--navy)}.stat-card p{font-size:11px;color:var(--muted);margin-top:5px}
+.content-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.panel{background:white;border-radius:13px;padding:21px;box-shadow:0 5px 22px #14243d0f;margin-bottom:20px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px}
+.panel-head h3{font-size:15px;color:var(--navy)}.panel-head span{font-size:11px;color:var(--muted)}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:480px}
+th{text-align:left;color:var(--muted);font-size:11px;font-weight:600;padding:12px 9px;border-bottom:1px solid var(--border)}
+td{font-size:12px;padding:14px 9px;border-bottom:1px solid var(--border)}tr:last-child td{border-bottom:0}
+.status{padding:5px 9px;border-radius:20px;font-size:10px;background:#f0f2f5;color:#64748b;display:inline-block}
+.status.completed,.status.paid,.status.active{background:#e8f8ef;color:#218653}
+.status.pending,.status.booked{background:#fff5df;color:#a97817}
+.status.cancelled,.status.expired,.status.inactive,.status.low{background:#fff0f0;color:#c64b4b}
+.empty{text-align:center;color:var(--muted);padding:30px;font-size:13px}
+.page-heading{margin-bottom:20px}.page-heading h2{font-size:21px;color:var(--navy);margin-bottom:6px}.page-heading p{font-size:13px;color:var(--muted)}
+.section-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px}
+.mini-card{background:white;padding:20px;border-radius:12px;box-shadow:0 5px 22px #14243d0f}
+.mini-card h3{font-size:13px;color:var(--muted);margin-bottom:12px}.mini-card strong{font-size:23px;color:var(--navy)}
+.primary-btn{background:var(--pink);color:white;border:0;padding:10px 15px;border-radius:8px;font-size:12px}
+.primary-btn:hover{background:var(--pinkdark)}
+.secondary-btn{background:#eef1f6;color:var(--navy);border:0;padding:9px 12px;border-radius:7px;font-size:11px}
+.danger-btn{background:#fff0f0;color:#c64b4b;border:0;padding:8px 11px;border-radius:7px;font-size:11px}
+.action-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.search{border:1px solid var(--border);padding:11px;border-radius:8px;width:100%;max-width:300px;outline:none}
+.toolbar{display:flex;justify-content:space-between;gap:12px;margin-bottom:17px;flex-wrap:wrap}
+.loading{padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.modal-overlay{position:fixed;inset:0;background:#14243d99;display:none;align-items:center;justify-content:center;padding:15px;z-index:80}
+.modal-overlay.show{display:flex}
+.modal{background:white;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;border-radius:15px;padding:25px}
+.modal h2{color:var(--navy);font-size:20px;margin-bottom:7px}.modal>p{font-size:12px;color:var(--muted);margin-bottom:20px}
+.form-group{margin-bottom:14px}.form-group label{display:block;font-size:12px;font-weight:bold;margin-bottom:7px;color:var(--navy)}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:13px;outline:none;background:white}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--pink)}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+#toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:white;padding:13px 18px;border-radius:9px;display:none;z-index:100;font-size:13px;max-width:90%}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:750px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%;padding:20px 15px}.menu-btn{display:block}.topbar h1{font-size:20px}.date-label{display:none}.content-grid{grid-template-columns:1fr}.section-cards{grid-template-columns:repeat(2,1fr)}.welcome-mark{display:none}}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr;gap:10px}.stat-card{padding:14px}.stat-card h2{font-size:20px}.section-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><h2>VINE</h2><span>BEAUTYSUITE</span></div>
+<div class="business-label">BUSINESS MANAGEMENT</div>
+<nav>
+<button class="nav-item active" data-page="dashboard"><span class="ico">⌂</span>Dashboard</button>
+<button class="nav-item" data-page="appointments"><span class="ico">▦</span>Appointments</button>
+<button class="nav-item" data-page="customers"><span class="ico">♙</span>Customers</button>
+<button class="nav-item" data-page="services"><span class="ico">✿</span>Services</button>
+<button class="nav-item" data-page="staff"><span class="ico">♧</span>Staff</button>
+<button class="nav-item" data-page="inventory"><span class="ico">▣</span>Inventory</button>
+<button class="nav-item" data-page="sales"><span class="ico">▤</span>Sales & Payments</button>
+<button class="nav-item" data-page="reports"><span class="ico">▥</span>Reports</button>
+<button class="nav-item" data-page="settings"><span class="ico">⚙</span>Settings</button>
+</nav>
+<div class="sidebar-bottom"><div class="owner-card">
+<strong id="ownerName">Business Owner</strong><small id="businessType">VINE BeautySuite</small>
+<button class="nav-item logout" id="logoutBtn"><span class="ico">⇥</span>Sign Out</button>
+</div></div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div style="display:flex;align-items:center;gap:12px">
+<button class="menu-btn" id="menuBtn">☰</button>
+<div><h1 id="pageTitle">Dashboard</h1><p id="pageSubtitle">Your business at a glance</p></div>
+</div>
+<div class="date-label" id="todayDate"></div>
+</header>
+
+<section class="page-section active" id="page-dashboard">
+<div class="welcome"><div><h2 id="welcomeTitle">Welcome to VINE BeautySuite ✨</h2><p>Manage your salon, barber shop and beauty parlour<br>from one simple dashboard.</p></div><div class="welcome-mark">✿</div></div>
+<div class="stats">
+<div class="stat-card"><div class="stat-top"><small>Total Revenue</small><div class="stat-icon">💰</div></div><h2 id="revenueStat">KSh 0</h2><p>Recorded sales</p></div>
+<div class="stat-card"><div class="stat-top"><small>Appointments</small><div class="stat-icon">📅</div></div><h2 id="appointmentStat">0</h2><p>All appointments</p></div>
+<div class="stat-card"><div class="stat-top"><small>Customers</small><div class="stat-icon">👥</div></div><h2 id="customerStat">0</h2><p>Registered customers</p></div>
+<div class="stat-card"><div class="stat-top"><small>Team Members</small><div class="stat-icon">💇</div></div><h2 id="staffStat">0</h2><p>Staff records</p></div>
+</div>
+<div class="stats">
+<div class="stat-card"><small>This Month's Revenue</small><h2 id="monthlyRevenueStat">KSh 0</h2><p>Sales this month</p></div>
+<div class="stat-card"><small>Upcoming Appointments</small><h2 id="upcomingAppointmentStat">0</h2><p>From today onwards</p></div>
+<div class="stat-card"><small>Services</small><h2 id="serviceStat">0</h2><p>Available services</p></div>
+<div class="stat-card"><small>Low Stock Products</small><h2 id="lowStockStat">0</h2><p>Products needing attention</p></div>
+</div>
+<div class="content-grid">
+<div class="panel"><div class="panel-head"><h3>Recent Appointments</h3><span>Latest records</span></div><div id="recentAppointments" class="loading">Loading...</div></div>
+<div class="panel"><div class="panel-head"><h3>Recent Sales</h3><span>Latest transactions</span></div><div id="recentSales" class="loading">Loading...</div></div>
+</div>
+</section>
+
+<section class="page-section" id="page-appointments"><div class="page-heading"><h2>Appointments</h2><p>View your customer bookings and appointments.</p></div><div class="panel"><div id="appointmentsTable" class="loading">Loading...</div></div></section>
+
+<section class="page-section" id="page-customers">
+<div class="page-heading"><h2>Customer Management</h2><p>Add, edit, search and manage your customers.</p></div>
+<div class="panel"><div class="toolbar"><input class="search" id="customerSearch" placeholder="Search customers..."><button class="primary-btn" id="addCustomerBtn">+ Add Customer</button></div><div id="customersTable" class="loading">Loading...</div></div>
+</section>
+
+<section class="page-section" id="page-services">
+<div class="page-heading"><h2>Services Management</h2><p>Create and manage the services your business offers.</p></div>
+<div class="panel"><div class="toolbar"><input class="search" id="serviceSearch" placeholder="Search services..."><button class="primary-btn" id="addServiceBtn">+ Add Service</button></div><div id="servicesTable" class="loading">Loading...</div></div>
+</section>
+
+<section class="page-section" id="page-staff">
+<div class="page-heading"><h2>Staff Management</h2><p>Add, edit, search and manage your team members.</p></div>
+<div class="panel"><div class="toolbar"><input class="search" id="staffSearch" placeholder="Search staff members..."><button class="primary-btn" id="addStaffBtn">+ Add Staff Member</button></div><div id="staffTable" class="loading">Loading...</div></div>
+</section>
+
+<section class="page-section" id="page-inventory">
+<div class="page-heading"><h2>Inventory Management</h2><p>Track products, stock levels, costs and selling prices.</p></div>
+<div class="section-cards">
+<div class="mini-card"><h3>Total Products</h3><strong id="inventoryProductsCount">0</strong></div>
+<div class="mini-card"><h3>Stock Cost Value</h3><strong id="inventoryCostValue">KSh 0</strong></div>
+<div class="mini-card"><h3>Potential Sales Value</h3><strong id="inventorySalesValue">KSh 0</strong></div>
+</div>
+<div class="panel">
+<div class="toolbar"><input class="search" id="inventorySearch" placeholder="Search products..."><button class="primary-btn" id="addProductBtn">+ Add Product</button></div>
+<div id="inventoryTable" class="loading">Loading inventory...</div>
+</div>
+</section>
+
+<section class="page-section" id="page-sales"><div class="page-heading"><h2>Sales & Payments</h2><p>Review your business transactions.</p></div><div class="panel"><div id="salesTable" class="loading">Loading...</div></div></section>
+
+<section class="page-section" id="page-reports">
+<div class="page-heading"><h2>Business Reports</h2><p>A summary of your business performance.</p></div>
+<div class="section-cards"><div class="mini-card"><h3>Total Revenue</h3><strong id="reportRevenue">KSh 0</strong></div><div class="mini-card"><h3>Total Customers</h3><strong id="reportCustomers">0</strong></div><div class="mini-card"><h3>Total Appointments</h3><strong id="reportAppointments">0</strong></div></div>
+<div class="panel"><h3 style="margin-bottom:15px">Revenue Overview</h3><div id="revenueReport" class="empty">Your revenue summary will appear here.</div></div>
+</section>
+
+<section class="page-section" id="page-settings"><div class="page-heading"><h2>Business Settings</h2><p>Your registered business information.</p></div><div class="panel"><div id="businessDetails" class="loading">Loading...</div></div></section>
+</main>
+</div>
+
+<!-- CUSTOMER FORM -->
+<div class="modal-overlay" id="customerModal"><div class="modal">
+<h2 id="customerModalTitle">Add Customer</h2><p>Enter the customer's details.</p>
+<form id="customerForm"><input type="hidden" id="customerId">
+<div class="form-group"><label>Customer Name *</label><input id="customerName" required></div>
+<div class="form-group"><label>Phone Number</label><input id="customerPhone"></div>
+<div class="form-group"><label>Email Address</label><input id="customerEmail" type="email"></div>
+<div class="form-group"><label>Notes</label><textarea id="customerNotes"></textarea></div>
+<div class="form-actions"><button type="button" class="secondary-btn" data-close="customerModal">Cancel</button><button type="submit" class="primary-btn" id="saveCustomerBtn">Save Customer</button></div>
+</form></div></div>
+
+<!-- SERVICE FORM -->
+<div class="modal-overlay" id="serviceModal"><div class="modal">
+<h2 id="serviceModalTitle">Add Service</h2><p>Enter service details and pricing.</p>
+<form id="serviceForm"><input type="hidden" id="serviceId">
+<div class="form-group"><label>Service Name *</label><input id="serviceName" required></div>
+<div class="form-group"><label>Category *</label><select id="serviceCategory" required><option value="">Select category</option><option>Salon</option><option>Barber</option><option>Beauty</option><option>Nails</option><option>Massage</option><option>Other</option></select></div>
+<div class="form-group"><label>Price (KSh) *</label><input id="servicePrice" type="number" min="0" step="0.01" required></div>
+<div class="form-group"><label>Duration (minutes) *</label><input id="serviceDuration" type="number" min="1" required value="30"></div>
+<div class="form-group"><label>Description</label><textarea id="serviceDescription"></textarea></div>
+<div class="form-actions"><button type="button" class="secondary-btn" data-close="serviceModal">Cancel</button><button type="submit" class="primary-btn" id="saveServiceBtn">Save Service</button></div>
+</form></div></div>
+
+<!-- STAFF FORM -->
+<div class="modal-overlay" id="staffModal"><div class="modal">
+<h2 id="staffModalTitle">Add Staff Member</h2><p>Enter your employee's information.</p>
+<form id="staffForm"><input type="hidden" id="staffId">
+<div class="form-group"><label>Full Name *</label><input id="staffName" required></div>
+<div class="form-group"><label>Professional Role *</label><select id="staffRole" required><option value="">Select role</option><option>Salon Stylist</option><option>Barber</option><option>Beautician</option><option>Nail Technician</option><option>Makeup Artist</option><option>Massage Therapist</option><option>Receptionist</option><option>Manager</option><option>Other</option></select></div>
+<div class="form-group"><label>Phone Number</label><input id="staffPhone" type="tel"></div>
+<div class="form-group"><label>Employment Status *</label><select id="staffStatus" required><option>Active</option><option>Inactive</option></select></div>
+<div class="form-actions"><button type="button" class="secondary-btn" data-close="staffModal">Cancel</button><button type="submit" class="primary-btn" id="saveStaffBtn">Save Staff Member</button></div>
+</form></div></div>
+
+<!-- INVENTORY FORM -->
+<div class="modal-overlay" id="productModal"><div class="modal">
+<h2 id="productModalTitle">Add Product</h2><p>Enter product details and stock information.</p>
+<form id="productForm"><input type="hidden" id="productId">
+<div class="form-group"><label>Product Name *</label><input id="productName" required placeholder="e.g. Hair Shampoo"></div>
+<div class="form-group"><label>Category *</label><select id="productCategory" required><option value="">Select category</option><option>Hair Products</option><option>Shampoos & Conditioners</option><option>Skincare</option><option>Cosmetics</option><option>Nail Products</option><option>Barber Products</option><option>Tools & Equipment</option><option>Other</option></select></div>
+<div class="form-group"><label>Quantity in Stock *</label><input id="productQuantity" type="number" min="0" step="1" required value="0"></div>
+<div class="form-group"><label>Buying Price per Unit (KSh) *</label><input id="productBuyingPrice" type="number" min="0" step="0.01" required></div>
+<div class="form-group"><label>Selling Price per Unit (KSh) *</label><input id="productSellingPrice" type="number" min="0" step="0.01" required></div>
+<div class="form-group"><label>Description</label><textarea id="productDescription" placeholder="Optional product details"></textarea></div>
+<div class="form-actions"><button type="button" class="secondary-btn" data-close="productModal">Cancel</button><button type="submit" class="primary-btn" id="saveProductBtn">Save Product</button></div>
+</form></div></div>
+
+<!-- STOCK UPDATE FORM -->
+<div class="modal-overlay" id="stockModal"><div class="modal">
+<h2>Update Stock</h2><p id="stockProductLabel">Record additional stock received.</p>
+<form id="stockForm"><input type="hidden" id="stockProductId">
+<div class="form-group"><label>Additional Quantity Received *</label><input id="stockAddition" type="number" min="1" step="1" required></div>
+<div class="form-actions"><button type="button" class="secondary-btn" data-close="stockModal">Cancel</button><button type="submit" class="primary-btn" id="saveStockBtn">Update Stock</button></div>
+</form></div></div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const supabase=window.vineSupabase;
+let businessId=null,business=null;
+let data={customers:[],services:[],staff:[],inventory:[],appointments:[],sales:[]};
+const $=id=>document.getElementById(id);
+
+const pageInfo={
+dashboard:["Dashboard","Your business at a glance"],
+appointments:["Appointments","Manage customer bookings"],
+customers:["Customers","Manage your customer records"],
+services:["Services","Manage your services and prices"],
+staff:["Staff","Manage your team"],
+inventory:["Inventory","Manage products and stock"],
+sales:["Sales & Payments","Track your business transactions"],
+reports:["Reports","Review your business performance"],
+settings:["Settings","Your business information"]
+};
+
+function money(value){return "KSh "+Number(value||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
+function toast(message){$("toast").textContent=message;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3500);}
+function openModal(id){$(id).classList.add("show");}
+function closeModal(id){$(id).classList.remove("show");}
+
+function showPage(page){
+if(!pageInfo[page])return;
+document.querySelectorAll(".page-section").forEach(s=>s.classList.remove("active"));
+document.querySelectorAll(".nav-item[data-page]").forEach(b=>b.classList.remove("active"));
+$("page-"+page).classList.add("active");
+document.querySelector('[data-page="'+page+'"]').classList.add("active");
+$("pageTitle").textContent=pageInfo[page][0];
+$("pageSubtitle").textContent=pageInfo[page][1];
+$("sidebar").classList.remove("open");
+}
+document.querySelectorAll(".nav-item[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+$("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
+document.querySelectorAll(".modal-overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)closeModal(o.id);}));
+
+async function getRecords(table){
+const {data:records,error}=await supabase.from(table).select("*").eq("business_id",businessId).order("created_at",{ascending:false});
+if(error){console.error("Loading "+table,error);return [];}
+return records||[];
+}
+
+async function loadAllRecords(){
+const tables=["customers","services","staff","inventory","appointments","sales"];
+const results=await Promise.all(tables.map(getRecords));
+tables.forEach((t,i)=>data[t]=results[i]);
+}
+
+async function loadDashboard(){
+if(!supabase){toast("Supabase client not found. Check supabase-config.js.");return;}
+try{
+const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+if(sessionError)throw sessionError;
+const user=sessionData.session?.user;
+if(!user){window.location.href="login.html";return;}
+const {data:businessData,error}=await supabase.from("businesses").select("id,business_name,business_type,phone").eq("owner_id",user.id).maybeSingle();
+if(error)throw error;
+if(!businessData){document.querySelector(".main").innerHTML='<div class="panel"><h2>Business profile not found</h2><p>Please complete your business registration.</p></div>';return;}
+business=businessData;businessId=business.id;
+localStorage.setItem("vineBusinessId",businessId);
+$("ownerName").textContent=business.business_name||"Business Owner";
+$("businessType").textContent=business.business_type||"Beauty Business";
+$("welcomeTitle").textContent="Welcome, "+(business.business_name||"Business Owner")+" ✨";
+await loadAllRecords();updateDashboard();
+}catch(error){console.error(error);toast(error.message||"Unable to load dashboard.");}
+}
+
+function customerName(id){return data.customers.find(c=>c.id===id)?.full_name||"Walk-in / Unknown";}
+function serviceName(id){return data.services.find(s=>s.id===id)?.service_name||"Service";}
+function staffName(id){return data.staff.find(s=>s.id===id)?.full_name||"Not assigned";}
+function statusBadge(status){const v=String(status||"Pending");return '<span class="status '+safe(v.toLowerCase())+'">'+safe(v)+'</span>';}
+
+function tableHTML(headers,rows){
+if(!rows.length)return '<div class="empty">No records found yet.</div>';
+return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>"<th>"+h+"</th>").join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
+}
+
+function updateDashboard(){
+const revenue=data.sales.reduce((sum,s)=>sum+Number(s.amount||0),0);
+const now=new Date(),month=now.getMonth(),year=now.getFullYear();
+const monthly=data.sales.reduce((sum,s)=>{const d=new Date(s.sale_date||s.created_at);return d.getMonth()===month&&d.getFullYear()===year?sum+Number(s.amount||0):sum;},0);
+const upcoming=data.appointments.filter(a=>{const d=new Date(a.appointment_date+"T"+(a.appointment_time||"00:00"));return d>=new Date()&&!["cancelled","completed"].includes(String(a.status||"").toLowerCase());});
+$("revenueStat").textContent=money(revenue);
+$("appointmentStat").textContent=data.appointments.length;
+$("customerStat").textContent=data.customers.length;
+$("staffStat").textContent=data.staff.length;
+$("monthlyRevenueStat").textContent=money(monthly);
+$("upcomingAppointmentStat").textContent=upcoming.length;
+$("serviceStat").textContent=data.services.length;
+$("lowStockStat").textContent=data.inventory.filter(p=>Number(p.quantity||0)<=5).length;
+$("reportRevenue").textContent=money(revenue);
+$("reportCustomers").textContent=data.customers.length;
+$("reportAppointments").textContent=data.appointments.length;
+$("revenueReport").textContent="Total recorded sales: "+money(revenue)+" | This month: "+money(monthly);
+renderAllTables();
+}
+
+function renderAllTables(){
+$("recentAppointments").innerHTML=tableHTML(["Customer","Service","Date","Status"],data.appointments.slice(0,5).map(a=>'<tr><td>'+safe(customerName(a.customer_id))+'</td><td>'+safe(serviceName(a.service_id))+'</td><td>'+safe(a.appointment_date||"—")+'</td><td>'+statusBadge(a.status)+'</td></tr>'));
+$("recentSales").innerHTML=tableHTML(["Description","Amount","Date"],data.sales.slice(0,5).map(s=>'<tr><td>'+safe(s.description||"Sale")+'</td><td>'+money(s.amount)+'</td><td>'+safe(s.sale_date||"—")+'</td></tr>'));
+$("appointmentsTable").innerHTML=tableHTML(["Customer","Service","Staff","Date","Time","Status"],data.appointments.map(a=>'<tr><td>'+safe(customerName(a.customer_id))+'</td><td>'+safe(serviceName(a.service_id))+'</td><td>'+safe(staffName(a.staff_id))+'</td><td>'+safe(a.appointment_date||"—")+'</td><td>'+safe(a.appointment_time||"—")+'</td><td>'+statusBadge(a.status)+'</td></tr>'));
+renderCustomers(data.customers);renderServices(data.services);renderStaff(data.staff);renderInventory(data.inventory);
+$("salesTable").innerHTML=tableHTML(["Description","Amount","Payment Method","Reference","Date"],data.sales.map(s=>'<tr><td>'+safe(s.description||"Sale")+'</td><td>'+money(s.amount)+'</td><td>'+safe(s.payment_method||"—")+'</td><td>'+safe(s.transaction_reference||"—")+'</td><td>'+safe(s.sale_date||"—")+'</td></tr>'));
+$("businessDetails").innerHTML='<p style="margin-bottom:14px"><strong>Business name:</strong> '+safe(business.business_name)+'</p><p style="margin-bottom:14px"><strong>Business type:</strong> '+safe(business.business_type||"—")+'</p><p><strong>Phone:</strong> '+safe(business.phone||"—")+'</p>';
+}
+
+/* CUSTOMERS */
+function renderCustomers(records){
+$("customersTable").innerHTML=tableHTML(["Customer Name","Phone","Email","Visits","Actions"],records.map(c=>'<tr><td>'+safe(c.full_name)+'</td><td>'+safe(c.phone||"—")+'</td><td>'+safe(c.email||"—")+'</td><td>'+safe(c.visits||0)+'</td><td><div class="action-buttons"><button class="secondary-btn" data-edit-customer="'+safe(c.id)+'">Edit</button><button class="danger-btn" data-delete-customer="'+safe(c.id)+'">Delete</button></div></td></tr>'));
+$("customersTable").querySelectorAll("[data-edit-customer]").forEach(b=>b.addEventListener("click",()=>editCustomer(b.dataset.editCustomer)));
+$("customersTable").querySelectorAll("[data-delete-customer]").forEach(b=>b.addEventListener("click",()=>deleteCustomer(b.dataset.deleteCustomer)));
+}
+$("addCustomerBtn").addEventListener("click",()=>{$("customerForm").reset();$("customerId").value="";$("customerModalTitle").textContent="Add Customer";$("saveCustomerBtn").textContent="Save Customer";openModal("customerModal");});
+function editCustomer(id){const c=data.customers.find(x=>String(x.id)===String(id));if(!c)return;$("customerId").value=c.id;$("customerName").value=c.full_name||"";$("customerPhone").value=c.phone||"";$("customerEmail").value=c.email||"";$("customerNotes").value=c.notes||"";$("customerModalTitle").textContent="Edit Customer";$("saveCustomerBtn").textContent="Update Customer";openModal("customerModal");}
+$("customerForm").addEventListener("submit",async e=>{
+e.preventDefault();const id=$("customerId").value;
+const record={full_name:$("customerName").value.trim(),phone:$("customerPhone").value.trim(),email:$("customerEmail").value.trim()||null,notes:$("customerNotes").value.trim()||null};
+const b=$("saveCustomerBtn");b.disabled=true;
+try{const r=id?await supabase.from("customers").update(record).eq("id",id).eq("business_id",businessId):await supabase.from("customers").insert({...record,business_id:businessId,visits:0});if(r.error)throw r.error;closeModal("customerModal");await loadAllRecords();updateDashboard();toast(id?"Customer updated!":"Customer added!");}
+catch(err){toast("Customer could not be saved: "+err.message);}finally{b.disabled=false;}
+});
+async function deleteCustomer(id){const c=data.customers.find(x=>String(x.id)===String(id));if(!c||!confirm("Delete "+c.full_name+"?"))return;try{const {error}=await supabase.from("customers").delete().eq("id",id).eq("business_id",businessId);if(error)throw error;await loadAllRecords();updateDashboard();toast("Customer deleted!");}catch(err){toast("Could not delete customer: "+err.message);}}
+$("customerSearch").addEventListener("input",e=>{const q=e.target.value.toLowerCase();renderCustomers(data.customers.filter(c=>[c.full_name,c.phone,c.email].some(v=>String(v||"").toLowerCase().includes(q))));});
+
+/* SERVICES */
+function renderServices(records){
+$("servicesTable").innerHTML=tableHTML(["Service","Category","Duration","Price","Description","Actions"],records.map(s=>'<tr><td><strong>'+safe(s.service_name)+'</strong></td><td>'+safe(s.category||"—")+'</td><td>'+safe(s.duration_minutes||"—")+' min</td><td>'+money(s.price)+'</td><td>'+safe(s.description||"—")+'</td><td><div class="action-buttons"><button class="secondary-btn" data-edit-service="'+safe(s.id)+'">Edit</button><button class="danger-btn" data-delete-service="'+safe(s.id)+'">Delete</button></div></td></tr>'));
+$("servicesTable").querySelectorAll("[data-edit-service]").forEach(b=>b.addEventListener("click",()=>editService(b.dataset.editService)));
+$("servicesTable").querySelectorAll("[data-delete-service]").forEach(b=>b.addEventListener("click",()=>deleteService(b.dataset.deleteService)));
+}
+$("addServiceBtn").addEventListener("click",()=>{$("serviceForm").reset();$("serviceId").value="";$("serviceDuration").value=30;$("serviceModalTitle").textContent="Add Service";$("saveServiceBtn").textContent="Save Service";openModal("serviceModal");});
+function editService(id){const s=data.services.find(x=>String(x.id)===String(id));if(!s)return;$("serviceId").value=s.id;$("serviceName").value=s.service_name||"";$("serviceCategory").value=s.category||"";$("servicePrice").value=s.price??"";$("serviceDuration").value=s.duration_minutes||30;$("serviceDescription").value=s.description||"";$("serviceModalTitle").textContent="Edit Service";$("saveServiceBtn").textContent="Update Service";openModal("serviceModal");}
+$("serviceForm").addEventListener("submit",async e=>{
+e.preventDefault();const id=$("serviceId").value;
+const record={service_name:$("serviceName").value.trim(),category:$("serviceCategory").value,price:Number($("servicePrice").value),duration_minutes:Number($("serviceDuration").value),description:$("serviceDescription").value.trim()||null};
+const b=$("saveServiceBtn");b.disabled=true;
+try{const r=id?await supabase.from("services").update(record).eq("id",id).eq("business_id",businessId):await supabase.from("services").insert({...record,business_id:businessId});if(r.error)throw r.error;closeModal("serviceModal");await loadAllRecords();updateDashboard();toast(id?"Service updated!":"Service added!");}
+catch(err){toast("Service could not be saved: "+err.message);}finally{b.disabled=false;}
+});
+async function deleteService(id){const s=data.services.find(x=>String(x.id)===String(id));if(!s||!confirm("Delete "+s.service_name+"?"))return;try{const {error}=await supabase.from("services").delete().eq("id",id).eq("business_id",businessId);if(error)throw error;await loadAllRecords();updateDashboard();toast("Service deleted!");}catch(err){toast("Could not delete service: "+err.message);}}
+$("serviceSearch").addEventListener("input",e=>{const q=e.target.value.toLowerCase();renderServices(data.services.filter(s=>(s.service_name||"").toLowerCase().includes(q)||(s.category||"").toLowerCase().includes(q)));});
+
+/* STAFF */
+function renderStaff(records){
+$("staffTable").innerHTML=tableHTML(["Staff Member","Professional Role","Phone Number","Status","Actions"],records.map(s=>'<tr><td><strong>'+safe(s.full_name)+'</strong></td><td>'+safe(s.role||"—")+'</td><td>'+safe(s.phone||"—")+'</td><td>'+statusBadge(s.status||"Active")+'</td><td><div class="action-buttons"><button class="secondary-btn" data-edit-staff="'+safe(s.id)+'">Edit</button><button class="danger-btn" data-delete-staff="'+safe(s.id)+'">Delete</button></div></td></tr>'));
+$("staffTable").querySelectorAll("[data-edit-staff]").forEach(b=>b.addEventListener("click",()=>editStaff(b.dataset.editStaff)));
+$("staffTable").querySelectorAll("[data-delete-staff]").forEach(b=>b.addEventListener("click",()=>deleteStaff(b.dataset.deleteStaff)));
+}
+$("addStaffBtn").addEventListener("click",()=>{$("staffForm").reset();$("staffId").value="";$("staffStatus").value="Active";$("staffModalTitle").textContent="Add Staff Member";$("saveStaffBtn").textContent="Save Staff Member";openModal("staffModal");});
+function editStaff(id){const s=data.staff.find(x=>String(x.id)===String(id));if(!s)return;$("staffId").value=s.id;$("staffName").value=s.full_name||"";$("staffRole").value=s.role||"";$("staffPhone").value=s.phone||"";$("staffStatus").value=s.status||"Active";$("staffModalTitle").textContent="Edit Staff Member";$("saveStaffBtn").textContent="Update Staff Member";openModal("staffModal");}
+$("staffForm").addEventListener("submit",async e=>{
+e.preventDefault();const id=$("staffId").value;
+const record={full_name:$("staffName").value.trim(),role:$("staffRole").value,phone:$("staffPhone").value.trim(),status:$("staffStatus").value};
+const b=$("saveStaffBtn");b.disabled=true;
+try{const r=id?await supabase.from("staff").update(record).eq("id",id).eq("business_id",businessId):await supabase.from("staff").insert({...record,business_id:businessId});if(r.error)throw r.error;closeModal("staffModal");await loadAllRecords();updateDashboard();toast(id?"Staff member updated!":"Staff member added!");}
+catch(err){toast("Staff could not be saved: "+err.message);}finally{b.disabled=false;}
+});
+async function deleteStaff(id){const s=data.staff.find(x=>String(x.id)===String(id));if(!s||!confirm("Delete "+s.full_name+"?"))return;try{const {error}=await supabase.from("staff").delete().eq("id",id).eq("business_id",businessId);if(error)throw error;await loadAllRecords();updateDashboard();toast("Staff member deleted!");}catch(err){toast("Could not delete staff: "+err.message);}}
+$("staffSearch").addEventListener("input",e=>{const q=e.target.value.toLowerCase();renderStaff(data.staff.filter(s=>[s.full_name,s.role,s.phone].some(v=>String(v||"").toLowerCase().includes(q))));});
+
+/* INVENTORY MANAGEMENT */
+function renderInventory(records){
+const costValue=records.reduce((sum,p)=>sum+Number(p.quantity||0)*Number(p.buying_price||0),0);
+const salesValue=records.reduce((sum,p)=>sum+Number(p.quantity||0)*Number(p.selling_price||0),0);
+$("inventoryProductsCount").textContent=records.length;
+$("inventoryCostValue").textContent=money(costValue);
+$("inventorySalesValue").textContent=money(salesValue);
+
+const rows=records.map(p=>{
+const qty=Number(p.quantity||0);
+const stockStatus=qty<=5?'<span class="status low">Low Stock</span>':'<span class="status active">In Stock</span>';
+return '<tr><td><strong>'+safe(p.product_name)+'</strong></td>'+
+'<td>'+safe(p.category||"—")+'</td>'+
+'<td>'+qty+'</td>'+
+'<td>'+money(p.buying_price)+'</td>'+
+'<td>'+money(p.selling_price)+'</td>'+
+'<td>'+stockStatus+'</td>'+
+'<td><div class="action-buttons">'+
+'<button class="secondary-btn" data-stock-product="'+safe(p.id)+'">Add Stock</button>'+
+'<button class="secondary-btn" data-edit-product="'+safe(p.id)+'">Edit</button>'+
+'<button class="danger-btn" data-delete-product="'+safe(p.id)+'">Delete</button>'+
+'</div></td></tr>';
+});
+$("inventoryTable").innerHTML=tableHTML(["Product","Category","Quantity","Buying Price","Selling Price","Stock Status","Actions"],rows);
+
+$("inventoryTable").querySelectorAll("[data-edit-product]").forEach(b=>b.addEventListener("click",()=>editProduct(b.dataset.editProduct)));
+$("inventoryTable").querySelectorAll("[data-delete-product]").forEach(b=>b.addEventListener("click",()=>deleteProduct(b.dataset.deleteProduct)));
+$("inventoryTable").querySelectorAll("[data-stock-product]").forEach(b=>b.addEventListener("click",()=>openStockUpdate(b.dataset.stockProduct)));
+}
+
+$("addProductBtn").addEventListener("click",()=>{
+$("productForm").reset();$("productId").value="";$("productQuantity").value=0;
+$("productModalTitle").textContent="Add Product";$("saveProductBtn").textContent="Save Product";
+openModal("productModal");
+});
+
+function editProduct(id){
+const p=data.inventory.find(x=>String(x.id)===String(id));if(!p)return;
+$("productId").value=p.id;$("productName").value=p.product_name||"";
+$("productCategory").value=p.category||"";$("productQuantity").value=p.quantity??0;
+$("productBuyingPrice").value=p.buying_price??0;$("productSellingPrice").value=p.selling_price??0;
+$("productDescription").value=p.description||"";
+$("productModalTitle").textContent="Edit Product";$("saveProductBtn").textContent="Update Product";
+openModal("productModal");
+}
+
+$("productForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const id=$("productId").value;
+const record={
+product_name:$("productName").value.trim(),
+category:$("productCategory").value,
+quantity:Number($("productQuantity").value),
+buying_price:Number($("productBuyingPrice").value),
+selling_price:Number($("productSellingPrice").value),
+description:$("productDescription").value.trim()||null
+};
+if(!record.product_name||!record.category||!Number.isInteger(record.quantity)||record.quantity<0||record.buying_price<0||record.selling_price<0){
+toast("Please check the product details and prices.");return;
+}
+const b=$("saveProductBtn");b.disabled=true;b.textContent="Saving...";
+try{
+const r=id
+?await supabase.from("inventory").update(record).eq("id",id).eq("business_id",businessId)
+:await supabase.from("inventory").insert({...record,business_id:businessId});
+if(r.error)throw r.error;
+closeModal("productModal");await loadAllRecords();updateDashboard();
+toast(id?"Product updated successfully!":"Product added successfully!");
+}catch(err){console.error(err);toast("Product could not be saved: "+err.message);}
+finally{b.disabled=false;b.textContent=$("productId").value?"Update Product":"Save Product";}
+});
+
+async function deleteProduct(id){
+const p=data.inventory.find(x=>String(x.id)===String(id));
+if(!p||!confirm("Delete product "+p.product_name+"?"))return;
+try{
+const {error}=await supabase.from("inventory").delete().eq("id",id).eq("business_id",businessId);
+if(error)throw error;
+await loadAllRecords();updateDashboard();toast("Product deleted successfully!");
+}catch(err){toast("Could not delete product: "+err.message);}
+}
+
+function openStockUpdate(id){
+const p=data.inventory.find(x=>String(x.id)===String(id));if(!p)return;
+$("stockForm").reset();$("stockProductId").value=p.id;
+$("stockProductLabel").textContent="Current stock for "+p.product_name+": "+Number(p.quantity||0)+" units.";
+openModal("stockModal");
+}
+
+$("stockForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const id=$("stockProductId").value;
+const addition=Number($("stockAddition").value);
+const p=data.inventory.find(x=>String(x.id)===String(id));
+if(!p||!Number.isInteger(addition)||addition<1){toast("Enter a valid quantity.");return;}
+const b=$("saveStockBtn");b.disabled=true;b.textContent="Updating...";
+try{
+const {error}=await supabase.from("inventory")
+.update({quantity:Number(p.quantity||0)+addition})
+.eq("id",id).eq("business_id",businessId);
+if(error)throw error;
+closeModal("stockModal");await loadAllRecords();updateDashboard();toast("Stock updated successfully!");
+}catch(err){toast("Stock could not be updated: "+err.message);}
+finally{b.disabled=false;b.textContent="Update Stock";}
+});
+
+$("inventorySearch").addEventListener("input",e=>{
+const q=e.target.value.toLowerCase();
+renderInventory(data.inventory.filter(p=>
+String(p.product_name||"").toLowerCase().includes(q)||
+String(p.category||"").toLowerCase().includes(q)
+));
+});
+
+/* SIGN OUT */
+$("logoutBtn").addEventListener("click",async()=>{
+if(!supabase)return;
+const {error}=await supabase.auth.signOut();
+if(error){toast(error.message);return;}
+localStorage.removeItem("vineBusinessId");
+window.location.href="login.html";
+});
+
+$("todayDate").textContent=new Date().toLocaleDateString("en-KE",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+loadDashboard();
+})();
+</script>
+</body>
+</html>

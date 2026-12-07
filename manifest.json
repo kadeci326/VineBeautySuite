@@ -1,0 +1,12 @@
+
+{
+    "name": "VINE BeautySuite - Business Management System",
+    "short_name": "VINE",
+    "description": "Professional Salon, Barbershop and Beauty Parlour Management System",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#f7f8fc",
+    "theme_color": "#14243d"
+}

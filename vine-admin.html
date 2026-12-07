@@ -1,0 +1,1336 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VINE | Super Admin</title>
+
+<style>
+:root{
+ --navy:#14243d;
+ --navy2:#203653;
+ --pink:#e889ae;
+ --pink2:#d66a91;
+ --pale:#fff0f5;
+ --bg:#f5f6fa;
+ --white:#fff;
+ --muted:#8490a3;
+ --border:#e8eaf0;
+ --green:#16865b;
+ --red:#c74655;
+ --amber:#b7791f;
+}
+
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--navy);
+ font-family:Arial,Helvetica,sans-serif;
+}
+
+button,input{font:inherit}
+button{cursor:pointer}
+
+.layout{
+ display:flex;
+ min-height:100vh;
+}
+
+.sidebar{
+ width:250px;
+ background:var(--navy);
+ color:white;
+ padding:25px 17px;
+ position:fixed;
+ inset:0 auto 0 0;
+ z-index:100;
+}
+
+.brand{
+ font-size:25px;
+ font-weight:800;
+ letter-spacing:2px;
+}
+
+.brand span{color:var(--pink)}
+
+.brand small{
+ display:block;
+ font-size:10px;
+ letter-spacing:3px;
+ color:#c4ccda;
+ margin-top:5px;
+}
+
+.admin-label{
+ margin:35px 10px 12px;
+ color:#aeb9ca;
+ font-size:10px;
+ letter-spacing:2px;
+}
+
+.nav button{
+ display:block;
+ width:100%;
+ border:0;
+ background:transparent;
+ color:#dce3ee;
+ padding:14px 13px;
+ text-align:left;
+ border-radius:10px;
+ margin:3px 0;
+ font-weight:600;
+}
+
+.nav button.active,
+.nav button:hover{
+ background:#ffffff18;
+ color:white;
+}
+
+.nav button.active{
+ border-left:3px solid var(--pink);
+}
+
+.sidebar-bottom{
+ position:absolute;
+ bottom:22px;
+ left:17px;
+ right:17px;
+}
+
+.sidebar-bottom button{
+ width:100%;
+ padding:12px;
+ border:1px solid #ffffff35;
+ border-radius:9px;
+ background:transparent;
+ color:white;
+}
+
+.main{
+ margin-left:250px;
+ width:calc(100% - 250px);
+ padding:30px;
+}
+
+.topbar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ margin-bottom:27px;
+}
+
+.topbar h1{
+ font-size:25px;
+ margin:0;
+}
+
+.topbar p{
+ color:var(--muted);
+ margin:7px 0 0;
+ font-size:13px;
+}
+
+.top-actions{
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+
+.admin-chip{
+ background:white;
+ border:1px solid var(--border);
+ padding:10px 14px;
+ border-radius:25px;
+ font-size:12px;
+}
+
+.btn{
+ border:0;
+ border-radius:9px;
+ padding:11px 16px;
+ font-weight:700;
+}
+
+.btn-primary{
+ background:var(--pink);
+ color:#32182a;
+}
+
+.btn-light{
+ background:#f2f3f7;
+ color:var(--navy);
+}
+
+.btn-success{
+ background:#e8f7ef;
+ color:var(--green);
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:16px;
+ margin-bottom:22px;
+}
+
+.stat{
+ background:white;
+ padding:21px;
+ border:1px solid var(--border);
+ border-radius:14px;
+ box-shadow:0 4px 14px #17243d08;
+}
+
+.stat-label{
+ color:var(--muted);
+ font-size:12px;
+ font-weight:600;
+}
+
+.stat-value{
+ font-size:27px;
+ font-weight:800;
+ margin:13px 0 5px;
+}
+
+.stat-note{
+ font-size:11px;
+ color:var(--muted);
+}
+
+.stat-icon{
+ float:right;
+ width:36px;
+ height:36px;
+ border-radius:10px;
+ background:var(--pale);
+ display:grid;
+ place-items:center;
+ color:var(--pink2);
+}
+
+.panel{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:22px;
+ margin-bottom:20px;
+}
+
+.panel-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ margin-bottom:18px;
+}
+
+.panel-head h2{
+ font-size:17px;
+ margin:0;
+}
+
+.panel-head p{
+ font-size:12px;
+ color:var(--muted);
+ margin:6px 0 0;
+}
+
+.toolbar{
+ display:flex;
+ gap:10px;
+ align-items:center;
+ flex-wrap:wrap;
+}
+
+.search{
+ border:1px solid var(--border);
+ border-radius:9px;
+ padding:11px 13px;
+ min-width:230px;
+ outline:none;
+}
+
+.search:focus{border-color:var(--pink)}
+
+.table-wrap{overflow-x:auto}
+
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:720px;
+}
+
+th{
+ text-align:left;
+ font-size:11px;
+ color:var(--muted);
+ background:#fafbfc;
+ padding:13px;
+}
+
+td{
+ padding:14px 13px;
+ border-bottom:1px solid var(--border);
+ font-size:12px;
+}
+
+td strong{font-size:13px}
+
+.status{
+ display:inline-block;
+ border-radius:20px;
+ padding:6px 10px;
+ font-size:10px;
+ font-weight:800;
+ text-transform:capitalize;
+}
+
+.status.pending{
+ background:#fff5df;
+ color:var(--amber);
+}
+
+.status.approved,
+.status.active{
+ background:#e8f7ef;
+ color:var(--green);
+}
+
+.status.rejected,
+.status.expired{
+ background:#fff0f0;
+ color:var(--red);
+}
+
+.status.other{
+ background:#eef1f6;
+ color:#64748b;
+}
+
+.actions{
+ display:flex;
+ gap:7px;
+}
+
+.actions button{
+ padding:8px 10px;
+ font-size:11px;
+}
+
+.empty{
+ text-align:center;
+ padding:35px;
+ color:var(--muted);
+}
+
+.page{
+ display:none !important;
+}
+
+.page.active{
+ display:block !important;
+}
+
+.notice{
+ padding:13px 15px;
+ border-radius:10px;
+ background:var(--pale);
+ color:#813d5b;
+ font-size:12px;
+ margin-bottom:18px;
+}
+
+.loading{
+ padding:35px;
+ text-align:center;
+ color:var(--muted);
+}
+
+.error{
+ padding:14px;
+ background:#fff0f0;
+ color:var(--red);
+ border-radius:9px;
+ margin-bottom:15px;
+ font-size:13px;
+}
+
+.footer{
+ font-size:11px;
+ color:var(--muted);
+ text-align:center;
+ padding:20px;
+}
+
+.mobile-menu{display:none}
+
+button:disabled{
+ opacity:.55;
+ cursor:not-allowed;
+}
+
+@media(max-width:1000px){
+ .stats{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+}
+
+@media(max-width:700px){
+
+ .sidebar{
+  transform:translateX(-100%);
+  transition:.2s;
+ }
+
+ .sidebar.open{
+  transform:translateX(0);
+ }
+
+ .main{
+  margin-left:0;
+  width:100%;
+  padding:18px;
+ }
+
+ .mobile-menu{display:inline-block}
+
+ .topbar{align-items:flex-start}
+
+ .topbar h1{font-size:20px}
+
+ .admin-chip{display:none}
+
+ .stats{gap:10px}
+
+ .stat{padding:15px}
+
+ .stat-value{font-size:22px}
+
+ .panel{padding:15px}
+
+ .search{min-width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+
+ <div class="brand">
+  VINE<span>.</span>
+  <small>SUPER ADMIN CONTROL</small>
+ </div>
+
+ <div class="admin-label">CONTROL CENTRE</div>
+
+ <nav class="nav">
+
+  <button type="button"
+   class="active"
+   onclick="vineNavigate('overview',this)">
+   ▦ &nbsp; Overview
+  </button>
+
+  <button type="button"
+   onclick="vineNavigate('businesses',this)">
+   ▣ &nbsp; Businesses
+  </button>
+
+  <button type="button"
+   onclick="vineNavigate('payments',this)">
+   ↗ &nbsp; Payments
+  </button>
+
+  <button type="button"
+   onclick="vineNavigate('subscriptions',this)">
+   ◇ &nbsp; Subscriptions
+  </button>
+
+ </nav>
+
+ <div class="sidebar-bottom">
+  <button type="button" onclick="signOut()">
+   Sign Out
+  </button>
+ </div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+
+ <div>
+
+  <button class="btn btn-light mobile-menu"
+   type="button"
+   onclick="toggleMenu()">
+   ☰
+  </button>
+
+  <h1 id="pageTitle">Super Admin Overview</h1>
+
+  <p id="pageSubtitle">
+   Your VINE BeautySuite business control centre.
+  </p>
+
+ </div>
+
+ <div class="top-actions">
+
+  <span class="admin-chip">Administrator</span>
+
+  <button class="btn btn-primary"
+   type="button"
+   onclick="loadDashboard()">
+   ↻ Refresh
+  </button>
+
+ </div>
+
+</header>
+
+<div id="message"></div>
+
+<!-- OVERVIEW -->
+
+<section class="page active" id="overview">
+
+ <div class="stats">
+
+  <div class="stat">
+   <span class="stat-icon">▣</span>
+   <div class="stat-label">BUSINESSES WITH PAYMENT RECORDS</div>
+   <div class="stat-value" id="businessCount">—</div>
+   <div class="stat-note">Distinct businesses in loaded payment records</div>
+  </div>
+
+  <div class="stat">
+   <span class="stat-icon">◇</span>
+   <div class="stat-label">ACTIVE SUBSCRIPTIONS</div>
+   <div class="stat-value" id="activeCount">—</div>
+   <div class="stat-note">Based on linked subscription records</div>
+  </div>
+
+  <div class="stat">
+   <span class="stat-icon">◷</span>
+   <div class="stat-label">PENDING PAYMENTS</div>
+   <div class="stat-value" id="pendingCount">—</div>
+   <div class="stat-note">Awaiting administrator review</div>
+  </div>
+
+  <div class="stat">
+   <span class="stat-icon">KSh</span>
+   <div class="stat-label">APPROVED PAYMENTS</div>
+   <div class="stat-value" id="revenueTotal">KSh 0</div>
+   <div class="stat-note">Total of approved loaded payments</div>
+  </div>
+
+ </div>
+
+ <div class="notice">
+  Dashboard figures are calculated from payment records returned by
+  the existing administrator payment function. They are not a
+  complete accounting report or a full business-directory count.
+ </div>
+
+ <div class="panel">
+
+  <div class="panel-head">
+
+   <div>
+    <h2>Recent Subscription Payments</h2>
+    <p>Latest payment activity available to the administrator.</p>
+   </div>
+
+   <button class="btn btn-light"
+    type="button"
+    onclick="vineNavigate('payments')">
+    View all
+   </button>
+
+  </div>
+
+  <div class="table-wrap">
+   <table>
+
+    <thead>
+     <tr>
+      <th>BUSINESS</th>
+      <th>PLAN</th>
+      <th>AMOUNT</th>
+      <th>STATUS</th>
+      <th>DATE</th>
+     </tr>
+    </thead>
+
+    <tbody id="recentPayments">
+     <tr>
+      <td colspan="5" class="empty">Loading...</td>
+     </tr>
+    </tbody>
+
+   </table>
+  </div>
+
+ </div>
+
+</section>
+
+<!-- BUSINESSES -->
+
+<section class="page" id="businesses">
+
+ <div class="panel">
+
+  <div class="panel-head">
+
+   <div>
+    <h2>Business Directory</h2>
+    <p>Businesses appearing in the returned subscription payment records.</p>
+   </div>
+
+   <div class="toolbar">
+    <input class="search"
+     id="businessSearch"
+     placeholder="Search business name or phone..."
+     oninput="renderBusinesses()">
+   </div>
+
+  </div>
+
+  <div class="table-wrap">
+
+   <table>
+
+    <thead>
+     <tr>
+      <th>BUSINESS</th>
+      <th>BUSINESS TYPE</th>
+      <th>PHONE</th>
+      <th>SUBSCRIPTION</th>
+      <th>PAYMENT ACTIVITY</th>
+     </tr>
+    </thead>
+
+    <tbody id="businessTable">
+     <tr>
+      <td colspan="5" class="empty">Loading...</td>
+     </tr>
+    </tbody>
+
+   </table>
+
+  </div>
+
+ </div>
+
+</section>
+
+<!-- PAYMENTS -->
+
+<section class="page" id="payments">
+
+ <div class="panel">
+
+  <div class="panel-head">
+
+   <div>
+    <h2>Subscription Payments</h2>
+    <p>Review M-Pesa receipts and process pending requests.</p>
+   </div>
+
+   <div class="toolbar">
+    <input class="search"
+     id="paymentSearch"
+     placeholder="Search business, receipt or phone..."
+     oninput="renderPayments()">
+   </div>
+
+  </div>
+
+  <div class="table-wrap">
+
+   <table>
+
+    <thead>
+     <tr>
+      <th>BUSINESS / PLAN</th>
+      <th>AMOUNT</th>
+      <th>M-PESA RECEIPT</th>
+      <th>PHONE</th>
+      <th>STATUS</th>
+      <th>DATE</th>
+      <th>ACTION</th>
+     </tr>
+    </thead>
+
+    <tbody id="paymentTable">
+     <tr>
+      <td colspan="7" class="empty">Loading...</td>
+     </tr>
+    </tbody>
+
+   </table>
+
+  </div>
+
+ </div>
+
+</section>
+
+<!-- SUBSCRIPTIONS -->
+
+<section class="page" id="subscriptions">
+
+ <div class="panel">
+
+  <div class="panel-head">
+   <div>
+    <h2>Subscription Overview</h2>
+    <p>Subscription information linked to available payment records.</p>
+   </div>
+  </div>
+
+  <div class="table-wrap">
+
+   <table>
+
+    <thead>
+     <tr>
+      <th>BUSINESS</th>
+      <th>PLAN</th>
+      <th>STATUS</th>
+      <th>START DATE</th>
+      <th>END DATE</th>
+     </tr>
+    </thead>
+
+    <tbody id="subscriptionTable">
+     <tr>
+      <td colspan="5" class="empty">Loading...</td>
+     </tr>
+    </tbody>
+
+   </table>
+
+  </div>
+
+ </div>
+
+</section>
+
+<div class="footer">
+ VINE BeautySuite · Super Admin Control Centre
+</div>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+(function(){
+
+"use strict";
+
+let allPayments = [];
+let allBusinesses = [];
+let vineAdminClient = null;
+
+const $ = id => document.getElementById(id);
+
+/* NAVIGATION - INDEPENDENT OF SUPABASE */
+
+window.vineNavigate = function(page,button){
+
+ const validPages = [
+  "overview",
+  "businesses",
+  "payments",
+  "subscriptions"
+ ];
+
+ if(!validPages.includes(page)) return;
+
+ document.querySelectorAll(".page").forEach(section=>{
+  section.classList.remove("active");
+ });
+
+ const selectedPage = document.getElementById(page);
+
+ if(selectedPage){
+  selectedPage.classList.add("active");
+ }
+
+ document.querySelectorAll(".nav button").forEach(navButton=>{
+  navButton.classList.remove("active");
+ });
+
+ if(button){
+  button.classList.add("active");
+ }else{
+  document.querySelectorAll(".nav button").forEach(navButton=>{
+   if(navButton.getAttribute("onclick")?.includes("'" + page + "'")){
+    navButton.classList.add("active");
+   }
+  });
+ }
+
+ const titles = {
+  overview:[
+   "Super Admin Overview",
+   "Your VINE BeautySuite business control centre."
+  ],
+  businesses:[
+   "Business Directory",
+   "Businesses linked to subscription payment records."
+  ],
+  payments:[
+   "Payment Management",
+   "Review and approve subscription payments."
+  ],
+  subscriptions:[
+   "Subscriptions",
+   "Review linked subscription information."
+  ]
+ };
+
+ $("pageTitle").textContent = titles[page][0];
+ $("pageSubtitle").textContent = titles[page][1];
+
+ $("sidebar").classList.remove("open");
+};
+
+/* MOBILE MENU */
+
+window.toggleMenu = function(){
+ $("sidebar").classList.toggle("open");
+};
+
+/* GENERAL HELPERS */
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function money(value){
+ return "KSh " + Number(value || 0).toLocaleString("en-KE");
+}
+
+function dateText(value){
+ if(!value) return "—";
+
+ const date = new Date(value);
+
+ return Number.isNaN(date.getTime())
+  ? safe(value)
+  : date.toLocaleDateString("en-KE",{
+     day:"numeric",
+     month:"short",
+     year:"numeric"
+    });
+}
+
+function statusClass(value){
+
+ const status = String(value || "").toLowerCase();
+
+ if(status === "pending") return "pending";
+
+ if(["approved","paid","active"].includes(status)){
+  return "approved";
+ }
+
+ if(["rejected","expired","cancelled"].includes(status)){
+  return "rejected";
+ }
+
+ return "other";
+}
+
+function statusHTML(value){
+ const label = value || "Unknown";
+
+ return `<span class="status ${statusClass(label)}">${safe(label)}</span>`;
+}
+
+function businessOf(payment){
+ return payment.business || {};
+}
+
+function planOf(payment){
+ return payment.plan || {};
+}
+
+function subscriptionOf(payment){
+ return payment.subscription || {};
+}
+
+function businessName(payment){
+ const b = businessOf(payment);
+
+ return b.business_name || b.name || "Business";
+}
+
+function planName(payment){
+ const p = planOf(payment);
+
+ return p.name || p.plan_name || p.title || "Subscription plan";
+}
+
+function paymentAmount(payment){
+ return Number(payment.amount ?? payment.payment_amount ?? 0);
+}
+
+function showMessage(message,type="error"){
+
+ $("message").innerHTML = message
+  ? `<div class="${type === "error" ? "error" : "notice"}">${safe(message)}</div>`
+  : "";
+
+}
+
+/* FIND EXISTING SUPABASE CLIENT */
+
+function findSupabaseClient(){
+
+ if(window.vineSupabase?.auth?.getSession){
+  return window.vineSupabase;
+ }
+
+ if(window.supabaseClient?.auth?.getSession){
+  return window.supabaseClient;
+ }
+
+ if(window.vineSupabaseClient?.auth?.getSession){
+  return window.vineSupabaseClient;
+ }
+
+ try{
+  if(typeof vineSupabase !== "undefined" &&
+     vineSupabase?.auth?.getSession){
+   return vineSupabase;
+  }
+ }catch(e){}
+
+ try{
+  if(typeof supabaseClient !== "undefined" &&
+     supabaseClient?.auth?.getSession){
+   return supabaseClient;
+  }
+ }catch(e){}
+
+ try{
+  if(typeof supabase !== "undefined" &&
+     supabase?.auth?.getSession){
+   return supabase;
+  }
+ }catch(e){}
+
+ return null;
+}
+
+/* INITIALIZE */
+
+async function initialize(){
+
+ vineAdminClient = findSupabaseClient();
+
+ if(!vineAdminClient){
+  showMessage("The existing Supabase client could not be detected. Check supabase-config.js.");
+  return;
+ }
+
+ try{
+
+  const {data,error} = await vineAdminClient.auth.getSession();
+
+  if(error || !data.session){
+   window.location.href = "login.html";
+   return;
+  }
+
+  await loadDashboard();
+
+ }catch(error){
+
+  console.error(error);
+
+  showMessage(error.message || "Unable to initialize the admin dashboard.");
+
+ }
+
+}
+
+/* LOAD DASHBOARD DATA */
+
+window.loadDashboard = async function(){
+
+ if(!vineAdminClient){
+  showMessage("Supabase connection is not ready. Refresh the page.");
+  return;
+ }
+
+ showMessage("");
+
+ $("recentPayments").innerHTML =
+  '<tr><td colspan="5" class="loading">Loading payment records...</td></tr>';
+
+ $("paymentTable").innerHTML =
+  '<tr><td colspan="7" class="loading">Loading...</td></tr>';
+
+ try{
+
+  const {data,error} =
+   await vineAdminClient.functions.invoke("vine-admin-list-payments");
+
+  if(error) throw error;
+
+  if(!data || data.success === false){
+   throw new Error(data?.error || "Unable to load payment records.");
+  }
+
+  allPayments = Array.isArray(data.payments) ? data.payments : [];
+
+  buildBusinesses();
+  updateStats();
+  renderRecentPayments();
+  renderBusinesses();
+  renderPayments();
+  renderSubscriptions();
+
+  showMessage("Dashboard updated successfully.","success");
+
+ }catch(error){
+
+  console.error(error);
+
+  showMessage(error.message || "Unable to load payment records.");
+
+  $("recentPayments").innerHTML =
+   '<tr><td colspan="5" class="empty">Payment records could not be loaded.</td></tr>';
+
+  $("paymentTable").innerHTML =
+   '<tr><td colspan="7" class="empty">Payment records could not be loaded.</td></tr>';
+
+ }
+
+};
+
+/* BUSINESSES */
+
+function buildBusinesses(){
+
+ const map = new Map();
+
+ allPayments.forEach(payment=>{
+
+  const b = businessOf(payment);
+
+  if(!b.id) return;
+
+  if(!map.has(b.id)){
+
+   map.set(b.id,{
+    ...b,
+    latestPayment:payment,
+    paymentCount:1
+   });
+
+  }else{
+
+   const current = map.get(b.id);
+
+   current.paymentCount++;
+
+   if(new Date(payment.created_at || 0) >
+      new Date(current.latestPayment.created_at || 0)){
+
+    current.latestPayment = payment;
+
+   }
+
+  }
+
+ });
+
+ allBusinesses = [...map.values()];
+
+}
+
+/* STATISTICS */
+
+function updateStats(){
+
+ const pending = allPayments.filter(p=>
+  String(p.status).toLowerCase() === "pending"
+ );
+
+ const approved = allPayments.filter(p=>
+  ["approved","paid"].includes(String(p.status).toLowerCase())
+ );
+
+ const active = allPayments.filter(p=>
+  String(subscriptionOf(p).status || "").toLowerCase() === "active"
+ );
+
+ $("businessCount").textContent = allBusinesses.length;
+
+ $("activeCount").textContent =
+  new Set(active.map(p=>businessOf(p).id).filter(Boolean)).size;
+
+ $("pendingCount").textContent = pending.length;
+
+ $("revenueTotal").textContent = money(
+  approved.reduce((sum,p)=>sum + paymentAmount(p),0)
+ );
+
+}
+
+/* RECENT PAYMENTS */
+
+function renderRecentPayments(){
+
+ const rows = [...allPayments]
+  .sort((a,b)=>
+   new Date(b.created_at || 0) -
+   new Date(a.created_at || 0)
+  )
+  .slice(0,7);
+
+ $("recentPayments").innerHTML = rows.length
+  ? rows.map(p=>`
+   <tr>
+    <td><strong>${safe(businessName(p))}</strong></td>
+    <td>${safe(planName(p))}</td>
+    <td>${money(paymentAmount(p))}</td>
+    <td>${statusHTML(p.status)}</td>
+    <td>${dateText(p.created_at)}</td>
+   </tr>
+  `).join("")
+  : '<tr><td colspan="5" class="empty">No payment records found.</td></tr>';
+
+}
+
+/* BUSINESS DIRECTORY */
+
+window.renderBusinesses = function(){
+
+ const query = ($("businessSearch").value || "").toLowerCase();
+
+ const rows = allBusinesses.filter(b=>
+  [
+   b.business_name,
+   b.name,
+   b.business_type,
+   b.phone
+  ].some(v=>String(v || "").toLowerCase().includes(query))
+ );
+
+ $("businessTable").innerHTML = rows.length
+  ? rows.map(b=>{
+
+   const p = b.latestPayment;
+   const sub = subscriptionOf(p);
+
+   return `
+    <tr>
+     <td><strong>${safe(b.business_name || b.name || "Business")}</strong></td>
+     <td>${safe(b.business_type || "—")}</td>
+     <td>${safe(b.phone || "—")}</td>
+     <td>${statusHTML(sub.status || "Unknown")}</td>
+     <td>${b.paymentCount} record(s)</td>
+    </tr>
+   `;
+
+  }).join("")
+  : '<tr><td colspan="5" class="empty">No matching businesses found in the loaded payment records.</td></tr>';
+
+};
+
+/* PAYMENT MANAGEMENT */
+
+window.renderPayments = function(){
+
+ const query = ($("paymentSearch").value || "").toLowerCase();
+
+ const rows = allPayments.filter(p=>{
+
+  const b = businessOf(p);
+
+  return [
+   businessName(p),
+   planName(p),
+   p.mpesa_receipt,
+   p.phone_number,
+   b.phone,
+   p.status
+  ].some(v=>String(v || "").toLowerCase().includes(query));
+
+ });
+
+ $("paymentTable").innerHTML = rows.length
+  ? rows.map(p=>{
+
+   const pending = String(p.status).toLowerCase() === "pending";
+
+   return `
+    <tr>
+     <td>
+      <strong>${safe(businessName(p))}</strong><br>
+      <span style="color:#8490a3">${safe(planName(p))}</span>
+     </td>
+
+     <td>${money(paymentAmount(p))}</td>
+     <td>${safe(p.mpesa_receipt || "—")}</td>
+     <td>${safe(p.phone_number || businessOf(p).phone || "—")}</td>
+     <td>${statusHTML(p.status)}</td>
+     <td>${dateText(p.created_at)}</td>
+
+     <td>
+      ${pending
+       ? `<div class="actions">
+           <button class="btn btn-success"
+            type="button"
+            onclick="approvePayment('${safe(p.id)}')">
+            Approve
+           </button>
+          </div>`
+       : "—"}
+     </td>
+
+    </tr>
+   `;
+
+  }).join("")
+  : '<tr><td colspan="7" class="empty">No matching payment records.</td></tr>';
+
+};
+
+/* SUBSCRIPTIONS */
+
+function renderSubscriptions(){
+
+ const seen = new Set();
+ const rows = [];
+
+ allPayments.forEach(p=>{
+
+  const b = businessOf(p);
+
+  if(!b.id || seen.has(b.id)) return;
+
+  seen.add(b.id);
+  rows.push(p);
+
+ });
+
+ $("subscriptionTable").innerHTML = rows.length
+  ? rows.map(p=>{
+
+   const s = subscriptionOf(p);
+
+   return `
+    <tr>
+     <td><strong>${safe(businessName(p))}</strong></td>
+     <td>${safe(planName(p))}</td>
+     <td>${statusHTML(s.status || "Unknown")}</td>
+     <td>${dateText(s.starts_at || s.created_at)}</td>
+     <td>${dateText(s.ends_at || s.trial_ends)}</td>
+    </tr>
+   `;
+
+  }).join("")
+  : '<tr><td colspan="5" class="empty">No linked subscription records found.</td></tr>';
+
+}
+
+/* APPROVE PAYMENT */
+
+window.approvePayment = async function(paymentId){
+
+ if(!paymentId || !vineAdminClient) return;
+
+ const confirmed = confirm(
+  "Have you verified this M-Pesa payment in your actual M-Pesa records? Approve this subscription payment?"
+ );
+
+ if(!confirmed) return;
+
+ try{
+
+  showMessage("Processing approval...","success");
+
+  const {data,error} =
+   await vineAdminClient.functions.invoke(
+    "vine-admin-approve-payment",
+    {body:{paymentId}}
+   );
+
+  if(error) throw error;
+
+  if(data?.success === false || data?.error){
+   throw new Error(data.error || "Payment approval failed.");
+  }
+
+  showMessage("Payment approval request completed.","success");
+
+  await loadDashboard();
+
+ }catch(error){
+
+  console.error(error);
+
+  showMessage(error.message || "Could not approve payment.");
+
+ }
+
+};
+
+/* SIGN OUT */
+
+window.signOut = async function(){
+
+ try{
+
+  if(vineAdminClient){
+   await vineAdminClient.auth.signOut();
+  }
+
+ }catch(error){
+
+  console.error("Sign out error:",error);
+
+ }
+
+ window.location.href = "login.html";
+
+};
+
+/* START */
+
+initialize();
+
+})();
+</script>
+
+</body>
+</html>

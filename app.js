@@ -1,0 +1,1149 @@
+ /* =====================================================
+   VINE BEAUTYSUITE - CLOUD CONNECTED APPLICATION
+   Supabase is the source of truth for business records.
+   Requires supabase-config.js to load before this file.
+===================================================== */
+
+"use strict";
+
+const STORAGE = {
+    appointments: "vineAppointments",
+    customers: "vineCustomers",
+    services: "vineServices",
+    staff: "vineStaff",
+    inventory: "vineInventory",
+    sales: "vineSales",
+    settings: "vineSettings"
+};
+
+let appointments = [];
+let customers = [];
+let services = [];
+let staff = [];
+let inventory = [];
+let sales = [];
+let settings = { name: "", phone: "", type: "Combined Business" };
+
+let businessId = null;
+let currentUser = null;
+let businessReady = false;
+
+const pageTitles = {
+    dashboard: ["Dashboard", "Welcome to your business overview."],
+    appointments: ["Appointments", "Manage customer bookings."],
+    customers: ["Customers", "Manage your customer database."],
+    services: ["Services", "Manage your business services."],
+    staff: ["Staff Management", "Manage your business team."],
+    inventory: ["Inventory", "Monitor your products and stock."],
+    sales: ["Sales & Payments", "Track your business transactions."],
+    reports: ["Reports", "Review your business performance."],
+    settings: ["Settings", "Configure your business."]
+};
+
+function money(amount) {
+    return "KSh " + Number(amount || 0).toLocaleString("en-KE");
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function todayISO() {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+}
+
+function showAppError(message) {
+    console.error(message);
+    let box = document.getElementById("vineCloudMessage");
+    if (!box) {
+        box = document.createElement("div");
+        box.id = "vineCloudMessage";
+        box.style.cssText =
+            "position:fixed;left:16px;right:16px;bottom:16px;z-index:99999;" +
+            "background:#fee2e2;color:#991b1b;padding:14px 18px;" +
+            "border-radius:10px;box-shadow:0 4px 18px #0002;font-size:14px;";
+        document.body.appendChild(box);
+    }
+    box.textContent = "VINE database: " + message;
+}
+
+function hideAppError() {
+    const box = document.getElementById("vineCloudMessage");
+    if (box) box.remove();
+}
+
+function requireSupabase() {
+    if (!window.vineSupabase) {
+        throw new Error("Supabase is not initialized. Check supabase-config.js and script order.");
+    }
+    return window.vineSupabase;
+}
+
+/* AUTHENTICATION AND BUSINESS */
+
+async function initializeVine() {
+    try {
+        const supabase = requireSupabase();
+
+        const { data: sessionData, error: sessionError } =
+            await supabase.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const session = sessionData.session;
+        if (!session) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        currentUser = session.user;
+
+        const { data: business, error: businessError } = await supabase
+            .from("businesses")
+            .select("id,business_name,business_type,phone")
+            .eq("owner_id", currentUser.id)
+            .maybeSingle();
+
+        if (businessError) throw businessError;
+
+        if (!business) {
+            showAppError("No business profile was found for this account. Please log out and log in again.");
+            return;
+        }
+
+        businessId = business.id;
+        localStorage.setItem("vineBusinessId", businessId);
+
+        settings = {
+            name: business.business_name || "",
+            phone: business.phone || "",
+            type: business.business_type || "Combined Business"
+        };
+
+        await loadCloudData();
+        businessReady = true;
+
+        updateDate();
+        renderAll();
+        hideAppError();
+
+        supabase.auth.onAuthStateChange((event, newSession) => {
+            if (event === "SIGNED_OUT" || !newSession) {
+                localStorage.removeItem("vineBusinessId");
+                window.location.replace("login.html");
+            }
+        });
+
+    } catch (error) {
+        showAppError(error.message || "Could not initialize VINE.");
+    }
+}
+
+/* LOAD BUSINESS DATA FROM SUPABASE */
+
+async function loadCloudData() {
+    const supabase = requireSupabase();
+
+    const requests = await Promise.all([
+        supabase.from("customers").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
+        supabase.from("services").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
+        supabase.from("staff").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
+        supabase.from("inventory").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
+        supabase.from("appointments").select("*").eq("business_id", businessId).order("appointment_date", { ascending: true }),
+        supabase.from("sales").select("*").eq("business_id", businessId).order("sale_date", { ascending: false })
+    ]);
+
+    const tableNames = ["customers", "services", "staff", "inventory", "appointments", "sales"];
+    for (let i = 0; i < requests.length; i++) {
+        if (requests[i].error) {
+            throw new Error("Could not load " + tableNames[i] + ": " + requests[i].error.message);
+        }
+    }
+
+    customers = (requests[0].data || []).map(row => ({
+        id: row.id,
+        name: row.full_name,
+        phone: row.phone || "",
+        email: row.email || "",
+        visits: row.visits || 0,
+        notes: row.notes || ""
+    }));
+
+    services = (requests[1].data || []).map(row => ({
+        id: row.id,
+        name: row.service_name,
+        category: row.category || "",
+        description: row.description || "",
+        price: Number(row.price || 0),
+        duration: row.duration_minutes || 30
+    }));
+
+    staff = (requests[2].data || []).map(row => ({
+        id: row.id,
+        name: row.full_name,
+        role: row.role || "",
+        phone: row.phone || "",
+        status: row.status || "Active",
+        commissionRate: Number(row.commission_rate || 0)
+    }));
+
+    inventory = (requests[3].data || []).map(row => ({
+        id: row.id,
+        name: row.product_name,
+        category: row.category || "",
+        quantity: Number(row.quantity || 0),
+        buyingPrice: Number(row.buying_price || 0),
+        price: Number(row.selling_price || 0)
+    }));
+
+    appointments = (requests[4].data || []).map(row => {
+        const customer = customers.find(item => item.id === row.customer_id);
+        const service = services.find(item => item.id === row.service_id);
+        const employee = staff.find(item => item.id === row.staff_id);
+
+        return {
+            id: row.id,
+            customerId: row.customer_id,
+            serviceId: row.service_id,
+            staffId: row.staff_id,
+            customer: customer ? customer.name : "—",
+            service: service ? service.name : "—",
+            staff: employee ? employee.name : "—",
+            date: row.appointment_date,
+            time: formatTimeForDisplay(row.appointment_time),
+            status: row.status || "Pending",
+            notes: row.notes || ""
+        };
+    });
+
+    sales = (requests[5].data || []).map(row => ({
+        id: row.id,
+        customerId: row.customer_id,
+        description: row.description,
+        amount: Number(row.amount || 0),
+        method: row.payment_method || "Cash",
+        reference: row.transaction_reference || "",
+        date: String(row.sale_date || row.created_at || "").slice(0, 10)
+    }));
+}
+
+/* NAVIGATION — DELEGATED CLICK HANDLERS */
+
+function showPage(page) {
+    if (!pageTitles[page]) return;
+
+    document.querySelectorAll(".page-section").forEach(section => {
+        section.classList.toggle("active", section.id === page);
+    });
+
+    document.querySelectorAll(".nav-item[data-page]").forEach(button => {
+        button.classList.toggle("active", button.dataset.page === page);
+    });
+
+    const title = document.getElementById("pageTitle");
+    const subtitle = document.getElementById("pageSubtitle");
+
+    if (title) title.textContent = pageTitles[page][0];
+    if (subtitle) subtitle.textContent = pageTitles[page][1];
+
+    document.getElementById("sidebar")?.classList.remove("open");
+
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}function setupVineNavigation() {
+    if (document.documentElement.dataset.vineNavigationReady === "true") return;
+    document.documentElement.dataset.vineNavigationReady = "true";
+
+    document.addEventListener("click", function(event) {
+        const navButton = event.target.closest(".nav-item[data-page]");
+        if (navButton) {
+            event.preventDefault();
+            showPage(navButton.dataset.page);
+            return;
+        }
+
+        const menuButton = event.target.closest("#menuToggle");
+        if (menuButton) {
+            event.preventDefault();
+            document.getElementById("sidebar")?.classList.toggle("open");
+        }
+    });
+}
+
+function updateDate() {
+    const dateElement = document.getElementById("todayDate");
+    if (dateElement) {
+        dateElement.textContent = new Date().toLocaleDateString("en-KE", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+    }
+}
+
+/* STATUS AND TABLE HELPERS */
+
+function statusBadge(status) {
+    const className =
+        status === "Pending" ? "pending" :
+        status === "Cancelled" ? "cancelled" : "";
+
+    return `<span class="status ${className}">${escapeHTML(status)}</span>`;
+}
+
+function emptyRow(columns, message) {
+    return `<tr><td colspan="${columns}" style="text-align:center;color:#8490a3;padding:25px">${escapeHTML(message)}</td></tr>`;
+}
+
+function formatTimeForDisplay(value) {
+    if (!value) return "";
+    const parts = String(value).split(":");
+    if (parts.length < 2) return value;
+    let hour = Number(parts[0]);
+    const minute = parts[1];
+    const suffix = hour >= 12 ? "PM" : "AM";
+    hour = hour % 12 || 12;
+    return String(hour).padStart(2, "0") + ":" + minute + " " + suffix;
+}
+
+function formatTimeForDatabase(value) {
+    const input = String(value || "").trim();
+    const match = input.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+
+    if (match) {
+        let hour = Number(match[1]);
+        const minute = Number(match[2]);
+        const suffix = match[3].toUpperCase();
+
+        if (hour < 1 || hour > 12 || minute > 59) {
+            throw new Error("Enter a valid time, for example 10:30 AM.");
+        }
+
+        if (suffix === "AM" && hour === 12) hour = 0;
+        if (suffix === "PM" && hour !== 12) hour += 12;
+
+        return String(hour).padStart(2, "0") + ":" +
+            String(minute).padStart(2, "0") + ":00";
+    }
+
+    if (/^([01]\d|2[0-3]):[0-5]\d$/.test(input)) return input + ":00";
+
+    throw new Error("Enter time like 10:30 AM or 14:30.");
+}
+
+async function insertRow(table, values) {
+    const supabase = requireSupabase();
+    const { data, error } = await supabase
+        .from(table)
+        .insert({ ...values, business_id: businessId })
+        .select("*")
+        .single();
+
+    if (error) throw error;
+    return data;
+}
+
+async function deleteRow(table, id) {
+    const supabase = requireSupabase();
+    const { error } = await supabase
+        .from(table)
+        .delete()
+        .eq("id", id)
+        .eq("business_id", businessId);
+
+    if (error) throw error;
+}
+
+async function updateRow(table, id, values) {
+    const supabase = requireSupabase();
+    const { error } = await supabase
+        .from(table)
+        .update(values)
+        .eq("id", id)
+        .eq("business_id", businessId);
+
+    if (error) throw error;
+}
+
+/* DASHBOARD */
+
+function renderDashboard() {
+    const today = todayISO();
+
+    const todayAppointments = appointments.filter(item =>
+        item.date === today && item.status !== "Cancelled"
+    );
+
+    const todaySales = sales
+        .filter(item => item.date === today)
+        .reduce((sum, item) => sum + Number(item.amount), 0);
+
+    const revenue = document.getElementById("revenueStat");
+    const appointmentCount = document.getElementById("appointmentStat");
+    const customerCount = document.getElementById("customerStat");
+    const staffCount = document.getElementById("staffStat");
+
+    if (revenue) revenue.textContent = money(todaySales);
+    if (appointmentCount) appointmentCount.textContent = todayAppointments.length;
+    if (customerCount) customerCount.textContent = customers.length;
+    if (staffCount) staffCount.textContent = staff.length;
+
+    const recent = document.getElementById("recentAppointments");
+    if (recent) {
+        recent.innerHTML = appointments.slice(0, 5).map(item => `
+            <tr>
+                <td>${escapeHTML(item.customer)}</td>
+                <td>${escapeHTML(item.service)}</td>
+                <td>${escapeHTML(item.time)}</td>
+                <td>${statusBadge(item.status)}</td>
+            </tr>
+        `).join("") || emptyRow(4, "No appointments recorded yet.");
+    }
+}
+
+/* APPOINTMENTS */
+
+function renderAppointments() {
+    const tbody = document.getElementById("appointmentsTable");
+    if (!tbody) return;
+
+    tbody.innerHTML = appointments.map((item, index) => `
+        <tr>
+            <td>${escapeHTML(item.customer)}</td>
+            <td>${escapeHTML(item.service)}</td>
+            <td>${escapeHTML(item.staff)}</td>
+            <td>${escapeHTML(item.date)}</td>
+            <td>${escapeHTML(item.time)}</td>
+            <td>
+                ${statusBadge(item.status)}
+                <button class="action-btn" onclick="changeAppointmentStatus(${index})">Update</button>
+            </td>
+        </tr>
+    `).join("") || emptyRow(6, "No appointments available.");
+}
+
+async function addAppointment() {
+    try {
+        const customerName = prompt("Enter the name of an existing customer:");
+        if (!customerName || !customerName.trim()) return;
+
+        const serviceName = prompt("Enter the name of an existing service:");
+        if (!serviceName || !serviceName.trim()) return;
+
+        const staffName = prompt("Enter the name of an existing staff member:");
+        if (!staffName || !staffName.trim()) return;
+
+        const customer = customers.find(item =>
+            item.name.toLowerCase() === customerName.trim().toLowerCase()
+        );
+        const service = services.find(item =>
+            item.name.toLowerCase() === serviceName.trim().toLowerCase()
+        );
+        const employee = staff.find(item =>
+            item.name.toLowerCase() === staffName.trim().toLowerCase()
+        );
+
+        if (!customer || !service || !employee) {
+            alert("Customer, service and staff member must already exist. Add any missing records first.");
+            return;
+        }
+
+        const date = prompt("Enter appointment date (YYYY-MM-DD):", todayISO());
+        if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            alert("Please enter a valid date in YYYY-MM-DD format.");
+            return;
+        }
+
+        const time = prompt("Enter appointment time:", "10:00 AM");
+        if (!time || !time.trim()) return;
+
+        const dbTime = formatTimeForDatabase(time);
+
+        await insertRow("appointments", {
+            customer_id: customer.id,
+            service_id: service.id,
+            staff_id: employee.id,
+            appointment_date: date,
+            appointment_time: dbTime,
+            status: "Pending"
+        });
+
+        await loadCloudData();
+        renderAll();
+        alert("Appointment saved to VINE cloud database!");
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
+
+async function changeAppointmentStatus(index) {
+    try {
+        const item = appointments[index];
+        if (!item) return;
+
+        const choices = ["Confirmed", "Pending", "Cancelled"];
+        const choice = prompt(
+            "Enter new status: Confirmed, Pending or Cancelled",
+            item.status
+        );
+        if (!choice) return;
+
+        const matched = choices.find(value =>
+            value.toLowerCase() === choice.trim().toLowerCase()
+        );
+
+        if (!matched) {
+            alert("Invalid status.");
+            return;
+        }
+
+        await updateRow("appointments", item.id, { status: matched });
+        await loadCloudData();
+        renderAll();
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}/* CUSTOMERS */
+
+function renderCustomers() {
+    const table = document.getElementById("customersTable");
+    if (!table) return;
+
+    table.innerHTML = customers.map((customer, index) => `
+        <tr>
+            <td>${escapeHTML(customer.name)}</td>
+            <td>${escapeHTML(customer.phone)}</td>
+            <td>${Number(customer.visits) || 0}</td>
+            <td><button class="action-btn" onclick="deleteCustomer(${index})">Delete</button></td>
+        </tr>
+    `).join("") || emptyRow(4, "No customers registered.");
+}
+
+async function addCustomer() {
+    try {
+        const name = prompt("Enter customer name:");
+        if (!name || !name.trim()) return;
+
+        const phone = prompt("Enter customer phone number:");
+        if (!phone || !phone.trim()) return;
+
+        const row = await insertRow("customers", {
+            full_name: name.trim(),
+            phone: phone.trim(),
+            visits: 0
+        });
+
+        customers.unshift({
+            id: row.id, name: row.full_name, phone: row.phone || "",
+            visits: row.visits || 0, email: "", notes: ""
+        });
+
+        renderAll();
+        alert("Customer saved to VINE cloud database!");
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
+
+async function deleteCustomer(index) {
+    const customer = customers[index];
+    if (!customer || !confirm("Are you sure you want to delete this customer?")) return;
+
+    try {
+        await deleteRow("customers", customer.id);
+        await loadCloudData();
+        renderAll();
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
+
+/* SERVICES */
+
+function renderServices() {
+    const grid = document.getElementById("servicesGrid");
+    if (!grid) return;
+
+    grid.innerHTML = services.map((service, index) => `
+        <div class="service-card">
+            <span class="stat-icon pink">✦</span>
+            <h3>${escapeHTML(service.name)}</h3>
+            <p>${escapeHTML(service.category)}</p>
+            <div class="service-price">${money(service.price)}</div>
+            <button class="action-btn" onclick="deleteService(${index})">Remove Service</button>
+        </div>
+    `).join("") || "<p>No services added yet.</p>";
+}
+
+async function addService() {
+    try {
+        const name = prompt("Enter service name:");
+        if (!name || !name.trim()) return;
+
+        const category = prompt("Enter service category:");
+        if (!category || !category.trim()) return;
+
+        const price = Number(prompt("Enter service price in KSh:"));
+        if (!Number.isFinite(price) || price <= 0) {
+            alert("Please enter a valid price.");
+            return;
+        }
+
+        const row = await insertRow("services", {
+            service_name: name.trim(),
+            category: category.trim(),
+            price,
+            duration_minutes: 30
+        });
+
+        services.unshift({
+            id: row.id, name: row.service_name, category: row.category || "",
+            price: Number(row.price), duration: row.duration_minutes || 30
+        });
+
+        renderAll();
+        alert("Service saved to VINE cloud database!");
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
+
+async function deleteService(index) {
+    const service = services[index];
+    if (!service || !confirm("Remove this service?")) return;
+
+    try {
+        await deleteRow("services", service.id);
+        await loadCloudData();
+        renderAll();
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
+
+/* STAFF */
+
+function renderStaff() {
+    const table = document.getElementById("staffTable");
+    if (!table) return;
+
+    table.innerHTML = staff.map((person, index) => `
+        <tr>
+            <td>${escapeHTML(person.name)}</td>
+            <td>${escapeHTML(person.role)}</td>
+            <td>${escapeHTML(person.phone)}</td>
+            <td>
+                <span class="status">${escapeHTML(person.status)}</span>
+                <button class="action-btn" onclick="deleteStaff(${index})">Remove</button>
+            </td>
+        </tr>
+    `).join("") || emptyRow(4, "No staff registered.");
+}
+
+async function addStaff() {
+    try {
+        const name = prompt("Enter employee name:");
+        if (!name || !name.trim()) return;
+
+        const role = prompt("Enter employee role:");
+        if (!role || !role.trim()) return;
+
+        const phone = prompt("Enter employee phone number:");
+        if (!phone || !phone.trim()) return;
+
+        const row = await insertRow("staff", {
+            full_name: name.trim(),
+            role: role.trim(),
+            phone: phone.trim(),
+            status: "Active"
+        });
+
+        staff.unshift({
+            id: row.id, name: row.full_name, role: row.role || "",
+            phone: row.phone || "", status: row.status || "Active"
+        });
+
+        renderAll();
+        alert("Staff member saved to VINE cloud database!");
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
+
+async function deleteStaff(index) {
+    const person = staff[index];
+    if (!person || !confirm("Remove this staff member?")) return;
+
+    try {
+        await deleteRow("staff", person.id);
+        await loadCloudData();
+        renderAll();
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
+
+/* INVENTORY */
+
+function renderInventory() {
+    const table = document.getElementById("inventoryTable");
+    if (!table) return;
+
+    table.innerHTML = inventory.map((product, index) => `
+        <tr>
+            <td>${escapeHTML(product.name)}</td>
+            <td>${escapeHTML(product.category)}</td>
+            <td>${Number(product.quantity)}</td>
+            <td>${money(product.price)}</td>
+            <td>
+                ${product.quantity <= 5
+                    ? '<span class="status pending">Low Stock</span>'
+                    : '<span class="status">In Stock</span>'}
+                <button class="action-btn" onclick="deleteProduct(${index})">Remove</button>
+            </td>
+        </tr>
+    `).join("") || emptyRow(5, "No products in inventory.");
+}
+
+async function addProduct() {
+    try {
+        const name = prompt("Enter product name:");
+        if (!name || !name.trim()) return;
+
+        const category = prompt("Enter product category:");
+        if (!category || !category.trim()) return;
+
+        const quantity = Number(prompt("Enter quantity:"));
+        const price = Number(prompt("Enter selling price in KSh:"));
+
+        if (!Number.isInteger(quantity) || quantity < 0 ||
+            !Number.isFinite(price) || price <= 0) {
+            alert("Please enter valid quantity and price.");
+            return;
+        }
+
+        const row = await insertRow("inventory", {
+            product_name: name.trim(),
+            category: category.trim(),
+            quantity,
+            selling_price: price,
+            buying_price: 0
+        });
+
+        inventory.unshift({
+            id: row.id, name: row.product_name, category: row.category || "",
+            quantity: Number(row.quantity), price: Number(row.selling_price)
+        });
+
+        renderAll();
+        alert("Product saved to VINE cloud database!");
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
+
+async function deleteProduct(index) {
+    const product = inventory[index];
+    if (!product || !confirm("Remove this product?")) return;
+
+    try {
+        await deleteRow("inventory", product.id);
+        await loadCloudData();
+        renderAll();
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}/* SALES */
+
+function renderSales() {
+    const total = sales.reduce((sum, item) => sum + Number(item.amount), 0);
+
+    const totalElement = document.getElementById("salesTotal");
+    const countElement = document.getElementById("transactionCount");
+    const table = document.getElementById("salesTable");
+
+    if (totalElement) totalElement.textContent = money(total);
+    if (countElement) countElement.textContent = sales.length;
+
+    if (table) {
+        table.innerHTML = sales.map(item => `
+            <tr>
+                <td>${escapeHTML(item.description)}</td>
+                <td>${money(item.amount)}</td>
+                <td>${escapeHTML(item.method)}</td>
+                <td>${escapeHTML(item.date)}</td>
+            </tr>
+        `).join("") || emptyRow(4, "No sales recorded yet.");
+    }
+}
+
+async function addSale() {
+    try {
+        const description = prompt("Enter sale description:");
+        if (!description || !description.trim()) return;
+
+        const amount = Number(prompt("Enter amount in KSh:"));
+        if (!Number.isFinite(amount) || amount <= 0) {
+            alert("Please enter a valid amount.");
+            return;
+        }
+
+        const method = prompt("Enter payment method: Cash, M-Pesa or Card", "M-Pesa");
+        if (!method || !method.trim()) return;
+
+        const row = await insertRow("sales", {
+            description: description.trim(),
+            amount,
+            payment_method: method.trim(),
+            sale_date: new Date().toISOString()
+        });
+
+        sales.unshift({
+            id: row.id, description: row.description, amount: Number(row.amount),
+            method: row.payment_method || "Cash",
+            date: String(row.sale_date || row.created_at).slice(0, 10)
+        });
+
+        renderAll();
+        alert("Sale saved to VINE cloud database!");
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
+
+/* REPORTS */
+
+function renderReports() {
+    const totalSales = sales.reduce((sum, item) => sum + Number(item.amount), 0);
+
+    const reportCustomers = document.getElementById("reportCustomers");
+    const reportServices = document.getElementById("reportServices");
+    const reportSales = document.getElementById("reportSales");
+    const reportAppointments = document.getElementById("reportAppointments");
+    const summary = document.getElementById("businessSummary");
+
+    if (reportCustomers) reportCustomers.textContent = customers.length;
+    if (reportServices) reportServices.textContent = services.length;
+    if (reportSales) reportSales.textContent = money(totalSales);
+    if (reportAppointments) reportAppointments.textContent = appointments.length;
+
+    if (summary) {
+        summary.textContent =
+            `Your business currently has ${customers.length} customers, ` +
+            `${appointments.length} appointments, ${services.length} services ` +
+            `and ${sales.length} recorded sales worth ${money(totalSales)}.`;
+    }
+}
+
+/* SETTINGS */
+
+function renderSettings() {
+    const name = document.getElementById("businessName");
+    const phone = document.getElementById("businessPhone");
+    const type = document.getElementById("businessType");
+
+    if (name) name.value = settings.name || "";
+    if (phone) phone.value = settings.phone || "";
+    if (type) type.value = settings.type || "Combined Business";
+}
+
+async function saveSettings() {
+    try {
+        const name = document.getElementById("businessName")?.value.trim() || "";
+        const phone = document.getElementById("businessPhone")?.value.trim() || "";
+        const type = document.getElementById("businessType")?.value || "Combined Business";
+
+        if (!name) {
+            alert("Please enter your business name.");
+            return;
+        }
+
+        const supabase = requireSupabase();
+        const { error } = await supabase
+            .from("businesses")
+            .update({
+                business_name: name,
+                phone,
+                business_type: type
+            })
+            .eq("id", businessId)
+            .eq("owner_id", currentUser.id);
+
+        if (error) throw error;
+
+        settings = { name, phone, type };
+        alert("Business settings saved to the cloud!");
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
+
+/* RENDER EVERYTHING */
+
+function renderAll() {
+    if (!businessReady) return;
+
+    renderDashboard();
+    renderAppointments();
+    renderCustomers();
+    renderServices();
+    renderStaff();
+    renderInventory();
+    renderSales();
+    renderReports();
+    renderSettings();
+}
+
+/* =====================================================
+   VINE BEAUTYSUITE - FINAL SALES, RECEIPTS & REPORTS UPGRADE
+   Uses existing Supabase tables and known column names.
+===================================================== */
+
+function vineEnsureUpgradeStyles() {
+    if (document.getElementById('vineUpgradeStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'vineUpgradeStyles';
+    style.textContent = `
+      .vine-modal-backdrop{position:fixed;inset:0;background:#101a2dcc;z-index:100000;display:grid;place-items:center;padding:18px}
+      .vine-modal{background:#fff;width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:18px;padding:24px;box-shadow:0 20px 70px #0004;color:#14243d}
+      .vine-modal h2{margin:0 0 6px}.vine-modal p{color:#718096;margin:0 0 18px;font-size:13px}
+      .vine-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+      .vine-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.vine-field label{font-size:12px;font-weight:700;color:#536176}
+      .vine-field input,.vine-field select,.vine-field textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #dce2eb;border-radius:9px;font:inherit;background:#fff;color:#14243d}
+      .vine-total-preview{background:#fff0f5;border:1px solid #f6d5e2;border-radius:12px;padding:14px;margin:10px 0 18px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+      .vine-modal-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}.vine-secondary{border:1px solid #d7deea;background:#fff;color:#34445b;padding:11px 17px;border-radius:9px;cursor:pointer;font-weight:700}
+      .vine-modal .primary-btn{border:0;cursor:pointer}.vine-report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+      .vine-report-card{background:#fff;border:1px solid #edf0f5;border-radius:14px;padding:17px}.vine-report-card span{font-size:12px;color:#7b8798}.vine-report-card strong{display:block;font-size:21px;color:#14243d;margin-top:8px}
+      .vine-report-extra{margin-top:18px}.vine-payment-chip{display:inline-block;padding:4px 9px;border-radius:20px;background:#f3f5fa;font-size:11px}
+      .vine-sale-actions button{margin:2px}.vine-receipt{font-family:Arial,sans-serif;color:#17243a;max-width:420px;margin:25px auto;padding:22px;border:1px dashed #9aa4b2}
+      .vine-receipt h2,.vine-receipt p{text-align:center}.vine-receipt table{width:100%;border-collapse:collapse;margin:20px 0}.vine-receipt td{padding:8px 0;border-bottom:1px solid #e5e7eb}
+      @media(max-width:650px){.vine-form-grid,.vine-report-grid{grid-template-columns:1fr}.vine-modal{padding:18px}}
+      @media print{body *{visibility:hidden!important}#vinePrintArea,#vinePrintArea *{visibility:visible!important}#vinePrintArea{position:absolute;left:0;top:0;width:100%}}
+    `;
+    document.head.appendChild(style);
+}
+
+function vinePeriodTotal(period) {
+    const now = new Date();
+    return sales.filter(item => {
+        const d = new Date((item.date || todayISO()) + 'T00:00:00');
+        if (period === 'today') return item.date === todayISO();
+        if (period === 'month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+        const start = new Date(now); start.setDate(now.getDate() - 6); start.setHours(0,0,0,0);
+        return d >= start && d <= now;
+    }).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+}
+
+function renderSales() {
+    const total = sales.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const totalElement = document.getElementById('salesTotal');
+    const countElement = document.getElementById('transactionCount');
+    const table = document.getElementById('salesTable');
+    if (totalElement) totalElement.textContent = money(total);
+    if (countElement) countElement.textContent = sales.length;
+    if (table) {
+        table.innerHTML = sales.map((item, index) => `
+          <tr><td>${escapeHTML(item.description)}</td><td>${money(item.amount)}</td>
+          <td><span class="vine-payment-chip">${escapeHTML(item.method)}</span></td>
+          <td>${escapeHTML(item.date)}</td>
+          <td class="vine-sale-actions"><button class="action-btn" onclick="printSaleReceipt(${index})">Receipt</button></td></tr>
+        `).join('') || emptyRow(5, 'No sales recorded yet.');
+        const head = table.closest('table')?.querySelector('thead tr');
+        if (head && head.children.length === 4) head.insertAdjacentHTML('beforeend','<th>Receipt</th>');
+    }
+    let summary = document.getElementById('vineSalesPeriodSummary');
+    const section = document.getElementById('sales');
+    if (section && !summary) {
+        summary = document.createElement('div'); summary.id = 'vineSalesPeriodSummary'; summary.className = 'vine-report-grid';
+        const panel = section.querySelector('.panel');
+        if (panel) panel.parentNode.insertBefore(summary, panel);
+    }
+    if (summary) summary.innerHTML = `
+      <div class="vine-report-card"><span>Today's sales</span><strong>${money(vinePeriodTotal('today'))}</strong></div>
+      <div class="vine-report-card"><span>Last 7 days</span><strong>${money(vinePeriodTotal('week'))}</strong></div>
+      <div class="vine-report-card"><span>This month</span><strong>${money(vinePeriodTotal('month'))}</strong></div>`;
+}
+
+function addSale() {
+    vineEnsureUpgradeStyles();
+    if (document.getElementById('vineSaleModal')) return;
+    const backdrop = document.createElement('div'); backdrop.className = 'vine-modal-backdrop'; backdrop.id = 'vineSaleModal';
+    const customerOptions = customers.map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`).join('');
+    const serviceOptions = services.map(x => `<option value="${escapeHTML(x.id)}" data-price="${Number(x.price)}">${escapeHTML(x.name)} — ${money(x.price)}</option>`).join('');
+    const productOptions = inventory.map(x => `<option value="${escapeHTML(x.id)}" data-price="${Number(x.price)}" data-stock="${Number(x.quantity)}">${escapeHTML(x.name)} (${Number(x.quantity)} in stock) — ${money(x.price)}</option>`).join('');
+    backdrop.innerHTML = `<div class="vine-modal" role="dialog" aria-modal="true" aria-labelledby="vineSaleTitle">
+      <h2 id="vineSaleTitle">Record a Sale</h2><p>Record a service or product payment in your business account.</p>
+      <form id="vineSaleForm">
+        <div class="vine-form-grid">
+          <div class="vine-field"><label for="vineSaleType">Sale type</label><select id="vineSaleType"><option value="service">Service</option><option value="product">Product</option><option value="other">Other</option></select></div>
+          <div class="vine-field"><label for="vineSaleCustomer">Customer (optional)</label><select id="vineSaleCustomer"><option value="">Walk-in customer</option>${customerOptions}</select></div>
+        </div>
+        <div class="vine-field" id="vineSaleServiceWrap"><label for="vineSaleService">Choose service</label><select id="vineSaleService">${serviceOptions || '<option value="">No services added yet</option>'}</select></div>
+        <div class="vine-field" id="vineSaleProductWrap" hidden><label for="vineSaleProduct">Choose product</label><select id="vineSaleProduct">${productOptions || '<option value="">No products in inventory</option>'}</select></div>
+        <div class="vine-form-grid"><div class="vine-field"><label for="vineSaleQuantity">Quantity</label><input id="vineSaleQuantity" type="number" min="1" step="1" value="1" required></div>
+        <div class="vine-field"><label for="vineSaleAmount">Unit price (KSh)</label><input id="vineSaleAmount" type="number" min="0.01" step="0.01" required></div></div>
+        <div class="vine-field" id="vineSaleDescriptionWrap" hidden><label for="vineSaleDescription">Description</label><input id="vineSaleDescription" type="text" placeholder="Enter sale description"></div>
+        <div class="vine-form-grid"><div class="vine-field"><label for="vineSaleMethod">Payment method</label><select id="vineSaleMethod"><option>M-Pesa</option><option>Cash</option><option>Card</option><option>Bank Transfer</option></select></div>
+        <div class="vine-field"><label for="vineSaleReference">Payment reference (optional)</label><input id="vineSaleReference" type="text" placeholder="e.g. M-Pesa code"></div></div>
+        <div class="vine-total-preview"><span>Total to record</span><strong id="vineSaleTotal">KSh 0</strong></div>
+        <div class="vine-modal-actions"><button type="button" class="vine-secondary" onclick="closeSaleModal()">Cancel</button><button type="submit" class="primary-btn">Save Sale & Print Receipt</button></div>
+      </form></div>`;
+    document.body.appendChild(backdrop);
+    const $ = id => document.getElementById(id);
+    const type = $('vineSaleType'), service = $('vineSaleService'), product = $('vineSaleProduct'), qty = $('vineSaleQuantity'), price = $('vineSaleAmount');
+    function update() {
+      const t = type.value;
+      $('vineSaleServiceWrap').hidden = t !== 'service'; $('vineSaleProductWrap').hidden = t !== 'product'; $('vineSaleDescriptionWrap').hidden = t !== 'other';
+      if (t === 'service' && service.selectedOptions[0]) price.value = service.selectedOptions[0].dataset.price || '';
+      if (t === 'product' && product.selectedOptions[0]) price.value = product.selectedOptions[0].dataset.price || '';
+      const q = Math.max(0, Number(qty.value || 0)), p = Math.max(0, Number(price.value || 0));
+      $('vineSaleTotal').textContent = money(q*p);
+    }
+    type.addEventListener('change', update); service.addEventListener('change', update); product.addEventListener('change', update); qty.addEventListener('input', update); price.addEventListener('input', update);
+    update();
+    $('vineSaleForm').addEventListener('submit', saveSaleFromModal);
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) closeSaleModal(); });
+}
+
+function closeSaleModal() { document.getElementById('vineSaleModal')?.remove(); }
+
+async function saveSaleFromModal(event) {
+    event.preventDefault();
+    const type = document.getElementById('vineSaleType').value;
+    const quantity = Number(document.getElementById('vineSaleQuantity').value);    const unitPrice = Number(document.getElementById('vineSaleAmount').value);
+    const method = document.getElementById('vineSaleMethod').value;
+    const reference = document.getElementById('vineSaleReference').value.trim();
+    const customerId = document.getElementById('vineSaleCustomer').value || null;
+    if (!Number.isInteger(quantity) || quantity < 1 || !Number.isFinite(unitPrice) || unitPrice <= 0) { alert('Enter a valid quantity and unit price.'); return; }
+    let description = '', product = null, service = null;
+    if (type === 'service') {
+      service = services.find(x => String(x.id) === document.getElementById('vineSaleService').value);
+      if (!service) { alert('Add a service before recording a service sale.'); return; }
+      description = `Service: ${service.name} x${quantity}`;
+    } else if (type === 'product') {
+      product = inventory.find(x => String(x.id) === document.getElementById('vineSaleProduct').value);
+      if (!product) { alert('Add a product before recording a product sale.'); return; }
+      if (product.quantity < quantity) { alert(`Not enough stock. Available quantity: ${product.quantity}`); return; }
+      description = `Product: ${product.name} x${quantity}`;
+    } else {
+      description = document.getElementById('vineSaleDescription').value.trim();
+      if (!description) { alert('Enter a sale description.'); return; }
+    }
+    const amount = quantity * unitPrice;
+    const submit = document.querySelector('#vineSaleForm button[type="submit"]');
+    if (submit) { submit.disabled = true; submit.textContent = 'Saving...'; }
+    try {
+      const saleValues = { description, amount, payment_method: method, transaction_reference: reference || null, sale_date: new Date().toISOString() };
+      if (customerId) saleValues.customer_id = customerId;
+      const row = await insertRow('sales', saleValues);
+      let stockWarning = '';
+      if (product) {
+        try {
+          await updateRow('inventory', product.id, { quantity: product.quantity - quantity });
+        } catch (stockError) {
+          stockWarning = ` Sale was saved, but stock could not be updated: ${stockError.message}`;
+        }
+      }
+      await loadCloudData(); renderAll(); closeSaleModal();
+      const saved = sales.find(x => x.id === row.id) || { id: row.id, description, amount, method, reference, date: todayISO() };
+      printReceiptForSale(saved, stockWarning);
+      if (stockWarning) alert(stockWarning);
+    } catch (error) {
+      if (submit) { submit.disabled = false; submit.textContent = 'Save Sale & Print Receipt'; }
+      showAppError(error.message); alert('Could not save sale: ' + error.message);
+    }
+}
+
+function printSaleReceipt(index) { const item = sales[index]; if (item) printReceiptForSale(item); }
+
+function printReceiptForSale(item, note = '') {
+    const customer = customers.find(c => String(c.id) === String(item.customerId));
+    const receiptWindow = window.open('', '_blank', 'width=650,height=750');
+    if (!receiptWindow) { alert('Please allow pop-ups to print the receipt.'); return; }
+    const receiptNo = item.id ? String(item.id).slice(0,8).toUpperCase() : 'VINE-' + Date.now();
+    receiptWindow.document.write(`<!doctype html><html><head><title>VINE Receipt</title><meta charset="utf-8"><style>body{font:14px Arial;color:#17243a;padding:25px}.receipt{max-width:420px;margin:auto;border:1px dashed #9aa4b2;padding:25px}h1,p{text-align:center}h1{letter-spacing:3px;color:#14243d}.muted{color:#697586;font-size:12px}.line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e5e7eb}.total{font-size:20px;font-weight:bold}.thanks{text-align:center;margin-top:25px}@media print{button{display:none}}</style></head><body><div class="receipt"><h1>VINE</h1><p>BEAUTYSUITE</p><p class="muted">${escapeHTML(settings.name || 'Beauty Business')}<br>${escapeHTML(settings.phone || '')}</p><hr><div class="line"><span>Receipt No.</span><b>${escapeHTML(receiptNo)}</b></div><div class="line"><span>Date</span><b>${escapeHTML(item.date || todayISO())}</b></div><div class="line"><span>Customer</span><b>${escapeHTML(customer?.name || 'Walk-in')}</b></div><div class="line"><span>Description</span><b>${escapeHTML(item.description)}</b></div><div class="line"><span>Payment</span><b>${escapeHTML(item.method || 'Cash')}</b></div><div class="line"><span>Reference</span><b>${escapeHTML(item.reference || '—')}</b></div><div class="line total"><span>Total paid</span><b>${money(item.amount)}</b></div><p class="thanks">Thank you for choosing us!<br><small>Beauty business. Brilliantly managed.</small></p><p class="muted">${escapeHTML(note)}</p><button onclick="window.print()">Print Receipt</button></div><script>window.onload=()=>window.print()<\/script></body></html>`);
+    receiptWindow.document.close();
+}
+
+function renderReports() {
+    const totalSales = sales.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    set('reportCustomers', customers.length); set('reportServices', services.length); set('reportSales', money(totalSales)); set('reportAppointments', appointments.length);
+    const summary = document.getElementById('businessSummary');
+    if (summary) summary.textContent = `${settings.name || 'Your business'} has ${customers.length} customers, ${services.length} services, ${staff.length} staff members, ${appointments.length} appointments and ${sales.length} recorded sales worth ${money(totalSales)}.`;
+    let panel = document.getElementById('vineDetailedReports');
+    const section = document.getElementById('reports');
+    if (section && !panel) { panel = document.createElement('div'); panel.id = 'vineDetailedReports'; panel.className = 'vine-report-extra'; section.appendChild(panel); }
+    if (panel) {
+      const methods = {};
+      sales.forEach(s => { const key = s.method || 'Other'; methods[key] = (methods[key] || 0) + Number(s.amount || 0); });
+      const methodRows = Object.entries(methods).map(([name, amount]) => `<tr><td>${escapeHTML(name)}</td><td>${money(amount)}</td></tr>`).join('') || emptyRow(2, 'No payment data yet.');
+      const low = inventory.filter(p => Number(p.quantity) <= 5);
+      panel.innerHTML = `<div class="vine-report-grid"><div class="vine-report-card"><span>Today's revenue</span><strong>${money(vinePeriodTotal('today'))}</strong></div><div class="vine-report-card"><span>Last 7 days</span><strong>${money(vinePeriodTotal('week'))}</strong></div><div class="vine-report-card"><span>This month's revenue</span><strong>${money(vinePeriodTotal('month'))}</strong></div></div><div class="panel"><h3>Payment Breakdown</h3><div class="table-wrapper"><table><thead><tr><th>Payment Method</th><th>Recorded Revenue</th></tr></thead><tbody>${methodRows}</tbody></table></div></div><div class="panel" style="margin-top:16px"><h3>Stock Alerts</h3><p>${low.length ? `${low.length} product(s) have 5 or fewer units remaining: ${low.map(p => escapeHTML(p.name) + ' (' + Number(p.quantity) + ')').join(', ')}.` : 'No low-stock alerts. Your recorded stock levels look good.'}</p></div><p style="font-size:12px;color:#7b8798;margin-top:12px">Revenue figures are based on recorded sales. Profit is not calculated because expenses and historical product costs are not currently recorded.</p>`;
+    }
+}
+
+function vineEnsureSettingsExtras() {
+    const panel = document.querySelector('#settings .settings-panel');
+    if (!panel || document.getElementById('vineSettingsNote')) return;
+    const note = document.createElement('div'); note.id = 'vineSettingsNote'; note.style.cssText = 'margin-top:18px;padding:14px;border-radius:10px;background:#fff0f5;color:#5d4350;font-size:12px;line-height:1.6';
+    note.innerHTML = '<strong>Business & receipt settings</strong><br>Your business name and phone number appear on printed customer receipts. Keep them up to date.';
+    panel.appendChild(note);
+}
+
+const originalRenderSettings = renderSettings;
+renderSettings = function() { originalRenderSettings(); vineEnsureSettingsExtras(); };
+
+
+/* MAKE FUNCTIONS AVAILABLE TO EXISTING HTML onclick BUTTONS */
+
+Object.assign(window, {
+    showPage,
+    addAppointment,
+    changeAppointmentStatus,
+    addCustomer,
+    deleteCustomer,
+    addService,
+    deleteService,
+    addStaff,
+    deleteStaff,
+    addProduct,
+    deleteProduct,
+    addSale,
+    saveSettings
+});
+
+/* START APPLICATION */
+
+function startVineApplication() {
+    setupVineNavigation();
+    updateDate();
+    initializeVine();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startVineApplication, { once: true });
+} else {
+    startVineApplication();
+}

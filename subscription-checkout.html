@@ -1,0 +1,501 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14243d">
+<title>VINE BeautySuite | Subscription Checkout</title>
+
+<style>
+:root {
+    --navy:#14243d;
+    --navy-light:#203653;
+    --pink:#e889ae;
+    --pink-dark:#d66a91;
+    --pink-light:#fff0f5;
+    --white:#fff;
+    --background:#f7f8fc;
+    --text:#263449;
+    --muted:#778397;
+    --border:#e5e9f0;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+    font-family:Arial,sans-serif;
+    background:var(--background);
+    color:var(--text);
+    min-height:100vh;
+    padding:30px 15px;
+}
+.container {width:100%;max-width:650px;margin:auto}
+.brand{text-align:center;margin-bottom:28px}
+.brand h1{color:var(--navy);font-size:30px;letter-spacing:1px}
+.brand h1 span{color:var(--pink-dark)}
+.brand p{color:var(--muted);margin-top:8px}
+.checkout-card {
+    background:white;
+    border-radius:18px;
+    padding:30px;
+    box-shadow:0 12px 35px rgba(20,36,61,.08);
+}
+.checkout-card h2{color:var(--navy);margin-bottom:8px}
+.intro{color:var(--muted);font-size:14px;margin-bottom:25px;line-height:1.6}
+.field{margin-bottom:20px}
+label{display:block;font-size:14px;font-weight:bold;margin-bottom:9px;color:var(--navy)}
+input,select {
+    width:100%;padding:14px;border:1px solid var(--border);
+    border-radius:10px;font-size:15px;outline:none;background:white;
+}
+input:focus,select:focus {
+    border-color:var(--pink-dark);
+    box-shadow:0 0 0 3px rgba(232,137,174,.15);
+}
+.billing-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.billing-option {
+    border:2px solid var(--border);border-radius:12px;padding:15px;
+    cursor:pointer;text-align:center;background:white;
+}
+.billing-option.active{border-color:var(--pink-dark);background:var(--pink-light)}
+.billing-option strong{display:block;color:var(--navy);margin-bottom:5px}
+.billing-option span{color:var(--muted);font-size:13px}
+.summary{background:var(--pink-light);border-radius:12px;padding:20px;margin:25px 0}
+.summary-row{display:flex;justify-content:space-between;gap:15px;margin-bottom:12px;font-size:14px}
+.summary-row:last-child{margin-bottom:0}
+.summary-total{border-top:1px solid #efcada;padding-top:15px;margin-top:15px;font-size:18px;font-weight:bold;color:var(--navy)}
+.payment-instructions {
+    background:#edf4ff;
+    border:1px solid #d6e5fa;
+    border-radius:12px;
+    padding:18px;
+    margin:20px 0;
+    line-height:1.7;
+}
+.payment-instructions h3{color:var(--navy);margin-bottom:10px}
+.mpesa-number {
+    display:block;
+    font-size:25px;
+    font-weight:bold;
+    color:var(--navy);
+    letter-spacing:1px;
+    margin:8px 0;
+}
+.copy-button {
+    border:0;
+    border-radius:7px;
+    padding:9px 14px;
+    background:var(--pink);
+    color:var(--navy);
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:7px;
+}
+.pay-button {
+    width:100%;border:0;border-radius:10px;padding:16px;
+    background:var(--navy);color:white;font-size:16px;
+    font-weight:bold;cursor:pointer;
+}
+.pay-button:hover{background:var(--navy-light)}
+.pay-button:disabled{opacity:.6;cursor:not-allowed}
+.message {
+    display:none;padding:14px;border-radius:10px;margin-top:18px;
+    font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.message.success{display:block;background:#e8f8ef;color:#176b3a}
+.message.error{display:block;background:#fff0f0;color:#a32929}
+.message.info{display:block;background:#edf4ff;color:#214d85}
+.back-link{display:block;text-align:center;margin-top:22px;color:var(--navy);text-decoration:none;font-size:14px}
+.footer{text-align:center;margin-top:25px;color:var(--muted);font-size:12px}
+.small-note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+@media(max-width:480px){
+    .checkout-card{padding:22px 17px}
+    .brand h1{font-size:25px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="brand">
+    <h1>VINE <span>BeautySuite</span></h1>
+    <p>Beauty business. Brilliantly managed.</p>
+</div>
+
+<div class="checkout-card">
+    <h2>Subscription Checkout</h2>
+    <p class="intro">
+        Select your preferred VINE BeautySuite plan, pay using M-Pesa
+        and submit your transaction code for verification.
+    </p>
+
+    <div class="field">
+        <label for="planSelect">Select Subscription Plan</label>
+        <select id="planSelect">
+            <option value="">Loading subscription plans...</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label>Billing Period</label>
+        <div class="billing-options">
+            <div class="billing-option active" id="monthlyOption">
+                <strong>Monthly</strong>
+                <span>Pay every month</span>
+            </div>
+            <div class="billing-option" id="yearlyOption">
+                <strong>Yearly</strong>
+                <span>Pay annually</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="summary">
+        <div class="summary-row">
+            <span>Selected plan</span>
+            <strong id="summaryPlan">Loading...</strong>
+        </div>
+        <div class="summary-row">
+            <span>Billing period</span>
+            <strong id="summaryCycle">Monthly</strong>
+        </div>
+        <div class="summary-row summary-total">
+            <span>Total payable</span>
+            <strong id="summaryAmount">KSh 0</strong>
+        </div>
+    </div>
+
+    <div class="payment-instructions">
+        <h3>Pay using M-Pesa Send Money</h3>
+        <p>Open M-Pesa on your phone and select Send Money.</p>
+        <p>Enter this VINE payment number:</p>
+
+        <span class="mpesa-number" id="mpesaNumber">0117737574</span>
+
+        <button type="button" class="copy-button" id="copyNumber">
+            Copy M-Pesa Number
+        </button>
+
+        <p style="margin-top:12px">
+            Enter the exact subscription amount shown above.
+            Confirm the recipient's name and amount before sending.
+        </p>
+    </div>
+
+    <div class="field">
+        <label for="phone">Your M-Pesa Phone Number</label>
+        <input
+            type="tel"
+            id="phone"
+            placeholder="0712345678"
+            autocomplete="tel"
+        >
+    </div>
+
+    <div class="field">
+        <label for="receipt">M-Pesa Transaction Code</label>
+        <input
+            type="text"
+            id="receipt"
+            placeholder="e.g. QAB12CD34E"
+            maxlength="20"
+            autocomplete="off"
+            autocapitalize="characters"
+        >
+        <p class="small-note">
+            Enter the transaction code from the M-Pesa confirmation
+            message you received after paying.
+        </p>
+    </div>
+
+    <button class="pay-button" id="payButton" disabled>
+        Submit Payment for Verification
+    </button>
+
+    <div class="message" id="message"></div>
+
+    <a href="index.html" class="back-link">
+        ← Return to VINE Dashboard
+    </a>
+</div>
+
+<div class="footer">
+    © 2026 VINE BeautySuite. All rights reserved.
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+"use strict";
+
+const db = window.vineSupabase;
+
+const planSelect = document.getElementById("planSelect");
+const phoneInput = document.getElementById("phone");
+const receiptInput = document.getElementById("receipt");
+const payButton = document.getElementById("payButton");
+const messageBox = document.getElementById("message");
+const monthlyOption = document.getElementById("monthlyOption");
+const yearlyOption = document.getElementById("yearlyOption");
+
+let plans = [];
+let selectedPlan = null;
+let billingCycle = "monthly";
+let paymentInProgress = false;
+
+function showMessage(message, type = "info") {
+    messageBox.textContent = message;
+    messageBox.className = "message " + type;
+}
+
+function hideMessage() {
+    messageBox.textContent = "";
+    messageBox.className = "message";
+}
+
+function formatMoney(amount) {
+    return "KSh " + Number(amount || 0).toLocaleString("en-KE");
+}
+
+function updateSummary() {
+    selectedPlan = plans.find(p => p.id === planSelect.value) || null;
+
+    document.getElementById("summaryCycle").textContent =
+        billingCycle === "yearly" ? "Yearly" : "Monthly";
+
+    if (!selectedPlan) {
+        document.getElementById("summaryPlan").textContent = "Not selected";
+        document.getElementById("summaryAmount").textContent = "KSh 0";
+        payButton.disabled = true;
+        return;
+    }
+
+    const amount = billingCycle === "yearly"
+        ? selectedPlan.yearly_price
+        : selectedPlan.monthly_price;
+
+    document.getElementById("summaryPlan").textContent = selectedPlan.name;
+    document.getElementById("summaryAmount").textContent = formatMoney(amount);
+
+    payButton.disabled = paymentInProgress ||
+        !Number.isFinite(Number(amount)) ||
+        Number(amount) <= 0;
+}
+
+function setBillingCycle(cycle) {
+    billingCycle = cycle;
+
+    monthlyOption.classList.toggle("active", cycle === "monthly");
+    yearlyOption.classList.toggle("active", cycle === "yearly");
+
+    updateSummary();
+}
+
+monthlyOption.addEventListener("click", () => setBillingCycle("monthly"));
+yearlyOption.addEventListener("click", () => setBillingCycle("yearly"));
+
+planSelect.addEventListener("change", () => {
+    hideMessage();
+    updateSummary();
+});
+
+receiptInput.addEventListener("input", () => {
+    receiptInput.value = receiptInput.value.toUpperCase().replace(/\s/g, "");
+});
+
+document.getElementById("copyNumber").addEventListener("click", async () => {
+    try {
+        await navigator.clipboard.writeText("0117737574");
+        showMessage("M-Pesa number copied successfully.", "success");
+    } catch {
+        showMessage("Please copy the number manually: 0117737574", "info");
+    }
+});
+
+async function loadPlans() {
+    const { data, error } = await db
+        .from("subscription_plans")
+        .select("id,name,monthly_price,yearly_price,is_active")
+        .eq("is_active", true)
+        .order("monthly_price");
+
+    if (error) {
+        console.error("Plan loading error:", error);
+        showMessage("Could not load plans: " + error.message, "error");
+        return;
+    }
+
+    plans = data || [];
+
+    if (!plans.length) {
+        planSelect.innerHTML =
+            '<option value="">No active plans available</option>';
+        showMessage("No active subscription plans were found.", "error");
+        return;
+    }
+
+    planSelect.innerHTML = "";
+
+    plans.forEach(plan => {
+        const option = document.createElement("option");
+        option.value = plan.id;
+        option.textContent = plan.name + " - " +
+            formatMoney(plan.monthly_price) + "/month";
+        planSelect.appendChild(option);
+    });
+
+    const requestedPlan = new URLSearchParams(location.search).get("plan");
+
+    if (requestedPlan && plans.some(p => p.id === requestedPlan)) {
+        planSelect.value = requestedPlan;
+    }
+
+    updateSummary();
+}
+
+async function checkLogin() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+        throw new Error("Login check failed: " + error.message);
+    }
+
+    if (!data.session) {
+        throw new Error("Please log in to your VINE account before paying.");
+    }
+
+    return data.session;
+}
+
+payButton.addEventListener("click", async () => {
+    if (paymentInProgress) return;
+
+    hideMessage();
+
+    if (!selectedPlan) {
+        showMessage("Please select a subscription plan.", "error");
+        return;
+    }
+
+    const phone = phoneInput.value.trim();
+    const receipt = receiptInput.value.trim().toUpperCase();
+
+    if (!phone) {
+        showMessage("Please enter your M-Pesa phone number.", "error");
+        return;
+    }
+
+    if (!/^[A-Z0-9]{6,20}$/.test(receipt)) {
+        showMessage("Please enter a valid M-Pesa transaction code.", "error");
+        return;
+    }
+
+    const confirmed = window.confirm(
+        "Have you already sent the exact amount shown to 0117737574 " +
+        "and received an M-Pesa confirmation message?"
+    );
+
+    if (!confirmed) {
+        showMessage(
+            "Please complete your M-Pesa payment first, then submit the transaction code.",
+            "info"
+        );
+        return;
+    }
+
+    paymentInProgress = true;
+    payButton.disabled = true;
+    payButton.textContent = "Submitting Payment...";
+
+    try {
+        const session = await checkLogin();
+
+        const result = await db.functions.invoke(
+            "vine-manual-subscription-payment",
+            {
+                body: {
+                    planId: selectedPlan.id,
+                    billingCycle: billingCycle,
+                    phone: phone,
+                    receipt: receipt
+                },
+                headers: {
+                    Authorization: "Bearer " + session.access_token
+                }
+            }
+        );
+
+        if (result.error) {
+            let details = result.error.message || "Payment submission failed.";
+
+            try {
+                const context = result.error.context;
+
+                if (context && typeof context.json === "function") {
+                    const body = await context.clone().json();
+                    details = body.error || body.message || details;
+                }
+            } catch (readError) {
+                console.error("Could not read payment response:", readError);
+            }
+
+            throw new Error(details);
+        }
+
+        const data = result.data;
+
+        if (!data || !data.success) {
+            throw new Error(
+                data?.error || "Your payment could not be submitted."
+            );
+        }
+
+        showMessage(
+            "PAYMENT SUBMITTED SUCCESSFULLY!\n\n" +
+            "Plan: " + data.plan + "\n" +
+            "Amount: " + formatMoney(data.amount) + "\n" +
+            "Transaction: " + receipt + "\n\n" +
+            "Status: PENDING VERIFICATION\n\n" +
+            "Your subscription will activate only after the VINE administrator verifies your payment.",
+            "success"
+        );
+
+        receiptInput.value = "";
+        phoneInput.value = "";
+
+        payButton.textContent = "Payment Submitted";
+        payButton.disabled = true;
+
+    } catch (error) {
+        console.error("VINE manual checkout error:", error);
+        showMessage("PAYMENT SUBMISSION ERROR:\n" + error.message, "error");
+
+        paymentInProgress = false;
+        payButton.disabled = !selectedPlan;
+        payButton.textContent = "Submit Payment for Verification";
+    }
+});
+
+async function initialiseCheckout() {
+    if (!db) {
+        showMessage(
+            "Supabase configuration is unavailable. Check supabase-config.js.",
+            "error"
+        );
+        return;
+    }
+
+    try {
+        await checkLogin();
+        await loadPlans();
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+initialiseCheckout();
+</script>
+</body>
+</html>

@@ -1,0 +1,642 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14243d">
+    <meta name="description" content="VINE BeautySuite helps salons, barbershops and beauty parlours manage appointments, customers, staff, inventory, sales and payments.">
+    <title>VINE BeautySuite | Beauty Business. Brilliantly Managed.</title>
+
+    <style>
+        :root {
+            --navy: #14243d;
+            --navy-light: #203653;
+            --pink: #e889ae;
+            --pink-dark: #d66a91;
+            --pink-light: #fff0f5;
+            --white: #ffffff;
+            --background: #f8f8fc;
+            --text: #334155;
+            --muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a { text-decoration: none; }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 7%;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 15px rgba(20,36,61,.06);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 900;
+            color: var(--navy);
+            letter-spacing: 1px;
+        }
+
+        .logo span { color: var(--pink-dark); }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: var(--navy);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover { color: var(--pink-dark); }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 23px;
+            border-radius: 9px;
+            font-weight: bold;
+            transition: .2s;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--pink-dark);
+            color: white !important;
+        }
+
+        .btn-primary:hover {
+            background: #bd527c;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            border: 2px solid var(--navy);
+            color: var(--navy);
+        }
+
+        .hero {
+            padding: 90px 7%;
+            background: linear-gradient(120deg, #fff0f5, #ffffff 60%, #edf2fa);
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            align-items: center;
+            gap: 50px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background: #f9dce8;
+            color: #a83262;
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            color: var(--navy);
+            font-size: clamp(38px, 5vw, 60px);
+            line-height: 1.12;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 span { color: var(--pink-dark); }
+
+        .hero p {
+            font-size: 17px;
+            color: var(--muted);
+            max-width: 580px;
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .hero-visual {
+            background: var(--navy);
+            padding: 30px;
+            border-radius: 25px;
+            color: white;
+            box-shadow: 0 20px 50px rgba(20,36,61,.18);
+        }
+
+        .visual-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .visual-top strong { font-size: 20px; }
+
+        .live {
+            background: #d1fae5;
+            color: #047857;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .visual-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .visual-card {
+            padding: 20px;
+            background: rgba(255,255,255,.09);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 13px;
+        }
+
+        .visual-card span {
+            display: block;
+            color: #cbd5e1;
+            font-size: 12px;
+        }
+
+        .visual-card strong {
+            display: block;
+            font-size: 25px;
+            margin-top: 7px;
+        }
+
+        .visual-bottom {
+            background: var(--pink);
+            color: var(--navy);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        section { padding: 80px 7%; }
+
+        .section-heading {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 45px;
+        }
+
+        .section-heading h2 {
+            color: var(--navy);
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .section-heading p { color: var(--muted); }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(20,36,61,.05);
+            border: 1px solid #f0edf1;
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 13px;
+            background: var(--pink-light);
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+            margin-bottom: 18px;
+        }
+
+        .feature-card h3 {
+            color: var(--navy);
+            margin-bottom: 9px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .audience {
+            background: var(--navy);
+            color: white;
+        }
+
+        .audience .section-heading h2 { color: white; }
+        .audience .section-heading p { color: #cbd5e1; }
+
+        .audience-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .audience-card {
+            background: rgba(255,255,255,.08);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,.12);
+        }
+
+        .audience-card div { font-size: 38px; margin-bottom: 12px; }
+        .audience-card h3 { color: var(--pink); margin-bottom: 8px; }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .price-card {
+            background: white;
+            padding: 30px 25px;
+            border-radius: 18px;
+            border: 1px solid #eee;
+            box-shadow: 0 5px 25px rgba(20,36,61,.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .price-card.popular {
+            border: 2px solid var(--pink-dark);
+            transform: translateY(-10px);
+        }
+
+        .popular-label {
+            background: var(--pink-light);
+            color: #b83265;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+            align-self: flex-start;
+        }
+
+        .price-card h3 { color: var(--navy); font-size: 22px; }
+
+        .price {
+            color: var(--navy);
+            font-size: 34px;
+            font-weight: 900;
+            margin: 14px 0 3px;
+        }
+
+        .price small {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: normal;
+        }
+
+        .year-price {
+            color: var(--pink-dark);
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .price-card ul {
+            list-style: none;
+            margin: 15px 0 25px;
+            flex: 1;
+        }
+
+        .price-card li {
+            padding: 8px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .price-card li::before {
+            content: "✓";
+            color: #16a34a;
+            font-weight: bold;
+            margin-right: 9px;
+        }
+
+        .price-card .btn { width: 100%; }
+
+        .cta {
+            background: linear-gradient(120deg, var(--pink-light), #fff);
+            text-align: center;
+        }
+
+        .cta h2 {
+            color: var(--navy);
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .cta p {
+            color: var(--muted);
+            margin-bottom: 25px;
+        }
+
+        footer {
+            background: #0c192d;
+            color: #cbd5e1;
+            padding: 35px 7%;
+            text-align: center;
+        }
+
+        footer strong { color: var(--pink); }
+        footer p { font-size: 13px; margin-top: 8px; }
+
+        @media(max-width: 900px) {
+            .hero { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .pricing-grid { grid-template-columns: 1fr 1fr; }
+            .price-card.popular { transform: none; }
+        }
+
+        @media(max-width: 650px) {
+            .navbar { padding: 15px 5%; }
+            .nav-links { gap: 12px; }
+            .nav-links a:not(.btn) { display: none; }
+            .hero { padding: 65px 6%; }
+            section { padding: 60px 6%; }
+            .features-grid, .audience-grid, .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-buttons .btn { width: 100%; }
+            .section-heading h2 { font-size: 29px; }
+            .cta h2 { font-size: 29px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="index.html" class="logo">VINE<span>.</span></a>
+
+    <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="login.html">Login</a>
+        <a href="register.html" class="btn btn-primary">Get Started</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <div>
+            <span class="hero-tag">THE SMARTER WAY TO RUN YOUR BEAUTY BUSINESS</span>
+
+            <h1>Your Business.<br>Your Team.<br><span>One Smart System.</span></h1>
+
+            <p>
+                Manage your salon, barbershop or beauty parlour with one powerful
+                platform. Organise appointments, customers, staff, stock, sales
+                and payments without the daily business chaos.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="register.html" class="btn btn-primary">Create Your Account</a>
+                <a href="#features" class="btn btn-outline">Explore Features</a>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="visual-top">
+                <strong>VINE BeautySuite</strong>
+                <span class="live">BUSINESS MANAGEMENT</span>
+            </div>
+
+            <div class="visual-stats">
+                <div class="visual-card">
+                    <span>Appointments</span>
+                    <strong>Manage</strong>
+                </div>
+                <div class="visual-card">
+                    <span>Customers</span>
+                    <strong>Organise</strong>
+                </div>
+                <div class="visual-card">
+                    <span>Inventory</span>
+                    <strong>Track</strong>
+                </div>
+                <div class="visual-card">
+                    <span>Sales</span>
+                    <strong>Monitor</strong>
+                </div>
+            </div>
+
+            <div class="visual-bottom">
+                Everything your beauty business needs, in one place.
+            </div>
+        </div>
+    </section>
+
+    <section id="features">
+        <div class="section-heading">
+            <h2>Everything Under Control</h2>
+            <p>
+                Spend less time handling paperwork and more time growing
+                your business and serving your customers.
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📅</div>
+                <h3>Appointment Management</h3>
+                <p>Organise bookings, appointment dates, services and customer visits.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3>Customer Management</h3>
+                <p>Keep customer details and service records organised in one place.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">✂️</div>
+                <h3>Services Management</h3>
+                <p>Manage your treatments, hairstyles, barber services and pricing.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💼</div>
+                <h3>Staff Management</h3>
+                <p>Organise your team and keep track of your business staff.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📦</div>
+                <h3>Inventory Management</h3>
+                <p>Keep track of beauty products, supplies and stock levels.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💳</div>
+                <h3>Sales & Payments</h3>
+                <p>Record sales, monitor payments and keep business transactions organised.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🧾</div>
+                <h3>Invoices & Receipts</h3>
+                <p>Create professional invoices and manage your customer receipts.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Business Reports</h3>
+                <p>Understand your sales and business activity through reports.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Business Convenience</h3>
+                <p>Access your business management system through a modern web interface.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="audience">
+        <div class="section-heading">
+            <h2>Made for Your Kind of Business</h2>
+            <p>One platform designed for different beauty businesses.</p>
+        </div>
+
+        <div class="audience-grid">
+            <div class="audience-card">
+                <div>💇‍♀️</div>
+                <h3>Salons</h3>
+                <p>Manage hairstylists, appointments, services and customers.</p>
+            </div>
+
+            <div class="audience-card">
+                <div>💈</div>
+                <h3>Barbershops</h3>
+                <p>Organise barber services, staff, bookings and daily sales.</p>
+            </div>
+
+            <div class="audience-card">
+                <div>💅</div>
+                <h3>Beauty Parlours</h3>
+                <p>Manage beauty treatments, products, inventory and payments.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing">
+        <div class="section-heading">
+            <h2>Simple, Affordable Pricing</h2>
+            <p>Choose the subscription that matches your business needs.</p>
+        </div>
+
+        <div class="pricing-grid">
+            <div class="price-card">
+                <h3>Starter</h3>
+                <p>For small and growing businesses.</p>
+                <div class="price">KSh 300 <small>/ month</small></div>
+                <div class="year-price">KSh 3,000 / year</div>
+
+                <ul>
+                    <li>Up to 3 staff members</li>
+                    <li>Up to 300 customers</li>
+                    <li>Appointments management</li>
+                    <li>Customer management</li>
+                    <li>Services management</li>
+                    <li>Sales management</li>
+                    <li>Invoices</li>
+                </ul>
+
+                <a href="register.html" class="btn btn-outline">Get Started</a>
+            </div>
+
+            <div class="price-card popular">
+                <span class="popular-label">POPULAR PLAN</span>
+                <h3>Professional</h3>
+                <p>For established beauty businesses.</p>
+                <div class="price">KSh 600 <small>/ month</small></div>
+                <div class="year-price">KSh 6,000 / year</div>
+
+                <ul>
+                    <li>Up to 10 staff members</li>
+                    <li>Up to 1,500 customers</li>
+                    <li>Everything in Starter</li>
+                    <li>Staff management</li>
+                    <li>Inventory management</li>
+                    <li>Business reports</li>
+                    <li>WhatsApp invoice sharing</li>
+                </ul>
+
+                <a href="register.html" class="btn btn-primary">Choose Professional</a>
+            </div>
+
+            <div class="price-card">
+                <h3>Business</h3>
+                <p>For larger and expanding businesses.</p>
+                <div class="price">KSh 1,000 <small>/ month</small></div>
+                <div class="year-price">KSh 10,000 / year</div>
+
+                <ul>
+                    <li>Up to 50 staff members</li>
+                    <li>Up to 10,000 customers</li>
+                    <li>Everything in Professional</li>
+                    <li>M-Pesa integration</li>
+                    <li>Payment history</li>
+                    <li>Advanced reports</li>
+                    <li>Priority support</li>
+                </ul>
+
+                <a href="register.html" class="btn btn-outline">Choose Business</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <h2>Ready to Manage Your Business Better?</h2>
+        <p>Join VINE BeautySuite and bring your beauty business operations together.</p>
+        <a href="register.html" class="btn btn-primary">Create Your Business Account</a>
+    </section>
+</main>
+
+<footer>
+    <strong>VINE BeautySuite</strong>
+    <p>Beauty business. Brilliantly managed.</p>
+    <p>© 2026 VINE BeautySuite. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

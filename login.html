@@ -1,0 +1,323 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14243d">
+    <title>Login | VINE BeautySuite</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff0f5, #eef2f8);
+            font-family: Arial, sans-serif;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: #fff;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 15px 45px rgba(20, 36, 61, .12);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 36px;
+            letter-spacing: 2px;
+            color: #14243d;
+        }
+
+        .brand h1 span {
+            color: #d66a91;
+        }
+
+        .brand p {
+            margin: 5px 0;
+            color: #64748b;
+        }
+
+        h2 {
+            text-align: center;
+            color: #14243d;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dce1e8;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #d66a91;
+            box-shadow: 0 0 0 3px rgba(214, 106, 145, .12);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #d66a91;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            background: #bd527c;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            display: none;
+            padding: 13px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .links a {
+            color: #d66a91;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .home-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #64748b;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+    <div class="brand">
+        <h1>VINE<span>.</span></h1>
+        <p>BeautySuite</p>
+    </div>
+
+    <h2>Welcome Back</h2>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <form id="loginForm">
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                autocomplete="email"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+        </div>
+
+        <button type="submit" id="loginBtn">
+            Login to Your Account
+        </button>
+
+    </form>
+
+    <div class="links">
+        Don't have an account?
+        <a href="register.html">Create Account</a>
+    </div>
+
+    <a href="index.html" class="home-link">← Back to VINE BeautySuite website</a>
+
+    <div class="tagline">
+        Beauty business. Brilliantly managed.
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+"use strict";
+
+const loginForm = document.getElementById("loginForm");
+const loginBtn = document.getElementById("loginBtn");
+const message = document.getElementById("message");
+
+function showMessage(text, success = false) {
+    message.style.display = "block";
+    message.style.background = success ? "#dcfce7" : "#fee2e2";
+    message.style.color = success ? "#166534" : "#991b1b";
+    message.textContent = text;
+}
+
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!window.vineSupabase) {
+        showMessage(
+            "VINE could not connect to Supabase. Please check supabase-config.js."
+        );
+        return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Signing in...";
+
+    try {
+        const { data, error } =
+            await window.vineSupabase.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+        if (error) throw error;
+
+        const user = data.user;
+
+        if (!user || !user.email_confirmed_at) {
+            await window.vineSupabase.auth.signOut();
+
+            showMessage(
+                "Please confirm your email address before logging in."
+            );
+            return;
+        }
+
+        const { data: business, error: businessError } =
+            await window.vineSupabase
+                .from("businesses")
+                .select("*")
+                .eq("owner_id", user.id)
+                .maybeSingle();
+
+        if (businessError) throw businessError;
+
+        let businessId;
+
+        if (business) {
+            businessId = business.id;
+        } else {
+            const metadata = user.user_metadata || {};
+
+            const businessName = metadata.business_name;
+            const businessType = metadata.business_type;
+            const businessPhone = metadata.business_phone;
+
+            if (!businessName) {
+                throw new Error(
+                    "Your business details could not be found. Please contact support."
+                );
+            }
+
+            const { data: newBusiness, error: createError } =
+                await window.vineSupabase
+                    .from("businesses")
+                    .insert([{
+                        owner_id: user.id,
+                        business_name: businessName,
+                        business_type: businessType,
+                        phone: businessPhone
+                    }])
+                    .select()
+                    .single();
+
+            if (createError) throw createError;
+
+            businessId = newBusiness.id;
+        }
+
+        localStorage.setItem("vineBusinessId", businessId);
+
+        showMessage("Login successful. Opening your dashboard...", true);
+
+        window.location.href = "dashboard.html";
+
+    } catch (error) {
+        console.error("VINE login error:", error);
+
+        showMessage(
+            error.message || "Login failed. Please check your details and try again."
+        );
+
+    } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login to Your Account";
+    }
+});
+</script>
+
+</body>
+</html>
