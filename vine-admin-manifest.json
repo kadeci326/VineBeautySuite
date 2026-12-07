@@ -1,7 +1,7 @@
 {
-  "name": "VINE BeautySuite Super Admin",
-  "short_name": "VINE Admin",
-  "description": "VINE BeautySuite Super Administrator Portal",
+  "name": "VINE Super Admin Console",
+  "short_name": "VINE Control",
+  "description": "Dedicated VINE BeautySuite owner and subscription administration app",
   "id": "./vine-admin.html",
   "start_url": "./vine-admin.html",
   "scope": "./",
