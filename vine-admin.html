@@ -747,45 +747,67 @@ button:disabled{
 <script>
 /* VINE ADMIN INSTALLATION */
 (function(){
+  var installButton = document.getElementById("installAdminApp");
+  var installPrompt = null;
+  var messageBox = document.getElementById("message");
+
+  function showInstallHelp(){
+    if (!messageBox) return;
+    messageBox.innerHTML =
+      '<div class="notice"><strong>Install VINE Admin</strong><br>' +
+      'If you are using an Android phone, open this exact page in Google Chrome. ' +
+      'Tap the three dots (⋮) in Chrome, then choose <strong>Install app</strong> ' +
+      'or <strong>Add to Home screen</strong> and confirm. ' +
+      'If you are on iPhone, open the page in Safari, tap Share, then Add to Home Screen. ' +
+      'If the install option is missing, refresh the page and try again in the browser itself, not inside another app.</div>';
+  }
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function(){
       navigator.serviceWorker.register("./service-worker.js").catch(function(error){
-        console.error("Admin app service worker registration failed:", error);
+        console.error("VINE Admin service worker registration failed:", error);
       });
     });
   }
-  var installButton = document.getElementById("installAdminApp");
-  var installPrompt = null;
+
   if (!installButton) return;
+
   window.addEventListener("beforeinstallprompt", function(event){
     event.preventDefault();
     installPrompt = event;
-    installButton.style.display = "inline-block";
+    installButton.textContent = "Install Admin App";
   });
+
   installButton.addEventListener("click", async function(){
-    if (installPrompt) {
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      installPrompt = null;
-      installButton.style.display = "none";
+    if (!installPrompt) {
+      showInstallHelp();
       return;
     }
-    alert("To install VINE Admin: on Android/Chrome open the browser menu and choose Install app or Add to Home screen. On iPhone/iPad, open this page in Safari, tap Share, then Add to Home Screen.");
+    try {
+      installPrompt.prompt();
+      var choice = await installPrompt.userChoice;
+      installPrompt = null;
+      if (choice && choice.outcome === "accepted") {
+        installButton.textContent = "Installing...";
+      } else {
+        showInstallHelp();
+      }
+    } catch (error) {
+      console.error("VINE Admin installation prompt failed:", error);
+      showInstallHelp();
+    }
   });
+
   window.addEventListener("appinstalled", function(){
     installButton.textContent = "Admin App Installed";
     installButton.disabled = true;
-    installButton.style.display = "inline-block";
   });
+
   if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
     installButton.textContent = "Admin App Installed";
     installButton.disabled = true;
-    installButton.style.display = "inline-block";
-  } else {
-    installButton.style.display = "inline-block";
   }
-})();
-</script>
+})();</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
