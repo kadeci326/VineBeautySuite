@@ -286,6 +286,14 @@ if(!user){window.location.href="login.html";return;}
 const {data:businessData,error}=await supabase.from("businesses").select("id,business_name,business_type,phone").eq("owner_id",user.id).maybeSingle();
 if(error)throw error;
 if(!businessData){document.querySelector(".main").innerHTML='<div class="panel"><h2>Business profile not found</h2><p>Please complete your business registration.</p></div>';return;}
+const now = new Date().toISOString();
+const {data:activeSubscription,error:subscriptionError}=await supabase
+.from("business_subscriptions").select("id")
+.eq("business_id",businessData.id).eq("status","active")
+.lte("starts_at",now).gt("ends_at",now)
+.order("ends_at",{ascending:false}).limit(1).maybeSingle();
+if(subscriptionError)throw subscriptionError;
+if(!activeSubscription){window.location.replace("subscription-checkout.html?required=1");return;}
 business=businessData;businessId=business.id;
 localStorage.setItem("vineBusinessId",businessId);
 $("ownerName").textContent=business.business_name||"Business Owner";
