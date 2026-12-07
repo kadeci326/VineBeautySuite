@@ -1,8 +1,9 @@
-const CACHE_NAME = "vine-beautysuite-v1";
+const CACHE_NAME = "vine-beautysuite-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./vine-admin-manifest.json",
   "./vine-icon.svg"
 ];
 
@@ -41,7 +42,7 @@ self.addEventListener("fetch", event => {
 
   // Cache only the app's static shell assets, never API or customer data.
   if (["style", "script", "image", "font"].includes(request.destination) ||
-      url.pathname.endsWith("/manifest.json")) {
+      (url.pathname.endsWith("/manifest.json") || url.pathname.endsWith("/vine-admin-manifest.json"))) {
     event.respondWith(
       caches.match(request).then(cached => cached || fetch(request).then(response => {
         if (response.ok) {
