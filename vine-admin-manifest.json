@@ -1,0 +1,24 @@
+{
+  "name": "VINE BeautySuite Super Admin",
+  "short_name": "VINE Admin",
+  "description": "VINE BeautySuite Super Administrator Portal",
+  "id": "./vine-admin.html",
+  "start_url": "./vine-admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#f5f6fa",
+  "theme_color": "#14243d",
+  "icons": [
+    {
+      "src": "vine-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
