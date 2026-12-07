@@ -122,6 +122,28 @@ async function initializeVine() {
         businessId = business.id;
         localStorage.setItem("vineBusinessId", businessId);
 
+        // NO FREE TRIAL: only a verified, currently active paid subscription
+        // grants access to business records and dashboard features.
+        const now = new Date().toISOString();
+        const { data: activeSubscription, error: subscriptionError } =
+            await supabase
+                .from("business_subscriptions")
+                .select("id,starts_at,ends_at,status")
+                .eq("business_id", businessId)
+                .eq("status", "active")
+                .lte("starts_at", now)
+                .gt("ends_at", now)
+                .order("ends_at", { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+        if (subscriptionError) throw subscriptionError;
+
+        if (!activeSubscription) {
+            window.location.replace("subscription-checkout.html?required=1");
+            return;
+        }
+
         settings = {
             name: business.business_name || "",
             phone: business.phone || "",
