@@ -8,6 +8,10 @@
     <title>VINE BeautySuite | Business Dashboard</title>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VINE">
 </head>
 
 <body>
@@ -927,6 +931,18 @@
             alert("Could not sign out: " + error.message);
         }
     }
+</script>
+
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./service-worker.js")
+            .catch(function (error) {
+                console.error("VINE app setup could not be completed:", error);
+            });
+    });
+}
 </script>
 
 </body>
