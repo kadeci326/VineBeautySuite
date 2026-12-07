@@ -494,7 +494,7 @@ button:disabled{
 
   <span class="admin-chip">Administrator</span>
 
-  <button class="btn btn-light" id="installAdminApp" type="button" onclick="installVineAdminApp()">Install Admin App</button>
+  <button class="btn btn-light" id="installAdminApp" type="button">Install Admin App</button>
 
   <button class="btn btn-primary"
    type="button"
@@ -745,73 +745,87 @@ button:disabled{
 
 
 <script>
-/* VINE ADMIN INSTALLATION */
+/* VINE ADMIN INSTALLATION - reliable button feedback */
 (function(){
+  "use strict";
   var installPrompt = null;
   var installButton = document.getElementById("installAdminApp");
   var messageBox = document.getElementById("message");
 
-  function showInstallHelp(){
-    if (!messageBox) return;
-    messageBox.innerHTML =
-      '<div class="notice"><strong>Install VINE Admin on your phone</strong><br>' +
-      '1. Open this page directly in Google Chrome (not inside WhatsApp or another app).<br>' +
-      '2. Tap Chrome menu ⋮ at the top right.<br>' +
-      '3. Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>' +
-      '4. Tap Install/Add to confirm. Then find <strong>VINE Admin</strong> in your phone app list.<br><br>' +
-      'If Chrome does not show either option, reload this page once and check the menu again.</div>';
-    messageBox.scrollIntoView({behavior:"smooth", block:"center"});
+  function showMessage(html){
+    if(messageBox){
+      messageBox.innerHTML = '<div class="notice">' + html + '</div>';
+      messageBox.style.display = "block";
+      messageBox.scrollIntoView({behavior:"smooth",block:"center"});
+    }
   }
 
-  window.addEventListener("beforeinstallprompt", function(event){
+  function showInstallHelp(){
+    showMessage(
+      '<strong>Chrome has not offered the install prompt yet.</strong><br>' +
+      'To install VINE Control on your Samsung phone:<br>' +
+      '1. Open this page in the Google Chrome app.<br>' +
+      '2. Tap Chrome menu ⋮ (top right).<br>' +
+      '3. Tap <strong>Install app</strong>. If you see <strong>Add to Home screen</strong>, open it and choose Install if offered.<br>' +
+      '4. Confirm the installation.'
+    );
+    alert("VINE Control installation: Chrome has not provided its install pop-up. Open Chrome's ⋮ menu and choose Install app. If that option is missing, tell me.");
+  }
+
+  window.addEventListener("beforeinstallprompt",function(event){
     event.preventDefault();
-    installPrompt = event;
-    if (installButton) {
-      installButton.disabled = false;
-      installButton.textContent = "Install Admin App";
+    installPrompt=event;
+    if(installButton){
+      installButton.disabled=false;
+      installButton.textContent="Install Admin App";
     }
   });
 
-  window.installVineAdminApp = async function(){
-    if (!installPrompt) {
+  async function installVineAdminApp(){
+    if(!installPrompt){
       showInstallHelp();
       return;
     }
-    try {
-      var promptEvent = installPrompt;
-      installPrompt = null;
+    var promptEvent=installPrompt;
+    installPrompt=null;
+    try{
       await promptEvent.prompt();
-      var choice = await promptEvent.userChoice;
-      if (choice && choice.outcome === "accepted") {
-        installButton.textContent = "Installing...";
-      } else {
-        showInstallHelp();
+      var choice=await promptEvent.userChoice;
+      if(choice && choice.outcome==="accepted"){
+        if(installButton) installButton.textContent="Installing...";
+        showMessage("Installation accepted. Look for <strong>VINE Control</strong> in your phone's app list.");
+      }else{
+        showMessage("Installation was cancelled. You can try again from Chrome's ⋮ menu.");
       }
-    } catch (error) {
-      console.error("VINE Admin installation prompt failed:", error);
+    }catch(error){
       showInstallHelp();
     }
-  };
+  }
 
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function(){
-      navigator.serviceWorker.register("./service-worker.js").catch(function(error){
-        console.error("VINE Admin service worker registration failed:", error);
+  if(installButton){
+    installButton.addEventListener("click",installVineAdminApp);
+  }
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("./service-worker.js").catch(function(){
+        showMessage("The app service worker could not register. Chrome may not offer installation yet.");
       });
     });
   }
 
-  window.addEventListener("appinstalled", function(){
-    if (installButton) {
-      installButton.textContent = "Admin App Installed";
-      installButton.disabled = true;
+  window.addEventListener("appinstalled",function(){
+    if(installButton){
+      installButton.textContent="Admin App Installed";
+      installButton.disabled=true;
     }
+    showMessage("<strong>VINE Control is installed.</strong>");
   });
 
-  if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
-    if (installButton) {
-      installButton.textContent = "Admin App Installed";
-      installButton.disabled = true;
+  if(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true){
+    if(installButton){
+      installButton.textContent="Admin App Installed";
+      installButton.disabled=true;
     }
   }
 })();
