@@ -1,21 +1,24 @@
 {
+  "id": "./vine-admin.html",
   "name": "VINE Control - Super Admin",
   "short_name": "VINE Control",
   "description": "Dedicated VINE BeautySuite owner and subscription administration app",
-  "id": "./vine-admin.html",
   "start_url": "./vine-admin.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#f5f6fa",
   "theme_color": "#14243d",
   "icons": [
     {
-      "src": "vine-icon.svg",
+      "src": "./vine-admin-icon-192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./vine-admin-icon-512.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
