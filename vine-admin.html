@@ -5,6 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VINE | Super Admin</title>
+<link rel="manifest" href="vine-admin-manifest.json">
+<meta name="theme-color" content="#14243d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VINE Admin">
 
 <style>
 :root{
@@ -736,6 +740,50 @@ button:disabled{
 
 </main>
 </div>
+
+
+<script>
+/* VINE ADMIN INSTALLATION */
+(function(){
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./service-worker.js").catch(function(error){
+        console.error("Admin app service worker registration failed:", error);
+      });
+    });
+  }
+  var installButton = document.getElementById("installAdminApp");
+  var installPrompt = null;
+  if (!installButton) return;
+  window.addEventListener("beforeinstallprompt", function(event){
+    event.preventDefault();
+    installPrompt = event;
+    installButton.style.display = "inline-block";
+  });
+  installButton.addEventListener("click", async function(){
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.style.display = "none";
+      return;
+    }
+    alert("To install VINE Admin: on Android/Chrome open the browser menu and choose Install app or Add to Home screen. On iPhone/iPad, open this page in Safari, tap Share, then Add to Home Screen.");
+  });
+  window.addEventListener("appinstalled", function(){
+    installButton.textContent = "Admin App Installed";
+    installButton.disabled = true;
+    installButton.style.display = "inline-block";
+  });
+  if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+    installButton.textContent = "Admin App Installed";
+    installButton.disabled = true;
+    installButton.style.display = "inline-block";
+  } else {
+    installButton.style.display = "inline-block";
+  }
+})();
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
