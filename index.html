@@ -400,6 +400,13 @@
             .cta h2 { font-size: 29px; }
         }
     </style>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#14243d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VINE">
+
 </head>
 
 <body>
@@ -637,6 +644,18 @@
     <p>Beauty business. Brilliantly managed.</p>
     <p>© 2026 VINE BeautySuite. All rights reserved.</p>
 </footer>
+
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./service-worker.js")
+            .catch(function (error) {
+                console.error("VINE app setup could not be completed:", error);
+            });
+    });
+}
+</script>
 
 </body>
 </html>
