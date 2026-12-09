@@ -240,6 +240,9 @@ document.addEventListener("DOMContentLoaded", () => {
         renderTransactions();
     }
 
+    // Allow the STK panel to refresh transaction history after callback updates.
+    window.vineRefreshMpesaHistory = loadHistory;
+
     document.getElementById("vineMpesaRefresh")
         .addEventListener("click", loadHistory);
 
