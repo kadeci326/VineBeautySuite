@@ -460,7 +460,7 @@ function vineFormPrompt(message, defaultValue = "", inputType = "text") {
 
         const safeMessage = escapeHTML(message);
         const safeValue = escapeHTML(defaultValue);
-        const isOptional = /\\(optional\\)/i.test(String(message || ""));
+        const isOptional = /\(optional\)/i.test(String(message || ""));
         overlay.innerHTML = `
             <form id="vineInputDialogForm" style="width:100%;max-width:430px;background:#fff;border-radius:18px;padding:22px;box-shadow:0 18px 55px #0003;color:#14243d;">
                 <h3 style="margin:0 0 16px;font-size:19px;">${safeMessage}</h3>
