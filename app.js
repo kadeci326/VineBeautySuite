@@ -934,71 +934,153 @@ async function deleteService(index) {
 
 /* STAFF */
 
+function vineStaffCommission(person) {
+    return appointments
+        .filter(item => String(item.staffId) === String(person.id) && item.status === "Completed")
+        .reduce((total, item) => {
+            const service = services.find(row => String(row.id) === String(item.serviceId));
+            return total + Number(service?.price || 0) * Number(person.commissionRate || 0) / 100;
+        }, 0);
+}
+
 function renderStaff() {
     const table = document.getElementById("staffTable");
     if (!table) return;
 
-    table.innerHTML = staff.map((person, index) => `
+    const active = staff.filter(person => person.status === "Active").length;
+    const commissionTotal = staff.reduce((sum, person) => sum + vineStaffCommission(person), 0);
+    let overview = document.getElementById("vineStaffOverview");
+    if (!overview) {
+        overview = document.createElement("div");
+        overview.id = "vineStaffOverview";
+        overview.className = "vine-report-grid";
+        const section = document.getElementById("staff");
+        const panel = section?.querySelector(".dashboard-panel");
+        if (panel) panel.insertAdjacentElement("beforebegin", overview);
+    }
+    if (overview) overview.innerHTML = `
+      <div class="vine-report-card"><span>Total team members</span><strong>${staff.length}</strong></div>
+      <div class="vine-report-card"><span>Active staff</span><strong>${active}</strong></div>
+      <div class="vine-report-card"><span>Estimated commissions</span><strong>${money(commissionTotal)}</strong></div>`;
+
+    table.innerHTML = staff.map(person => `
         <tr>
-            <td>${escapeHTML(person.name)}</td>
+            <td><strong>${escapeHTML(person.name)}</strong></td>
             <td>${escapeHTML(person.role)}</td>
             <td>${escapeHTML(person.phone)}</td>
+            <td>${Number(person.commissionRate || 0)}%</td>
+            <td><strong>${money(vineStaffCommission(person))}</strong><div style="font-size:11px;color:#8490a3">Completed services estimate</div></td>
             <td>
                 <span class="status">${escapeHTML(person.status)}</span>
-                <button class="action-btn" onclick="deleteStaff(${index})">Remove</button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+                    <button class="action-btn" onclick="editStaff('${escapeHTML(person.id)}')">Edit</button>
+                    <button class="action-btn" onclick="toggleStaffStatus('${escapeHTML(person.id)}')">${person.status === "Active" ? "Deactivate" : "Activate"}</button>
+                    <button class="action-btn" onclick="deleteStaffById('${escapeHTML(person.id)}')">Remove</button>
+                </div>
             </td>
         </tr>
-    `).join("") || emptyRow(4, "No staff registered.");
+    `).join("") || emptyRow(6, "No staff registered.");
 }
 
 async function addStaff() {
     try {
         const name = await vineFormPrompt("Enter employee name:");
         if (!name || !name.trim()) return;
-
         const role = await vineFormSelect("Choose employee role", [
             { value: "Stylist", label: "Stylist" }, { value: "Barber", label: "Barber" },
             { value: "Beautician", label: "Beautician" }, { value: "Nail Technician", label: "Nail Technician" },
             { value: "Makeup Artist", label: "Makeup Artist" }, { value: "Receptionist", label: "Receptionist" },
             { value: "Manager", label: "Manager" }, { value: "Other", label: "Other" }
         ]);
-        if (!role || !role.trim()) return;
-
-        const phone = await vineFormPrompt("Enter employee phone number:");
-        if (!phone || !phone.trim()) return;
+        if (!role) return;
+        const phone = await vineFormPrompt("Enter employee phone number:", "");
+        if (phone === null) return;
+        const rateInput = await vineFormPrompt("Commission percentage (enter 0 if none):", "0", "number");
+        if (rateInput === null) return;
+        const commissionRate = Number(rateInput);
+        if (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 100) {
+            alert("Commission must be between 0 and 100 percent.");
+            return;
+        }
 
         const row = await insertRow("staff", {
-            full_name: name.trim(),
-            role: role.trim(),
-            phone: phone.trim(),
-            status: "Active"
+            full_name: name.trim(), role: role.trim(), phone: phone.trim(),
+            status: "Active", commission_rate: commissionRate
         });
-
         staff.unshift({
             id: row.id, name: row.full_name, role: row.role || "",
-            phone: row.phone || "", status: row.status || "Active"
+            phone: row.phone || "", status: row.status || "Active",
+            commissionRate: Number(row.commission_rate || 0)
         });
-
         renderAll();
-        alert("Staff member saved to VINE cloud database!");
+        alert("Staff member saved successfully.");
     } catch (error) {
         showAppError(error.message);
-        alert(error.message);
+        alert("Could not save staff member: " + error.message);
     }
 }
 
-async function deleteStaff(index) {
-    const person = staff[index];
-    if (!person || !confirm("Remove this staff member?")) return;
+async function editStaff(id) {
+    const person = staff.find(item => String(item.id) === String(id));
+    if (!person) return;
+    try {
+        const name = await vineFormPrompt("Employee name:", person.name || "");
+        if (name === null || !name.trim()) return;
+        const role = await vineFormPrompt("Employee role:", person.role || "");
+        if (role === null) return;
+        const phone = await vineFormPrompt("Employee phone:", person.phone || "");
+        if (phone === null) return;
+        const rateInput = await vineFormPrompt("Commission percentage (0 to 100):", String(person.commissionRate || 0), "number");
+        if (rateInput === null) return;
+        const commissionRate = Number(rateInput);
+        if (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 100) {
+            alert("Commission must be between 0 and 100 percent.");
+            return;
+        }
+        await updateRow("staff", person.id, {
+            full_name: name.trim(), role: role.trim(), phone: phone.trim(),
+            commission_rate: commissionRate
+        });
+        await loadCloudData();
+        renderAll();
+        alert("Staff details updated.");
+    } catch (error) {
+        showAppError(error.message);
+        alert("Could not update staff member: " + error.message);
+    }
+}
 
+async function toggleStaffStatus(id) {
+    const person = staff.find(item => String(item.id) === String(id));
+    if (!person) return;
+    const nextStatus = person.status === "Active" ? "Inactive" : "Active";
+    try {
+        await updateRow("staff", person.id, { status: nextStatus });
+        await loadCloudData();
+        renderAll();
+    } catch (error) {
+        showAppError(error.message);
+        alert("Could not update staff status: " + error.message);
+    }
+}
+
+async function deleteStaffById(id) {
+    const person = staff.find(item => String(item.id) === String(id));
+    if (!person || !confirm("Remove " + person.name + "? This may be blocked if appointment history refers to this employee.")) return;
     try {
         await deleteRow("staff", person.id);
         await loadCloudData();
         renderAll();
     } catch (error) {
         showAppError(error.message);
-        alert(error.message);
+        alert("Could not remove staff member: " + error.message);
     }
+}
+
+// Backwards-compatible handler for older staff table buttons.
+async function deleteStaff(index) {
+    const person = staff[index];
+    if (person) await deleteStaffById(person.id);
 }
 
 /* INVENTORY */
