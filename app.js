@@ -266,7 +266,7 @@ async function loadCloudData() {
         discount: Number(row.discount || 0), total: Number(row.total || 0),
         paid: Number(row.amount_paid || 0), balance: Number(row.balance || 0),
         status: row.payment_status || "Unpaid", date: row.invoice_date,
-        dueDate: row.due_date || "", notes: row.notes || ""
+        paymentMethod: row.payment_method || "", dueDate: row.due_date || "", notes: row.notes || ""
     }));
 
 }
@@ -980,7 +980,42 @@ function renderInvoices(){
  if(document.getElementById("paidInvoiceCount"))document.getElementById("paidInvoiceCount").textContent=paid;
  if(document.getElementById("unpaidInvoiceCount"))document.getElementById("unpaidInvoiceCount").textContent=unpaid;
  if(document.getElementById("invoiceOutstanding"))document.getElementById("invoiceOutstanding").textContent=money(balance);
- t.innerHTML=invoices.map(i=>'<tr><td>'+escapeHTML(i.number)+'</td><td>'+escapeHTML(i.customer)+'</td><td>'+escapeHTML(i.date)+'</td><td>'+money(i.total)+'</td><td>'+money(i.paid)+'</td><td>'+money(i.balance)+'</td><td>'+statusBadge(i.status)+'</td><td>—</td></tr>').join("")||emptyRow(8,"No invoices created yet.");bindInvoiceForm();
+ t.innerHTML=invoices.map((i,index)=>'<tr><td>'+escapeHTML(i.number)+'</td><td>'+escapeHTML(i.customer)+'</td><td>'+escapeHTML(i.date)+'</td><td>'+money(i.total)+'</td><td>'+money(i.paid)+'</td><td>'+money(i.balance)+'</td><td>'+statusBadge(i.status)+'</td><td><button type="button" class="action-btn" onclick="printInvoice('+index+')">Print Invoice</button> <button type="button" class="action-btn" '+(i.paid>0?'onclick="printInvoiceReceipt('+index+')"':'disabled title="Record a payment before printing a receipt"')+'>Receipt</button></td></tr>').join("")||emptyRow(8,"No invoices created yet.");bindInvoiceForm();
+}
+
+function vineOpenPrintDocument(title, content) {
+ const printWindow=window.open("","_blank","width=800,height=900");
+ if(!printWindow){alert("Please allow pop-ups for VINE BeautySuite so you can print.");return;}
+ printWindow.document.open();
+ printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+escapeHTML(title)+'</title><style>body{font:14px Arial,sans-serif;color:#14243d;padding:32px;line-height:1.5}.sheet{max-width:720px;margin:auto;border:1px solid #e5e7eb;padding:32px;border-radius:12px}h1{letter-spacing:3px;margin:0;color:#14243d}h2{margin:4px 0 22px;color:#d66a91;font-size:17px}.muted{color:#68758a;font-size:12px}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #e889ae;padding-bottom:18px}.line{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid #edf0f5}.total{font-size:18px;font-weight:bold}.notice{margin-top:22px;padding:14px;background:#fff0f5;border-radius:8px}.footer{text-align:center;margin-top:35px;color:#68758a;font-size:12px}@media print{body{padding:0}.sheet{border:0}}</style></head><body>'+content+'</body></html>');
+ printWindow.document.close();
+ printWindow.onload=()=>{printWindow.focus();printWindow.print();};
+}
+
+function vineInvoicePrintMarkup(item, receiptMode) {
+ const receiptTitle=receiptMode?"PAYMENT RECEIPT":"INVOICE";
+ const details=[
+  ["Invoice number",item.number],["Date",item.date],["Customer",item.customer],
+  ["Phone",item.phone||"—"],["Description",item.description],
+  ["Quantity",item.quantity],["Unit price",money(item.unitPrice)],
+  ["Subtotal",money(item.subtotal)],["Discount",money(item.discount)]
+ ];
+ const detailRows=details.map(([label,value])=>'<div class="line"><span>'+escapeHTML(label)+'</span><strong>'+escapeHTML(value)+'</strong></div>').join("");
+ const paymentRows=receiptMode
+  ? '<div class="line"><span>Payment received</span><strong>'+money(item.paid)+'</strong></div><div class="line"><span>Payment method</span><strong>'+escapeHTML(item.paymentMethod||"Not specified")+'</strong></div><div class="line"><span>Remaining balance</span><strong>'+money(item.balance)+'</strong></div>'
+  : '<div class="line"><span>Amount paid</span><strong>'+money(item.paid)+'</strong></div><div class="line"><span>Balance due</span><strong>'+money(item.balance)+'</strong></div><div class="line"><span>Payment status</span><strong>'+escapeHTML(item.status)+'</strong></div><div class="line"><span>Due date</span><strong>'+escapeHTML(item.dueDate||"Not specified")+'</strong></div>';
+ return '<div class="sheet"><div class="top"><div><h1>VINE</h1><div class="muted">BEAUTYSUITE</div><p>'+escapeHTML(settings.name||"Beauty Business")+'<br>'+escapeHTML(settings.phone||"")+'</p></div><div style="text-align:right"><h2>'+receiptTitle+'</h2><strong>'+escapeHTML(item.number)+'</strong></div></div><h3>Customer & item details</h3>'+detailRows+'<div class="line total"><span>Invoice total</span><strong>'+money(item.total)+'</strong></div>'+paymentRows+(item.notes?'<div class="notice"><strong>Notes:</strong> '+escapeHTML(item.notes)+'</div>':"")+'<div class="footer">'+(receiptMode?"Thank you. This document confirms the payment recorded above.":"Please keep this invoice for your records.")+'<br>Beauty business. Brilliantly managed.</div></div>';
+}
+
+function printInvoice(index) {
+ const item=invoices[index];if(!item){alert("Invoice not found. Refresh the page and try again.");return;}
+ vineOpenPrintDocument("VINE Invoice "+item.number,vineInvoicePrintMarkup(item,false));
+}
+
+function printInvoiceReceipt(index) {
+ const item=invoices[index];if(!item){alert("Invoice not found. Refresh the page and try again.");return;}
+ if(!(Number(item.paid)>0)){alert("No payment has been recorded for this invoice yet. Record a payment before printing a receipt.");return;}
+ vineOpenPrintDocument("VINE Payment Receipt "+item.number,vineInvoicePrintMarkup(item,true));
 }
 
 /* REPORTS */
