@@ -665,11 +665,13 @@ function renderAppointments() {
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
                     <button class="action-btn" onclick="editAppointment('${escapeHTML(item.id)}')">Edit</button>
                     <button class="action-btn" onclick="changeAppointmentStatus('${escapeHTML(item.id)}')">Status</button>
-                    <button class="vine-whatsapp-btn" onclick="vineOpenAppointmentWhatsApp('${escapeHTML(item.id)}')" title="Open a prefilled WhatsApp message">WhatsApp</button>
                 </div>
             </td>
+            <td class="vine-whatsapp-cell">
+                <button type="button" class="vine-whatsapp-btn" onclick="vineOpenAppointmentWhatsApp('${escapeHTML(item.id)}')"><span aria-hidden="true">●</span> WhatsApp</button>
+            </td>
         </tr>
-    `).join("") || emptyRow(6, search || statusFilter || dateFilter ? "No appointments match these filters." : "No appointments available.");
+    `).join("") || emptyRow(7, search || statusFilter || dateFilter ? "No appointments match these filters." : "No appointments available.");
 }
 
 function vineValidAppointmentDate(value) {
