@@ -606,60 +606,160 @@ async function changeAppointmentStatus(index) {
         showAppError(error.message);
         alert(error.message);
     }
-}/* CUSTOMERS */
+}/* CUSTOMERS — SEARCH, PROFILES, EDITING AND VISIT HISTORY */
 
 function renderCustomers() {
     const table = document.getElementById("customersTable");
     if (!table) return;
 
-    table.innerHTML = customers.map((customer, index) => `
+    const search = (document.getElementById("customerSearch")?.value || "").trim().toLowerCase();
+    const filtered = customers.filter(customer =>
+        [customer.name, customer.phone, customer.email].some(value =>
+            String(value || "").toLowerCase().includes(search)
+        )
+    );
+
+    const count = document.getElementById("customerCount");
+    if (count) count.textContent = customers.length + (customers.length === 1 ? " customer" : " customers");
+
+    table.innerHTML = filtered.map(customer => `
         <tr>
-            <td>${escapeHTML(customer.name)}</td>
-            <td>${escapeHTML(customer.phone)}</td>
+            <td>
+                <strong>${escapeHTML(customer.name)}</strong>
+                ${customer.email ? `<div style="font-size:12px;color:#8490a3;margin-top:3px">${escapeHTML(customer.email)}</div>` : ""}
+            </td>
+            <td>${escapeHTML(customer.phone || "—")}</td>
             <td>${Number(customer.visits) || 0}</td>
-            <td><button class="action-btn" onclick="deleteCustomer(${index})">Delete</button></td>
+            <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button class="action-btn" onclick="viewCustomer('${escapeHTML(customer.id)}')">View</button>
+                    <button class="action-btn" onclick="editCustomer('${escapeHTML(customer.id)}')">Edit</button>
+                    <button class="action-btn" onclick="deleteCustomer('${escapeHTML(customer.id)}')">Delete</button>
+                </div>
+            </td>
         </tr>
-    `).join("") || emptyRow(4, "No customers registered.");
+    `).join("") || emptyRow(4, search ? "No customers match your search." : "No customers registered yet.");
 }
 
 async function addCustomer() {
     try {
-        const name = await vineFormPrompt("Enter customer name:");
-        if (!name || !name.trim()) return;
+        const name = await vineFormPrompt("Customer full name:");
+        if (name === null || !name.trim()) return;
 
-        const phone = await vineFormPrompt("Enter customer phone number:");
-        if (!phone || !phone.trim()) return;
+        const phone = await vineFormPrompt("Customer phone number:", "");
+        if (phone === null) return;
+        const email = await vineFormPrompt("Customer email address (optional):", "");
+        if (email === null) return;
+        const notes = await vineFormPrompt("Customer notes (optional):", "");
+        if (notes === null) return;
 
         const row = await insertRow("customers", {
             full_name: name.trim(),
             phone: phone.trim(),
+            email: email.trim(),
+            notes: notes.trim(),
             visits: 0
         });
 
         customers.unshift({
             id: row.id, name: row.full_name, phone: row.phone || "",
-            visits: row.visits || 0, email: "", notes: ""
+            email: row.email || "", visits: Number(row.visits || 0), notes: row.notes || ""
         });
-
         renderAll();
-        alert("Customer saved to VINE cloud database!");
+        alert("Customer successfully saved to VINE cloud database.");
     } catch (error) {
         showAppError(error.message);
-        alert(error.message);
+        alert("Could not save customer: " + error.message);
     }
 }
 
-async function deleteCustomer(index) {
-    const customer = customers[index];
-    if (!customer || !confirm("Are you sure you want to delete this customer?")) return;
+async function editCustomer(id) {
+    const customer = customers.find(item => String(item.id) === String(id));
+    if (!customer) return;
+
+    try {
+        const name = await vineFormPrompt("Edit customer full name:", customer.name || "");
+        if (name === null || !name.trim()) return;
+        const phone = await vineFormPrompt("Edit phone number:", customer.phone || "");
+        if (phone === null) return;
+        const email = await vineFormPrompt("Edit email address:", customer.email || "");
+        if (email === null) return;
+        const notes = await vineFormPrompt("Edit customer notes:", customer.notes || "");
+        if (notes === null) return;
+
+        await updateRow("customers", customer.id, {
+            full_name: name.trim(),
+            phone: phone.trim(),
+            email: email.trim(),
+            notes: notes.trim()
+        });
+        await loadCloudData();
+        renderAll();
+        alert("Customer details updated successfully.");
+    } catch (error) {
+        showAppError(error.message);
+        alert("Could not update customer: " + error.message);
+    }
+}
+
+function viewCustomer(id) {
+    const customer = customers.find(item => String(item.id) === String(id));
+    if (!customer) return;
+
+    const customerAppointments = appointments
+        .filter(item => String(item.customerId) === String(customer.id))
+        .sort((x, y) => String(y.date || "").localeCompare(String(x.date || "")));
+    const customerSales = sales
+        .filter(item => String(item.customerId) === String(customer.id))
+        .sort((x, y) => String(y.date || "").localeCompare(String(x.date || "")));
+    const appointmentRows = customerAppointments.slice(0, 8).map(item =>
+        `<tr><td>${escapeHTML(item.date || "—")}</td><td>${escapeHTML(item.service || "—")}</td><td>${escapeHTML(item.status || "—")}</td></tr>`
+    ).join("") || '<tr><td colspan="3" style="text-align:center;padding:12px;color:#8490a3">No appointments recorded.</td></tr>';
+    const salesRows = customerSales.slice(0, 8).map(item =>
+        `<tr><td>${escapeHTML(item.date || "—")}</td><td>${escapeHTML(item.description || "Sale")}</td><td>${money(item.amount)}</td></tr>`
+    ).join("") || '<tr><td colspan="3" style="text-align:center;padding:12px;color:#8490a3">No sales recorded.</td></tr>';
+
+    const existing = document.getElementById("vineCustomerDetail");
+    if (existing) existing.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "vineCustomerDetail";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto";
+    overlay.innerHTML = `
+        <div style="background:#fff;color:#14243d;border-radius:18px;padding:22px;width:100%;max-width:760px;max-height:90vh;overflow:auto;box-shadow:0 18px 55px #0003">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+                <div><p style="margin:0;color:#d66a91;font-size:12px;font-weight:700;letter-spacing:1px">CUSTOMER PROFILE</p><h2 style="margin:5px 0 12px">${escapeHTML(customer.name)}</h2></div>
+                <button class="action-btn" onclick="document.getElementById('vineCustomerDetail').remove()">Close</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:15px">
+                <div style="background:#fff0f5;padding:12px;border-radius:10px"><small>Phone</small><div>${escapeHTML(customer.phone || "Not provided")}</div></div>
+                <div style="background:#f2f5fa;padding:12px;border-radius:10px"><small>Email</small><div>${escapeHTML(customer.email || "Not provided")}</div></div>
+                <div style="background:#f2f5fa;padding:12px;border-radius:10px"><small>Recorded visits</small><div>${Number(customer.visits) || 0}</div></div>
+            </div>
+            <p style="white-space:pre-wrap;color:#596579"><strong>Notes:</strong> ${escapeHTML(customer.notes || "No notes saved.")}</p>
+            <h3 style="margin:18px 0 8px">Appointment history</h3>
+            <div class="table-responsive"><table><thead><tr><th>Date</th><th>Service</th><th>Status</th></tr></thead><tbody>${appointmentRows}</tbody></table></div>
+            <h3 style="margin:18px 0 8px">Sales history</h3>
+            <div class="table-responsive"><table><thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead><tbody>${salesRows}</tbody></table></div>
+        </div>`;
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) overlay.remove();
+    });
+    document.body.appendChild(overlay);
+}
+
+async function deleteCustomer(id) {
+    const customer = customers.find(item => String(item.id) === String(id));
+    if (!customer || !confirm("Delete " + customer.name + "? This cannot be undone.")) return;
 
     try {
         await deleteRow("customers", customer.id);
         await loadCloudData();
         renderAll();
+        alert("Customer deleted.");
     } catch (error) {
         showAppError(error.message);
-        alert(error.message);
+        alert("This customer could not be deleted. They may have linked appointments, invoices or sales. Keep the customer record so their history remains safe. Details: " + error.message);
     }
 }
 
