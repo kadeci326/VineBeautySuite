@@ -540,6 +540,13 @@ function vineCalendarMoveMonth(amount) {
     renderAppointmentCalendar();
 }
 
+function vineCalendarGoToday() {
+    vineAppointmentCalendarDate = new Date();
+    const filter = document.getElementById("appointmentDateFilter");
+    if (filter) filter.value = "";
+    renderAppointments();
+}
+
 function vineCalendarSelectDate(date) {
     const filter = document.getElementById("appointmentDateFilter");
     if (filter) filter.value = date;
@@ -555,31 +562,38 @@ function renderAppointmentCalendar() {
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const monthName = vineAppointmentCalendarDate.toLocaleDateString("en-KE", { month: "long", year: "numeric" });
     const today = todayISO();
+    const selectedDate = document.getElementById("appointmentDateFilter")?.value || "";
     const counts = {};
     appointments.forEach(item => {
         if (item.date && item.status !== "Cancelled") counts[item.date] = (counts[item.date] || 0) + 1;
     });
     let cells = "";
-    for (let i = 0; i < firstDay; i++) cells += '<div class="vine-calendar-day vine-calendar-empty"></div>';
+    for (let i = 0; i < firstDay; i++) cells += '<div class="vine-calendar-day vine-calendar-empty" aria-hidden="true"></div>';
     for (let day = 1; day <= daysInMonth; day++) {
         const date = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
         const count = counts[date] || 0;
-        cells += '<button type="button" class="vine-calendar-day ' + (date === today ? "vine-calendar-today" : "") + '" onclick="vineCalendarSelectDate(\'' + date + '\')" aria-label="' + date + ', ' + count + ' appointments">' +
-            '<strong>' + day + '</strong>' + (count ? '<small>' + count + ' booking' + (count === 1 ? "" : "s") + '</small>' : '<small>&nbsp;</small>') + '</button>';
+        const classes = ["vine-calendar-day"];
+        if (date === today) classes.push("vine-calendar-today");
+        if (date === selectedDate) classes.push("vine-calendar-selected");
+        if (count) classes.push("vine-calendar-booked");
+        cells += '<button type="button" class="' + classes.join(" ") + '" onclick="vineCalendarSelectDate(\'' + date + '\')" aria-label="' + date + ', ' + count + ' appointments" aria-pressed="' + (date === selectedDate) + '">' +
+            '<strong>' + day + '</strong>' + (count ? '<small><span class="vine-calendar-dot"></span>' + count + ' booking' + (count === 1 ? "" : "s") + '</small>' : '<small class="vine-calendar-no-booking">&nbsp;</small>') + '</button>';
     }
-    calendar.innerHTML = '<div class="vine-calendar-top"><button type="button" class="action-btn" onclick="vineCalendarMoveMonth(-1)">‹</button><strong>' + monthName + '</strong><button type="button" class="action-btn" onclick="vineCalendarMoveMonth(1)">›</button></div>' +
+    calendar.innerHTML = '<div class="vine-calendar-toolbar"><button type="button" class="vine-calendar-arrow" onclick="vineCalendarMoveMonth(-1)" aria-label="Previous month">‹</button>' +
+        '<div class="vine-calendar-month"><span>APPOINTMENT SCHEDULE</span><strong>' + monthName + '</strong></div>' +
+        '<div class="vine-calendar-toolbar-right"><button type="button" class="vine-calendar-today-btn" onclick="vineCalendarGoToday()">Today</button><button type="button" class="vine-calendar-arrow" onclick="vineCalendarMoveMonth(1)" aria-label="Next month">›</button></div></div>' +
         '<div class="vine-calendar-grid">' + ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day => '<div class="vine-calendar-weekday">' + day + '</div>').join("") + cells + '</div>' +
-        '<p class="vine-calendar-hint">Select a date to show its appointments below. Today is highlighted.</p>';
+        '<div class="vine-calendar-legend"><span><i class="vine-legend-today"></i> Today</span><span><i class="vine-legend-booked"></i> Has bookings</span><span>Tap a date to filter appointments</span></div>';
 
     const upcoming = document.getElementById("vineUpcomingAppointments");
     if (upcoming) {
         const next = appointments.filter(item => item.date >= today && item.status !== "Cancelled")
             .sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0,4);
         upcoming.innerHTML = next.length ? next.map(item =>
-            '<div class="vine-upcoming-item"><div><strong>' + escapeHTML(item.customer) + '</strong><small>' +
-            escapeHTML(item.service) + ' · ' + escapeHTML(item.staff) + '</small></div><span>' +
-            escapeHTML(item.date) + '<br>' + escapeHTML(item.time) + '</span></div>'
-        ).join("") : '<p class="vine-calendar-hint">No upcoming appointments. New bookings will appear here.</p>';
+            '<div class="vine-upcoming-item"><div class="vine-upcoming-avatar">' + escapeHTML(String(item.customer || "?").trim().charAt(0).toUpperCase()) + '</div><div class="vine-upcoming-details"><strong>' + escapeHTML(item.customer) + '</strong><small>' +
+            escapeHTML(item.service) + ' · ' + escapeHTML(item.staff) + '</small></div><div class="vine-upcoming-time"><strong>' +
+            escapeHTML(item.time) + '</strong><small>' + escapeHTML(item.date) + '</small></div></div>'
+        ).join("") : '<div class="vine-upcoming-empty"><span>✦</span><strong>No upcoming bookings</strong><small>New appointments will appear here.</small></div>';
     }
 }
 
