@@ -566,7 +566,7 @@ async function addAppointment() {
         const staffId = await vineFormSelect("Choose staff member", staff.map(x => ({ value: x.id, label: x.name + (x.role ? " — " + x.role : "") })));
         if (!staffId) return;
         const date = await vineFormPrompt("Appointment date (YYYY-MM-DD):", todayISO());
-        if (!date || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+        if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
             alert("Please enter a valid date in YYYY-MM-DD format.");
             return;
         }
