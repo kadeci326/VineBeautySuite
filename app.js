@@ -986,10 +986,10 @@ function renderInvoices(){
 function vineOpenPrintDocument(title, content) {
  const printWindow=window.open("","_blank","width=800,height=900");
  if(!printWindow){alert("Please allow pop-ups for VINE BeautySuite so you can print.");return;}
+ printWindow.onload=()=>{printWindow.focus();printWindow.print();};
  printWindow.document.open();
  printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+escapeHTML(title)+'</title><style>body{font:14px Arial,sans-serif;color:#14243d;padding:32px;line-height:1.5}.sheet{max-width:720px;margin:auto;border:1px solid #e5e7eb;padding:32px;border-radius:12px}h1{letter-spacing:3px;margin:0;color:#14243d}h2{margin:4px 0 22px;color:#d66a91;font-size:17px}.muted{color:#68758a;font-size:12px}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #e889ae;padding-bottom:18px}.line{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid #edf0f5}.total{font-size:18px;font-weight:bold}.notice{margin-top:22px;padding:14px;background:#fff0f5;border-radius:8px}.footer{text-align:center;margin-top:35px;color:#68758a;font-size:12px}@media print{body{padding:0}.sheet{border:0}}</style></head><body>'+content+'</body></html>');
  printWindow.document.close();
- printWindow.onload=()=>{printWindow.focus();printWindow.print();};
 }
 
 function vineInvoicePrintMarkup(item, receiptMode) {
