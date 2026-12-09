@@ -153,6 +153,9 @@ async function initializeVine() {
 
         await loadCloudData();
         businessReady = true;
+        if (typeof window.vineRenderBookingPortal === "function") {
+            window.vineRenderBookingPortal(businessId);
+        }
 
         updateDate();
         renderAll();
