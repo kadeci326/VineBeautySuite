@@ -947,18 +947,17 @@ function showInvoiceForm() {
  if(field && !document.getElementById("invoiceSavedItem")) {
    const picker=document.createElement("div");
    picker.className="form-group full-width";
-   picker.innerHTML='<label for="invoiceSavedItem">Choose saved service or product (optional)</label><select id="invoiceSavedItem"><option value="">Select saved item to fill description and price</option></select>';
+   picker.innerHTML='<label for="invoiceSavedItem">Choose saved service or product (optional)</label><select id="invoiceSavedItem"></select>';
    field.parentNode.insertBefore(picker,field);
-   const saved=document.getElementById("invoiceSavedItem");
-   const options=[...services.map(x=>({kind:"service",id:x.id,name:x.name,price:x.price})),...inventory.map(x=>({kind:"product",id:x.id,name:x.name,price:x.price}))];
-   saved.innerHTML+='<optgroup label="Services">'+services.map(x=>'<option value="service:'+escapeHTML(x.id)+'">'+escapeHTML(x.name)+' — '+money(x.price)+'</option>').join("")+'</optgroup>';
-   saved.innerHTML+='<optgroup label="Products">'+inventory.map(x=>'<option value="product:'+escapeHTML(x.id)+'">'+escapeHTML(x.name)+' — '+money(x.price)+'</option>').join("")+'</optgroup>';
-   saved.addEventListener("change",()=>{
-     const [kind,id]=saved.value.split(":");
-     const item=options.find(x=>x.kind===kind&&String(x.id)===id);
+   document.getElementById("invoiceSavedItem").addEventListener("change",()=>{
+     const [kind,id]=document.getElementById("invoiceSavedItem").value.split(":");
+     const list=kind==="service"?services:inventory;
+     const item=list.find(x=>String(x.id)===id);
      if(item){document.getElementById("invoiceDescription").value=item.name;document.getElementById("invoiceUnitPrice").value=item.price;updateInvoicePreview();}
    });
  }
+ const saved=document.getElementById("invoiceSavedItem");
+ if(saved) saved.innerHTML='<option value="">Select saved item to fill description and price</option><optgroup label="Services">'+services.map(x=>'<option value="service:'+escapeHTML(x.id)+'">'+escapeHTML(x.name)+' — '+money(x.price)+'</option>').join("")+'</optgroup><optgroup label="Products">'+inventory.map(x=>'<option value="product:'+escapeHTML(x.id)+'">'+escapeHTML(x.name)+' — '+money(x.price)+'</option>').join("")+'</optgroup>';
  panel.style.display="block"; panel.scrollIntoView({behavior:"smooth",block:"start"}); bindInvoiceForm();
 }
 function hideInvoiceForm(){const p=document.getElementById("invoiceFormPanel");if(p)p.style.display="none";document.getElementById("invoiceForm")?.reset();updateInvoicePreview();}
