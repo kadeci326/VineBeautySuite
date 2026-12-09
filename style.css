@@ -1263,3 +1263,42 @@ button.vine-calendar-day:hover {
     background: #dcf5e5;
     transform: translateY(-1px);
 }
+
+
+/* Dedicated WhatsApp column in appointment list */
+.vine-whatsapp-cell {
+    min-width: 125px;
+    text-align: center;
+    vertical-align: middle;
+}
+.vine-whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 112px;
+    padding: 9px 12px;
+    border: 1px solid #bce7ce;
+    border-radius: 9px;
+    background: #eaf8ef;
+    color: #137a43;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(19,122,67,.06);
+}
+.vine-whatsapp-btn span {
+    width: 17px;
+    height: 17px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #1fae61;
+    color: #fff;
+    font-size: 9px;
+}
+.vine-whatsapp-btn:hover {
+    background: #d8f3e2;
+    border-color: #8bd5a9;
+}
