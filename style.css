@@ -1302,3 +1302,20 @@ button.vine-calendar-day:hover {
     background: #d8f3e2;
     border-color: #8bd5a9;
 }
+
+
+/* WhatsApp actions remain visible without horizontal table scrolling */
+.vine-whatsapp-inline {
+    min-width: 0;
+    padding: 7px 9px;
+    font-size: 10px;
+}
+.vine-upcoming-whatsapp {
+    min-width: 88px;
+    flex: 0 0 auto;
+    padding: 8px 9px;
+}
+@media (max-width: 520px) {
+    .vine-upcoming-item { flex-wrap: wrap; }
+    .vine-upcoming-whatsapp { margin-left: 47px; }
+}
