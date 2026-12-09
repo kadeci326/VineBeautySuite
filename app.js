@@ -592,7 +592,7 @@ function renderAppointmentCalendar() {
         upcoming.innerHTML = next.length ? next.map(item =>
             '<div class="vine-upcoming-item"><div class="vine-upcoming-avatar">' + escapeHTML(String(item.customer || "?").trim().charAt(0).toUpperCase()) + '</div><div class="vine-upcoming-details"><strong>' + escapeHTML(item.customer) + '</strong><small>' +
             escapeHTML(item.service) + ' · ' + escapeHTML(item.staff) + '</small></div><div class="vine-upcoming-time"><strong>' +
-            escapeHTML(item.time) + '</strong><small>' + escapeHTML(item.date) + '</small></div></div>'
+            escapeHTML(item.time) + '</strong><small>' + escapeHTML(item.date) + '</small></div><button type="button" class="vine-whatsapp-btn vine-upcoming-whatsapp" onclick="vineOpenAppointmentWhatsApp(\'' + escapeHTML(item.id) + '\')">WhatsApp</button></div>'
         ).join("") : '<div class="vine-upcoming-empty"><span>✦</span><strong>No upcoming bookings</strong><small>New appointments will appear here.</small></div>';
     }
 }
@@ -626,7 +626,7 @@ function vineOpenAppointmentWhatsApp(id) {
         "Date: " + dateText + "\n" +
         "Time: " + item.time + "\n" +
         "Team member: " + item.staff + "\n\n" +
-        "We look forward to seeing you!\\n" + businessName;
+        "We look forward to seeing you!\n" + businessName;
     const url = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
     window.open(url, "_blank", "noopener,noreferrer");
 }
@@ -665,6 +665,7 @@ function renderAppointments() {
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
                     <button class="action-btn" onclick="editAppointment('${escapeHTML(item.id)}')">Edit</button>
                     <button class="action-btn" onclick="changeAppointmentStatus('${escapeHTML(item.id)}')">Status</button>
+                    <button type="button" class="vine-whatsapp-btn vine-whatsapp-inline" onclick="vineOpenAppointmentWhatsApp('${escapeHTML(item.id)}')">WhatsApp</button>
                 </div>
             </td>
             <td class="vine-whatsapp-cell">
