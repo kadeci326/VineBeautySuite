@@ -308,9 +308,9 @@
 
                         <p style="margin:7px 0;">
                             Plan type:
-                            <strong>\${latestSubscription.trial_ends_at || latestSubscription.trial_ends ? "24-hour Free Trial" : escapeHTML(latestSubscription.billing_cycle || "-")}</strong>
+                            <strong>${latestSubscription.trial_ends_at || latestSubscription.trial_ends ? "24-hour Free Trial" : escapeHTML(latestSubscription.billing_cycle || "-")}</strong>
                         </p>
-                        \${ 
+                        ${ 
                             latestSubscription.trial_ends_at || latestSubscription.trial_ends
                                 ? '<p style="margin:7px 0;">Free trial ends: <strong>' + escapeHTML(new Date(latestSubscription.trial_ends_at || latestSubscription.trial_ends).toLocaleString("en-KE")) + '</strong></p>'
                                 : ""
