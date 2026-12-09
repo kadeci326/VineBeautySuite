@@ -1087,71 +1087,141 @@ async function deleteStaff(index) {
 /* INVENTORY */
 
 function renderInventory() {
+    vineEnsureUpgradeStyles();
     const table = document.getElementById("inventoryTable");
     if (!table) return;
 
-    table.innerHTML = inventory.map((product, index) => `
+    const lowStock = inventory.filter(product => Number(product.quantity) <= 5).length;
+    const stockValue = inventory.reduce((sum, product) => sum + Number(product.quantity || 0) * Number(product.buyingPrice || 0), 0);
+    let summary = document.getElementById("vineInventorySummary");
+    if (!summary) {
+        summary = document.createElement("div");
+        summary.id = "vineInventorySummary";
+        summary.className = "vine-report-grid";
+        const section = document.getElementById("inventory");
+        const panel = section?.querySelector(".dashboard-panel");
+        if (panel) panel.parentNode.insertBefore(summary, panel);
+    }
+    if (summary) summary.innerHTML = `
+        <div class="vine-report-card"><span>Products</span><strong>${inventory.length}</strong></div>
+        <div class="vine-report-card"><span>Low-stock products (5 or less)</span><strong>${lowStock}</strong></div>
+        <div class="vine-report-card"><span>Estimated stock cost value</span><strong>${money(stockValue)}</strong></div>`;
+
+    table.innerHTML = inventory.map(product => `
         <tr>
             <td>${escapeHTML(product.name)}</td>
             <td>${escapeHTML(product.category)}</td>
             <td>${Number(product.quantity)}</td>
+            <td>${money(product.buyingPrice)}</td>
             <td>${money(product.price)}</td>
+            <td>${Number(product.quantity) <= 5
+                ? '<span class="status pending">Low Stock</span>'
+                : '<span class="status">In Stock</span>'}</td>
             <td>
-                ${product.quantity <= 5
-                    ? '<span class="status pending">Low Stock</span>'
-                    : '<span class="status">In Stock</span>'}
-                <button class="action-btn" onclick="deleteProduct(${index})">Remove</button>
+                <button class="action-btn" onclick="adjustProductStock('${escapeHTML(product.id)}')">Adjust Stock</button>
+                <button class="action-btn" onclick="editProduct('${escapeHTML(product.id)}')">Edit</button>
+                <button class="action-btn" onclick="deleteProductById('${escapeHTML(product.id)}')">Remove</button>
             </td>
         </tr>
-    `).join("") || emptyRow(5, "No products in inventory.");
+    `).join("") || emptyRow(7, "No products in inventory.");
 }
 
 async function addProduct() {
     try {
         const name = await vineFormPrompt("Enter product name:");
         if (!name || !name.trim()) return;
-
         const category = await vineFormSelect("Choose product category", [
             { value: "Hair Products", label: "Hair Products" }, { value: "Skincare", label: "Skincare" },
             { value: "Cosmetics", label: "Cosmetics" }, { value: "Nail Products", label: "Nail Products" },
             { value: "Barbering Products", label: "Barbering Products" }, { value: "Other", label: "Other" }
         ]);
-        if (!category || !category.trim()) return;
-
-        const quantity = Number(await vineFormPrompt("Enter quantity:"));
-        const price = Number(await vineFormPrompt("Enter selling price in KSh:"));
-
-        if (!Number.isInteger(quantity) || quantity < 0 ||
+        if (!category) return;
+        const quantity = Number(await vineFormPrompt("Enter opening stock quantity:", "0", "number"));
+        const buyingPrice = Number(await vineFormPrompt("Enter buying price per item (KSh):", "0", "number"));
+        const price = Number(await vineFormPrompt("Enter selling price per item (KSh):", "", "number"));
+        if (!Number.isInteger(quantity) || quantity < 0 || !Number.isFinite(buyingPrice) || buyingPrice < 0 ||
             !Number.isFinite(price) || price <= 0) {
-            alert("Please enter valid quantity and price.");
+            alert("Enter a whole-number quantity and valid non-negative buying price and positive selling price.");
             return;
         }
-
         const row = await insertRow("inventory", {
-            product_name: name.trim(),
-            category: category.trim(),
-            quantity,
-            selling_price: price,
-            buying_price: 0
+            product_name: name.trim(), category: category.trim(), quantity,
+            buying_price: buyingPrice, selling_price: price
         });
-
         inventory.unshift({
             id: row.id, name: row.product_name, category: row.category || "",
-            quantity: Number(row.quantity), price: Number(row.selling_price)
+            quantity: Number(row.quantity), buyingPrice: Number(row.buying_price || 0),
+            price: Number(row.selling_price || 0)
         });
-
         renderAll();
-        alert("Product saved to VINE cloud database!");
+        alert("Product saved successfully!");
     } catch (error) {
         showAppError(error.message);
         alert(error.message);
     }
 }
 
-async function deleteProduct(index) {
-    const product = inventory[index];
-    if (!product || !confirm("Remove this product?")) return;
+async function editProduct(id) {
+    const product = inventory.find(item => String(item.id) === String(id));
+    if (!product) return;
+    try {
+        const name = await vineFormPrompt("Product name:", product.name);
+        if (name === null || !name.trim()) return;
+        const category = await vineFormPrompt("Category:", product.category);
+        if (category === null || !category.trim()) return;
+        const quantity = Number(await vineFormPrompt("Current quantity:", String(product.quantity), "number"));
+        const buyingPrice = Number(await vineFormPrompt("Buying price per item (KSh):", String(product.buyingPrice), "number"));
+        const price = Number(await vineFormPrompt("Selling price per item (KSh):", String(product.price), "number"));
+        if (!Number.isInteger(quantity) || quantity < 0 || !Number.isFinite(buyingPrice) || buyingPrice < 0 ||
+            !Number.isFinite(price) || price <= 0) {
+            alert("Please enter valid quantity and prices.");
+            return;
+        }
+        await updateRow("inventory", product.id, {
+            product_name: name.trim(), category: category.trim(), quantity,
+            buying_price: buyingPrice, selling_price: price
+        });
+        await loadCloudData();
+        renderAll();
+        alert("Product details updated.");
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
 
+async function adjustProductStock(id) {
+    const product = inventory.find(item => String(item.id) === String(id));
+    if (!product) return;
+    try {
+        const action = await vineFormSelect("Choose stock adjustment", [
+            { value: "add", label: "Add stock received" },
+            { value: "remove", label: "Remove damaged / used stock" }
+        ]);
+        if (!action) return;
+        const amount = Number(await vineFormPrompt("How many units?", "1", "number"));
+        if (!Number.isInteger(amount) || amount <= 0) {
+            alert("Enter a whole number greater than zero.");
+            return;
+        }
+        const nextQuantity = action === "add" ? Number(product.quantity) + amount : Number(product.quantity) - amount;
+        if (nextQuantity < 0) {
+            alert("You cannot remove more stock than is currently available.");
+            return;
+        }
+        await updateRow("inventory", product.id, { quantity: nextQuantity });
+        await loadCloudData();
+        renderAll();
+        alert("Stock quantity updated.");
+    } catch (error) {
+        showAppError(error.message);
+        alert(error.message);
+    }
+}
+
+async function deleteProductById(id) {
+    const product = inventory.find(item => String(item.id) === String(id));
+    if (!product || !confirm("Remove " + product.name + " from inventory?")) return;
     try {
         await deleteRow("inventory", product.id);
         await loadCloudData();
@@ -1160,7 +1230,13 @@ async function deleteProduct(index) {
         showAppError(error.message);
         alert(error.message);
     }
-}/* SALES */
+}
+
+async function deleteProduct(index) {
+    const product = inventory[index];
+    if (product) await deleteProductById(product.id);
+}
+/* SALES */
 
 function renderSales() {
     const total = sales.reduce((sum, item) => sum + Number(item.amount), 0);
