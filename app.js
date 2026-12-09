@@ -432,6 +432,52 @@ function renderDashboard() {
     }
 }
 
+
+/* MOBILE-FRIENDLY FORM PROMPT
+   Replaces browser await vineFormPrompt() pop-ups, which are unreliable in installed PWAs. */
+function vineFormPrompt(message, defaultValue = "", inputType = "text") {
+    return new Promise(resolve => {
+        const existing = document.getElementById("vineInputDialog");
+        if (existing) existing.remove();
+
+        const overlay = document.createElement("div");
+        overlay.id = "vineInputDialog";
+        overlay.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.58);display:flex;align-items:center;justify-content:center;padding:18px;";
+
+        const safeMessage = escapeHTML(message);
+        const safeValue = escapeHTML(defaultValue);
+        overlay.innerHTML = `
+            <form id="vineInputDialogForm" style="width:100%;max-width:430px;background:#fff;border-radius:18px;padding:22px;box-shadow:0 18px 55px #0003;color:#14243d;">
+                <h3 style="margin:0 0 16px;font-size:19px;">${safeMessage}</h3>
+                <input id="vineInputDialogValue" type="${inputType}" value="${safeValue}"
+                    style="width:100%;box-sizing:border-box;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;margin-bottom:18px;"
+                    autocomplete="off" required>
+                <div style="display:flex;gap:10px;justify-content:flex-end;">
+                    <button type="button" id="vineInputDialogCancel" style="padding:11px 17px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#14243d;font-weight:600;">Cancel</button>
+                    <button type="submit" style="padding:11px 19px;border:0;border-radius:9px;background:#14243d;color:#fff;font-weight:700;">Continue</button>
+                </div>
+            </form>`;
+
+        document.body.appendChild(overlay);
+        const form = document.getElementById("vineInputDialogForm");
+        const input = document.getElementById("vineInputDialogValue");
+        const finish = value => {
+            overlay.remove();
+            resolve(value);
+        };
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            finish(input.value);
+        });
+        document.getElementById("vineInputDialogCancel").addEventListener("click", () => finish(null));
+        overlay.addEventListener("click", event => {
+            if (event.target === overlay) finish(null);
+        });
+        input.focus();
+        if (typeof input.select === "function") input.select();
+    });
+}
+
 /* APPOINTMENTS */
 
 function renderAppointments() {
@@ -455,13 +501,13 @@ function renderAppointments() {
 
 async function addAppointment() {
     try {
-        const customerName = prompt("Enter the name of an existing customer:");
+        const customerName = await vineFormPrompt("Enter the name of an existing customer:");
         if (!customerName || !customerName.trim()) return;
 
-        const serviceName = prompt("Enter the name of an existing service:");
+        const serviceName = await vineFormPrompt("Enter the name of an existing service:");
         if (!serviceName || !serviceName.trim()) return;
 
-        const staffName = prompt("Enter the name of an existing staff member:");
+        const staffName = await vineFormPrompt("Enter the name of an existing staff member:");
         if (!staffName || !staffName.trim()) return;
 
         const customer = customers.find(item =>
@@ -479,13 +525,13 @@ async function addAppointment() {
             return;
         }
 
-        const date = prompt("Enter appointment date (YYYY-MM-DD):", todayISO());
+        const date = await vineFormPrompt("Enter appointment date (YYYY-MM-DD):", todayISO());
         if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
             alert("Please enter a valid date in YYYY-MM-DD format.");
             return;
         }
 
-        const time = prompt("Enter appointment time:", "10:00 AM");
+        const time = await vineFormPrompt("Enter appointment time:", "10:00 AM");
         if (!time || !time.trim()) return;
 
         const dbTime = formatTimeForDatabase(time);
@@ -514,7 +560,7 @@ async function changeAppointmentStatus(index) {
         if (!item) return;
 
         const choices = ["Confirmed", "Pending", "Cancelled"];
-        const choice = prompt(
+        const choice = await vineFormPrompt(
             "Enter new status: Confirmed, Pending or Cancelled",
             item.status
         );
@@ -554,10 +600,10 @@ function renderCustomers() {
 
 async function addCustomer() {
     try {
-        const name = prompt("Enter customer name:");
+        const name = await vineFormPrompt("Enter customer name:");
         if (!name || !name.trim()) return;
 
-        const phone = prompt("Enter customer phone number:");
+        const phone = await vineFormPrompt("Enter customer phone number:");
         if (!phone || !phone.trim()) return;
 
         const row = await insertRow("customers", {
@@ -612,13 +658,13 @@ function renderServices() {
 
 async function addService() {
     try {
-        const name = prompt("Enter service name:");
+        const name = await vineFormPrompt("Enter service name:");
         if (!name || !name.trim()) return;
 
-        const category = prompt("Enter service category:");
+        const category = await vineFormPrompt("Enter service category:");
         if (!category || !category.trim()) return;
 
-        const price = Number(prompt("Enter service price in KSh:"));
+        const price = Number(await vineFormPrompt("Enter service price in KSh:"));
         if (!Number.isFinite(price) || price <= 0) {
             alert("Please enter a valid price.");
             return;
@@ -679,13 +725,13 @@ function renderStaff() {
 
 async function addStaff() {
     try {
-        const name = prompt("Enter employee name:");
+        const name = await vineFormPrompt("Enter employee name:");
         if (!name || !name.trim()) return;
 
-        const role = prompt("Enter employee role:");
+        const role = await vineFormPrompt("Enter employee role:");
         if (!role || !role.trim()) return;
 
-        const phone = prompt("Enter employee phone number:");
+        const phone = await vineFormPrompt("Enter employee phone number:");
         if (!phone || !phone.trim()) return;
 
         const row = await insertRow("staff", {
@@ -746,14 +792,14 @@ function renderInventory() {
 
 async function addProduct() {
     try {
-        const name = prompt("Enter product name:");
+        const name = await vineFormPrompt("Enter product name:");
         if (!name || !name.trim()) return;
 
-        const category = prompt("Enter product category:");
+        const category = await vineFormPrompt("Enter product category:");
         if (!category || !category.trim()) return;
 
-        const quantity = Number(prompt("Enter quantity:"));
-        const price = Number(prompt("Enter selling price in KSh:"));
+        const quantity = Number(await vineFormPrompt("Enter quantity:"));
+        const price = Number(await vineFormPrompt("Enter selling price in KSh:"));
 
         if (!Number.isInteger(quantity) || quantity < 0 ||
             !Number.isFinite(price) || price <= 0) {
@@ -820,16 +866,16 @@ function renderSales() {
 
 async function addSale() {
     try {
-        const description = prompt("Enter sale description:");
+        const description = await vineFormPrompt("Enter sale description:");
         if (!description || !description.trim()) return;
 
-        const amount = Number(prompt("Enter amount in KSh:"));
+        const amount = Number(await vineFormPrompt("Enter amount in KSh:"));
         if (!Number.isFinite(amount) || amount <= 0) {
             alert("Please enter a valid amount.");
             return;
         }
 
-        const method = prompt("Enter payment method: Cash, M-Pesa or Card", "M-Pesa");
+        const method = await vineFormPrompt("Enter payment method: Cash, M-Pesa or Card", "M-Pesa");
         if (!method || !method.trim()) return;
 
         const row = await insertRow("sales", {
