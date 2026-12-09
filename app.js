@@ -22,6 +22,7 @@ let services = [];
 let staff = [];
 let inventory = [];
 let sales = [];
+let invoices = [];
 let settings = { name: "", phone: "", type: "Combined Business" };
 
 let businessId = null;
@@ -180,10 +181,11 @@ async function loadCloudData() {
         supabase.from("staff").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
         supabase.from("inventory").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
         supabase.from("appointments").select("*").eq("business_id", businessId).order("appointment_date", { ascending: true }),
-        supabase.from("sales").select("*").eq("business_id", businessId).order("sale_date", { ascending: false })
+        supabase.from("sales").select("*").eq("business_id", businessId).order("sale_date", { ascending: false }),
+        supabase.from("invoices").select("*").eq("business_id", businessId).order("invoice_date", { ascending: false })
     ]);
 
-    const tableNames = ["customers", "services", "staff", "inventory", "appointments", "sales"];
+    const tableNames = ["customers", "services", "staff", "inventory", "appointments", "sales", "invoices"];
     for (let i = 0; i < requests.length; i++) {
         if (requests[i].error) {
             throw new Error("Could not load " + tableNames[i] + ": " + requests[i].error.message);
@@ -255,6 +257,18 @@ async function loadCloudData() {
         reference: row.transaction_reference || "",
         date: String(row.sale_date || row.created_at || "").slice(0, 10)
     }));
+
+    invoices = (requests[6].data || []).map(row => ({
+        id: row.id, number: row.invoice_number, customerId: row.customer_id,
+        customer: row.customer_name, phone: row.customer_phone || "",
+        description: row.description, quantity: Number(row.quantity || 1),
+        unitPrice: Number(row.unit_price || 0), subtotal: Number(row.subtotal || 0),
+        discount: Number(row.discount || 0), total: Number(row.total || 0),
+        paid: Number(row.amount_paid || 0), balance: Number(row.balance || 0),
+        status: row.payment_status || "Unpaid", date: row.invoice_date,
+        dueDate: row.due_date || "", notes: row.notes || ""
+    }));
+
 }
 
 /* NAVIGATION — DELEGATED CLICK HANDLERS */
@@ -899,6 +913,36 @@ async function addSale() {
     }
 }
 
+/* INVOICE MANAGEMENT */
+function showInvoiceForm() {
+ const panel=document.getElementById("invoiceFormPanel"), select=document.getElementById("invoiceCustomer");
+ if(!businessReady||!panel||!select)return;
+ select.innerHTML='<option value="">Select customer</option>'+customers.map(c=>'<option value="'+escapeHTML(c.id)+'">'+escapeHTML(c.name)+'</option>').join("");
+ panel.style.display="block"; panel.scrollIntoView({behavior:"smooth",block:"start"}); bindInvoiceForm();
+}
+function hideInvoiceForm(){const p=document.getElementById("invoiceFormPanel");if(p)p.style.display="none";document.getElementById("invoiceForm")?.reset();updateInvoicePreview();}
+function updateInvoicePreview(){const q=Number(document.getElementById("invoiceQuantity")?.value||0),p=Number(document.getElementById("invoiceUnitPrice")?.value||0),d=Number(document.getElementById("invoiceDiscount")?.value||0),o=document.getElementById("invoiceTotalPreview");if(o)o.textContent=money(Math.max(0,q*p-d));}
+function bindInvoiceForm(){const f=document.getElementById("invoiceForm");if(!f||f.dataset.vineBound==="true")return;f.dataset.vineBound="true";["invoiceQuantity","invoiceUnitPrice","invoiceDiscount"].forEach(id=>document.getElementById(id)?.addEventListener("input",updateInvoicePreview));f.addEventListener("submit",saveInvoice);updateInvoicePreview();}
+async function saveInvoice(event){
+ event.preventDefault();const b=document.querySelector('#invoiceForm button[type="submit"]');if(b)b.disabled=true;
+ try{
+  const customer=customers.find(c=>c.id===document.getElementById("invoiceCustomer").value),description=document.getElementById("invoiceDescription").value.trim(),quantity=Number(document.getElementById("invoiceQuantity").value),unitPrice=Number(document.getElementById("invoiceUnitPrice").value),discount=Number(document.getElementById("invoiceDiscount").value||0),amountPaid=Number(document.getElementById("invoiceAmountPaid").value||0),paymentMethod=document.getElementById("invoicePaymentMethod").value||null,dueDate=document.getElementById("invoiceDueDate").value||null,notes=document.getElementById("invoiceNotes").value.trim(),subtotal=quantity*unitPrice,total=Math.max(0,subtotal-discount);
+  if(!customer)throw new Error("Please select a customer.");if(!description)throw new Error("Enter an invoice description.");if(!Number.isInteger(quantity)||quantity<1)throw new Error("Quantity must be at least 1.");if(!Number.isFinite(unitPrice)||unitPrice<0)throw new Error("Enter a valid price.");if(!Number.isFinite(discount)||discount<0||discount>subtotal)throw new Error("Discount cannot exceed subtotal.");if(!Number.isFinite(amountPaid)||amountPaid<0||amountPaid>total)throw new Error("Amount paid cannot exceed invoice total.");
+  const balance=total-amountPaid,status=balance===0?"Paid":amountPaid>0?"Partial":"Unpaid",number="VINE-"+todayISO().replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
+  await insertRow("invoices",{invoice_number:number,customer_id:customer.id,customer_name:customer.name,customer_phone:customer.phone||null,description,quantity,unit_price:unitPrice,subtotal,discount,total,amount_paid:amountPaid,balance,payment_status:status,payment_method:paymentMethod,invoice_date:todayISO(),due_date:dueDate,notes});
+  await loadCloudData();renderAll();hideInvoiceForm();alert("Invoice saved successfully.");
+ }catch(error){showAppError(error.message);alert(error.message);}finally{if(b)b.disabled=false;}
+}
+function renderInvoices(){
+ const t=document.getElementById("invoicesTable");if(!t)return;
+ const paid=invoices.filter(i=>i.status==="Paid").length,unpaid=invoices.filter(i=>i.balance>0).length,balance=invoices.reduce((s,i)=>s+i.balance,0);
+ if(document.getElementById("invoiceCount"))document.getElementById("invoiceCount").textContent=invoices.length;
+ if(document.getElementById("paidInvoiceCount"))document.getElementById("paidInvoiceCount").textContent=paid;
+ if(document.getElementById("unpaidInvoiceCount"))document.getElementById("unpaidInvoiceCount").textContent=unpaid;
+ if(document.getElementById("invoiceOutstanding"))document.getElementById("invoiceOutstanding").textContent=money(balance);
+ t.innerHTML=invoices.map(i=>'<tr><td>'+escapeHTML(i.number)+'</td><td>'+escapeHTML(i.customer)+'</td><td>'+escapeHTML(i.date)+'</td><td>'+money(i.total)+'</td><td>'+money(i.paid)+'</td><td>'+money(i.balance)+'</td><td>'+statusBadge(i.status)+'</td><td>—</td></tr>').join("")||emptyRow(8,"No invoices created yet.");bindInvoiceForm();
+}
+
 /* REPORTS */
 
 function renderReports() {
@@ -979,6 +1023,7 @@ function renderAll() {
     renderStaff();
     renderInventory();
     renderSales();
+    renderInvoices();
     renderReports();
     renderSettings();
 }
