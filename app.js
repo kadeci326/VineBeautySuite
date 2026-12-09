@@ -597,6 +597,40 @@ function renderAppointmentCalendar() {
     }
 }
 
+/* WHATSAPP APPOINTMENT MESSAGES — opens a prefilled message for the business to send */
+function vineWhatsAppNumber(phone) {
+    let digits = String(phone || "").replace(/\\D/g, "");
+    if (digits.startsWith("0") && digits.length === 10) digits = "254" + digits.slice(1);
+    else if (digits.startsWith("7") || digits.startsWith("1")) digits = "254" + digits;
+    else if (digits.startsWith("254")) return digits;
+    return digits;
+}
+
+function vineOpenAppointmentWhatsApp(id) {
+    const item = appointments.find(row => String(row.id) === String(id));
+    if (!item) {
+        alert("Appointment not found. Please refresh and try again.");
+        return;
+    }
+    const customer = customers.find(row => String(row.id) === String(item.customerId));
+    const number = vineWhatsAppNumber(customer?.phone || "");
+    if (!number || number.length < 11) {
+        alert("This customer does not have a valid phone number. Please update their phone number in Customer Management first.");
+        return;
+    }
+    const businessName = settings.name || "our salon";
+    const dateText = item.date ? new Date(item.date + "T00:00:00").toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : item.date;
+    const greeting = item.status === "Confirmed" ? "Hello " + item.customer + "! Your appointment is confirmed." : "Hello " + item.customer + "! This is a reminder about your appointment.";
+    const message = greeting + "\\n\\n" +
+        "Service: " + item.service + "\\n" +
+        "Date: " + dateText + "\\n" +
+        "Time: " + item.time + "\\n" +
+        "Team member: " + item.staff + "\\n\\n" +
+        "We look forward to seeing you!\\n" + businessName;
+    const url = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+
 /* APPOINTMENTS — SEARCH, FILTER, RESCHEDULE AND STATUS */
 
 function renderAppointments() {
@@ -631,6 +665,7 @@ function renderAppointments() {
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
                     <button class="action-btn" onclick="editAppointment('${escapeHTML(item.id)}')">Edit</button>
                     <button class="action-btn" onclick="changeAppointmentStatus('${escapeHTML(item.id)}')">Status</button>
+                    <button class="vine-whatsapp-btn" onclick="vineOpenAppointmentWhatsApp('${escapeHTML(item.id)}')" title="Open a prefilled WhatsApp message">WhatsApp</button>
                 </div>
             </td>
         </tr>
