@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#14243d">
+  <title>Book an Appointment | VINE BeautySuite</title>
+  <style>
+    :root{--navy:#14243d;--pink:#e889ae;--pink-dark:#d66a91;--pink-light:#fff0f5;--bg:#f7f8fc;--muted:#718096}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(145deg,#fff0f5 0%,#f7f8fc 48%,#edf2f8 100%);font-family:Inter,Arial,sans-serif;color:var(--navy);min-height:100vh;padding:28px 14px}
+    .shell{max-width:760px;margin:0 auto}
+    .brand{text-align:center;margin:10px 0 22px}
+    .brand-mark{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:18px;background:var(--navy);color:#fff;font-size:25px;font-weight:800;box-shadow:0 10px 25px #14243d22}
+    .brand h1{font-size:25px;margin:10px 0 4px;letter-spacing:2px}
+    .brand p{margin:0;color:var(--muted);font-size:13px;letter-spacing:1.4px}
+    .card{background:#fff;border:1px solid #edf0f5;border-radius:22px;padding:clamp(20px,5vw,36px);box-shadow:0 18px 55px #14243d12}
+    .eyebrow{color:var(--pink-dark);font-weight:800;font-size:11px;letter-spacing:1.7px}
+    h2{margin:8px 0;color:var(--navy);font-size:27px}
+    .intro{color:var(--muted);line-height:1.6;margin:0 0 25px}
+    .business-contact{display:none;background:var(--pink-light);border-radius:12px;padding:12px 14px;margin-bottom:20px;font-size:13px;color:#684054}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .field{margin-bottom:16px}
+    label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+    input,select{width:100%;padding:13px 14px;border:1px solid #dce2eb;border-radius:11px;background:#fff;color:var(--navy);font:inherit;outline:none}
+    input:focus,select:focus{border-color:var(--pink-dark);box-shadow:0 0 0 3px #e889ae25}
+    .hint{font-size:11px;color:var(--muted);margin:6px 0 0}
+    .submit{width:100%;border:0;border-radius:12px;padding:15px;background:var(--navy);color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:6px}
+    .submit:hover{background:#203653}.submit:disabled{opacity:.6;cursor:wait}
+    .message{display:none;padding:13px 15px;border-radius:11px;margin:0 0 18px;font-size:13px;line-height:1.5}
+    .message.error{display:block;background:#fff0f0;color:#a52828}.message.success{display:block;background:#effaf3;color:#17663a}
+    .success-panel{display:none;text-align:center;padding:25px 10px}
+    .success-icon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#e9f8ef;color:#19834a;font-size:27px;margin:0 auto 14px}
+    .success-panel h2{font-size:24px}.success-panel p{color:var(--muted);line-height:1.65}
+    footer{text-align:center;color:#8993a5;font-size:11px;margin:20px 0 8px}
+    .honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+    @media(max-width:600px){body{padding:18px 10px}.grid{grid-template-columns:1fr;gap:0}.brand{margin-top:2px}.card{border-radius:18px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="brand-mark">V</div>
+      <h1 id="brandName">VINE BEAUTYSUITE</h1>
+      <p>BEAUTY BUSINESS. BRILLIANTLY MANAGED.</p>
+    </header>
+
+    <section class="card">
+      <div id="bookingContent">
+        <span class="eyebrow">ONLINE APPOINTMENT BOOKING</span>
+        <h2>Book your visit</h2>
+        <p class="intro">Choose your preferred service, team member, date and time. The business will contact you to confirm your appointment.</p>
+        <div id="businessContact" class="business-contact"></div>
+        <div id="bookingMessage" class="message" role="status" aria-live="polite"></div>
+
+        <form id="bookingForm">
+          <div class="grid">
+            <div class="field">
+              <label for="customerName">Your full name</label>
+              <input id="customerName" name="customer_name" type="text" maxlength="100" autocomplete="name" placeholder="Enter your name" required>
+            </div>
+            <div class="field">
+              <label for="customerPhone">Mobile number</label>
+              <input id="customerPhone" name="customer_phone" type="tel" maxlength="20" autocomplete="tel" placeholder="07XX XXX XXX" required>
+              <p class="hint">Kenyan mobile number</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="customerEmail">Email address (optional)</label>
+            <input id="customerEmail" name="customer_email" type="email" maxlength="150" autocomplete="email" placeholder="you@example.com">
+          </div>
+          <div class="grid">
+            <div class="field">
+              <label for="serviceSelect">Choose a service</label>
+              <select id="serviceSelect" name="service_id" required><option value="">Loading services...</option></select>
+            </div>
+            <div class="field">
+              <label for="staffSelect">Choose a team member</label>
+              <select id="staffSelect" name="staff_id" required><option value="">Loading team...</option></select>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="field">
+              <label for="appointmentDate">Preferred date</label>
+              <input id="appointmentDate" name="appointment_date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="appointmentTime">Preferred time</label>
+              <input id="appointmentTime" name="appointment_time" type="time" required>
+            </div>
+          </div>
+          <div class="honeypot" aria-hidden="true">
+            <label for="website">Leave this field empty</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <button class="submit" id="bookingSubmit" type="submit">Request Appointment</button>
+        </form>
+      </div>
+
+      <div class="success-panel" id="bookingSuccess" aria-live="polite">
+        <div class="success-icon">✓</div>
+        <span class="eyebrow">REQUEST RECEIVED</span>
+        <h2>Thank you for booking!</h2>
+        <p id="successText">Your booking request has been sent to the business. They will contact you to confirm the appointment.</p>
+        <p><strong id="bookingReference"></strong></p>
+      </div>
+    </section>
+    <footer>Powered by VINE BeautySuite</footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="booking.js"></script>
+</body>
+</html>
