@@ -1243,3 +1243,23 @@ button.vine-calendar-day:hover {
     .vine-calendar-today-btn { padding: 7px 8px; font-size: 10px; }
     .vine-calendar-legend { gap: 9px; font-size: 9px; }
 }
+
+
+/* WHATSAPP QUICK ACTION */
+.vine-whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 10px;
+    border: 1px solid #ccebd9;
+    border-radius: 8px;
+    background: #effaf3;
+    color: #16834b;
+    font-size: 11px;
+    font-weight: 750;
+    transition: background .18s, transform .18s;
+}
+.vine-whatsapp-btn:hover {
+    background: #dcf5e5;
+    transform: translateY(-1px);
+}
