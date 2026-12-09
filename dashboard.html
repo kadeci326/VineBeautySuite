@@ -294,17 +294,43 @@
 
                 <div class="section-heading">
                     <div>
-                        <h2>Appointments</h2>
-                        <p>Manage your salon and beauty bookings.</p>
+                        <h2>Appointment Management</h2>
+                        <p>Book, reschedule and track customer appointments.</p>
                     </div>
+                    <button class="btn btn-primary" onclick="addAppointment()">+ New Appointment</button>
+                </div>
 
-                    <button class="btn btn-primary"
-                        onclick="addAppointment()">
-                        + New Appointment
-                    </button>
+                <div class="stats-grid" style="margin-bottom:18px">
+                    <div class="stat-card">
+                        <div class="stat-icon pink">◷</div>
+                        <p>Total Appointments</p>
+                        <h2 id="appointmentCount">0 shown / 0 total</h2>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon navy">✓</div>
+                        <p>Booking Records</p>
+                        <h2>Cloud Synced</h2>
+                    </div>
                 </div>
 
                 <div class="dashboard-panel">
+                    <div style="padding:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                        <input id="appointmentSearch" type="search" placeholder="Search customer, service or staff..."
+                            oninput="renderAppointments()"
+                            style="flex:1;min-width:210px;padding:12px 14px;border:1px solid #dce2eb;border-radius:10px;font:inherit">
+                        <select id="appointmentStatusFilter" onchange="renderAppointments()"
+                            style="padding:12px;border:1px solid #dce2eb;border-radius:10px;background:#fff;color:#14243d">
+                            <option value="">All statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                        <input id="appointmentDateFilter" type="date" aria-label="Filter appointments by date"
+                            onchange="renderAppointments()"
+                            style="padding:11px;border:1px solid #dce2eb;border-radius:10px;font:inherit">
+                        <button class="action-btn" onclick="document.getElementById('appointmentSearch').value='';document.getElementById('appointmentStatusFilter').value='';document.getElementById('appointmentDateFilter').value='';renderAppointments()">Clear filters</button>
+                    </div>
                     <div class="table-responsive">
                         <table>
                             <thead>
@@ -317,7 +343,6 @@
                                     <th>Status / Actions</th>
                                 </tr>
                             </thead>
-
                             <tbody id="appointmentsTable">
                                 <tr><td colspan="6">Loading appointments...</td></tr>
                             </tbody>
