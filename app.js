@@ -492,6 +492,46 @@ function vineFormPrompt(message, defaultValue = "", inputType = "text") {
     });
 }
 
+/* REUSABLE DROPDOWN PROMPT */
+function vineFormSelect(message, options, defaultValue = "") {
+    return new Promise(resolve => {
+        const existing = document.getElementById("vineInputDialog");
+        if (existing) existing.remove();
+        if (!options || !options.length) {
+            alert("There are no saved options to select yet.");
+            resolve(null);
+            return;
+        }
+        const overlay = document.createElement("div");
+        overlay.id = "vineInputDialog";
+        overlay.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.58);display:flex;align-items:center;justify-content:center;padding:18px;";
+        const optionHTML = options.map(item =>
+            '<option value="' + escapeHTML(item.value) + '"' +
+            (String(item.value) === String(defaultValue) ? " selected" : "") + '>' +
+            escapeHTML(item.label) + '</option>'
+        ).join("");
+        overlay.innerHTML = `
+            <form id="vineInputDialogForm" style="width:100%;max-width:430px;background:#fff;border-radius:18px;padding:22px;box-shadow:0 18px 55px #0003;color:#14243d;">
+                <h3 style="margin:0 0 16px;font-size:19px;">${escapeHTML(message)}</h3>
+                <select id="vineInputDialogValue" required style="width:100%;box-sizing:border-box;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;margin-bottom:18px;background:#fff;color:#14243d;">
+                    <option value="">Choose an option</option>${optionHTML}
+                </select>
+                <div style="display:flex;gap:10px;justify-content:flex-end;">
+                    <button type="button" id="vineInputDialogCancel" style="padding:11px 17px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#14243d;font-weight:600;">Cancel</button>
+                    <button type="submit" style="padding:11px 19px;border:0;border-radius:9px;background:#14243d;color:#fff;font-weight:700;">Continue</button>
+                </div>
+            </form>`;
+        document.body.appendChild(overlay);
+        const form = document.getElementById("vineInputDialogForm");
+        const select = document.getElementById("vineInputDialogValue");
+        const finish = value => { overlay.remove(); resolve(value); };
+        form.addEventListener("submit", event => { event.preventDefault(); if (select.value) finish(select.value); });
+        document.getElementById("vineInputDialogCancel").addEventListener("click", () => finish(null));
+        overlay.addEventListener("click", event => { if (event.target === overlay) finish(null); });
+        select.focus();
+    });
+}
+
 /* APPOINTMENTS */
 
 function renderAppointments() {
@@ -515,50 +555,31 @@ function renderAppointments() {
 
 async function addAppointment() {
     try {
-        const customerName = await vineFormPrompt("Enter the name of an existing customer:");
-        if (!customerName || !customerName.trim()) return;
-
-        const serviceName = await vineFormPrompt("Enter the name of an existing service:");
-        if (!serviceName || !serviceName.trim()) return;
-
-        const staffName = await vineFormPrompt("Enter the name of an existing staff member:");
-        if (!staffName || !staffName.trim()) return;
-
-        const customer = customers.find(item =>
-            item.name.toLowerCase() === customerName.trim().toLowerCase()
-        );
-        const service = services.find(item =>
-            item.name.toLowerCase() === serviceName.trim().toLowerCase()
-        );
-        const employee = staff.find(item =>
-            item.name.toLowerCase() === staffName.trim().toLowerCase()
-        );
-
-        if (!customer || !service || !employee) {
-            alert("Customer, service and staff member must already exist. Add any missing records first.");
+        if (!customers.length || !services.length || !staff.length) {
+            alert("Please add at least one customer, one service and one staff member before booking an appointment.");
             return;
         }
-
-        const date = await vineFormPrompt("Enter appointment date (YYYY-MM-DD):", todayISO());
-        if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        const customerId = await vineFormSelect("Choose customer", customers.map(x => ({ value: x.id, label: x.name + (x.phone ? " — " + x.phone : "") })));
+        if (!customerId) return;
+        const serviceId = await vineFormSelect("Choose service", services.map(x => ({ value: x.id, label: x.name + " — " + money(x.price) })));
+        if (!serviceId) return;
+        const staffId = await vineFormSelect("Choose staff member", staff.map(x => ({ value: x.id, label: x.name + (x.role ? " — " + x.role : "") })));
+        if (!staffId) return;
+        const date = await vineFormPrompt("Appointment date (YYYY-MM-DD):", todayISO());
+        if (!date || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
             alert("Please enter a valid date in YYYY-MM-DD format.");
             return;
         }
-
-        const time = await vineFormPrompt("Enter appointment time:", "10:00 AM");
+        const time = await vineFormPrompt("Appointment time (e.g. 10:30 AM):", "10:00 AM");
         if (!time || !time.trim()) return;
-
-        const dbTime = formatTimeForDatabase(time);
-
         await insertRow("appointments", {
-            customer_id: customer.id,
-            service_id: service.id,
-            staff_id: employee.id,
+            customer_id: customerId,
+            service_id: serviceId,
+            staff_id: staffId,
             appointment_date: date,
-            appointment_time: dbTime,
+            appointment_time: formatTimeForDatabase(time),
             status: "Pending"
         });
-
         await loadCloudData();
         renderAll();
         alert("Appointment saved to VINE cloud database!");
@@ -572,24 +593,13 @@ async function changeAppointmentStatus(index) {
     try {
         const item = appointments[index];
         if (!item) return;
-
-        const choices = ["Confirmed", "Pending", "Cancelled"];
-        const choice = await vineFormPrompt(
-            "Enter new status: Confirmed, Pending or Cancelled",
-            item.status
-        );
+        const choice = await vineFormSelect("Choose appointment status", [
+            { value: "Pending", label: "Pending" },
+            { value: "Confirmed", label: "Confirmed" },
+            { value: "Cancelled", label: "Cancelled" }
+        ], item.status);
         if (!choice) return;
-
-        const matched = choices.find(value =>
-            value.toLowerCase() === choice.trim().toLowerCase()
-        );
-
-        if (!matched) {
-            alert("Invalid status.");
-            return;
-        }
-
-        await updateRow("appointments", item.id, { status: matched });
+        await updateRow("appointments", item.id, { status: choice });
         await loadCloudData();
         renderAll();
     } catch (error) {
@@ -675,7 +685,12 @@ async function addService() {
         const name = await vineFormPrompt("Enter service name:");
         if (!name || !name.trim()) return;
 
-        const category = await vineFormPrompt("Enter service category:");
+        const category = await vineFormSelect("Choose service category", [
+            { value: "Hair", label: "Hair" }, { value: "Barbering", label: "Barbering" },
+            { value: "Nails", label: "Nails" }, { value: "Makeup", label: "Makeup" },
+            { value: "Skincare", label: "Skincare" }, { value: "Waxing", label: "Waxing" },
+            { value: "Massage", label: "Massage" }, { value: "Other", label: "Other" }
+        ]);
         if (!category || !category.trim()) return;
 
         const price = Number(await vineFormPrompt("Enter service price in KSh:"));
@@ -742,7 +757,12 @@ async function addStaff() {
         const name = await vineFormPrompt("Enter employee name:");
         if (!name || !name.trim()) return;
 
-        const role = await vineFormPrompt("Enter employee role:");
+        const role = await vineFormSelect("Choose employee role", [
+            { value: "Stylist", label: "Stylist" }, { value: "Barber", label: "Barber" },
+            { value: "Beautician", label: "Beautician" }, { value: "Nail Technician", label: "Nail Technician" },
+            { value: "Makeup Artist", label: "Makeup Artist" }, { value: "Receptionist", label: "Receptionist" },
+            { value: "Manager", label: "Manager" }, { value: "Other", label: "Other" }
+        ]);
         if (!role || !role.trim()) return;
 
         const phone = await vineFormPrompt("Enter employee phone number:");
@@ -809,7 +829,11 @@ async function addProduct() {
         const name = await vineFormPrompt("Enter product name:");
         if (!name || !name.trim()) return;
 
-        const category = await vineFormPrompt("Enter product category:");
+        const category = await vineFormSelect("Choose product category", [
+            { value: "Hair Products", label: "Hair Products" }, { value: "Skincare", label: "Skincare" },
+            { value: "Cosmetics", label: "Cosmetics" }, { value: "Nail Products", label: "Nail Products" },
+            { value: "Barbering Products", label: "Barbering Products" }, { value: "Other", label: "Other" }
+        ]);
         if (!category || !category.trim()) return;
 
         const quantity = Number(await vineFormPrompt("Enter quantity:"));
@@ -918,6 +942,23 @@ function showInvoiceForm() {
  const panel=document.getElementById("invoiceFormPanel"), select=document.getElementById("invoiceCustomer");
  if(!businessReady||!panel||!select)return;
  select.innerHTML='<option value="">Select customer</option>'+customers.map(c=>'<option value="'+escapeHTML(c.id)+'">'+escapeHTML(c.name)+'</option>').join("");
+ const description=document.getElementById("invoiceDescription");
+ const field=description?.closest(".form-group");
+ if(field && !document.getElementById("invoiceSavedItem")) {
+   const picker=document.createElement("div");
+   picker.className="form-group full-width";
+   picker.innerHTML='<label for="invoiceSavedItem">Choose saved service or product (optional)</label><select id="invoiceSavedItem"><option value="">Select saved item to fill description and price</option></select>';
+   field.parentNode.insertBefore(picker,field);
+   const saved=document.getElementById("invoiceSavedItem");
+   const options=[...services.map(x=>({kind:"service",id:x.id,name:x.name,price:x.price})),...inventory.map(x=>({kind:"product",id:x.id,name:x.name,price:x.price}))];
+   saved.innerHTML+='<optgroup label="Services">'+services.map(x=>'<option value="service:'+escapeHTML(x.id)+'">'+escapeHTML(x.name)+' — '+money(x.price)+'</option>').join("")+'</optgroup>';
+   saved.innerHTML+='<optgroup label="Products">'+inventory.map(x=>'<option value="product:'+escapeHTML(x.id)+'">'+escapeHTML(x.name)+' — '+money(x.price)+'</option>').join("")+'</optgroup>';
+   saved.addEventListener("change",()=>{
+     const [kind,id]=saved.value.split(":");
+     const item=options.find(x=>x.kind===kind&&String(x.id)===id);
+     if(item){document.getElementById("invoiceDescription").value=item.name;document.getElementById("invoiceUnitPrice").value=item.price;updateInvoicePreview();}
+   });
+ }
  panel.style.display="block"; panel.scrollIntoView({behavior:"smooth",block:"start"}); bindInvoiceForm();
 }
 function hideInvoiceForm(){const p=document.getElementById("invoiceFormPanel");if(p)p.style.display="none";document.getElementById("invoiceForm")?.reset();updateInvoicePreview();}
