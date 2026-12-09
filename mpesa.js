@@ -134,6 +134,55 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // Refresh unpaid invoices after the callback updates an invoice balance.
+    window.vineRefreshMpesaInvoices = loadInvoices;
+
+    let paymentPollTimer = null;
+    async function monitorPayment(checkoutRequestId) {
+        let attempts = 0;
+        if (paymentPollTimer) clearInterval(paymentPollTimer);
+        paymentPollTimer = setInterval(async () => {
+            attempts += 1;
+            try {
+                const { data: transaction, error } = await supabase
+                    .from("mpesa_transactions")
+                    .select("status, mpesa_receipt_number, result_description")
+                    .eq("checkout_request_id", checkoutRequestId)
+                    .maybeSingle();
+                if (error) throw error;
+                if (transaction?.status === "Successful") {
+                    clearInterval(paymentPollTimer);
+                    paymentPollTimer = null;
+                    message.textContent = "Payment confirmed! M-Pesa receipt: " +
+                        (transaction.mpesa_receipt_number || "recorded") +
+                        ". The invoice balance has been refreshed.";
+                    message.style.color = "#15803d";
+                    await loadInvoices();
+                    if (window.vineRefreshMpesaHistory) await window.vineRefreshMpesaHistory();
+                    return;
+                }
+                if (transaction?.status === "Failed") {
+                    clearInterval(paymentPollTimer);
+                    paymentPollTimer = null;
+                    message.textContent = transaction.result_description ||
+                        "M-Pesa payment was not completed. You can try again.";
+                    message.style.color = "#dc2626";
+                    if (window.vineRefreshMpesaHistory) await window.vineRefreshMpesaHistory();
+                    return;
+                }
+            } catch (pollError) {
+                console.warn("VINE M-Pesa status check:", pollError);
+            }
+            if (attempts >= 12) {
+                clearInterval(paymentPollTimer);
+                paymentPollTimer = null;
+                message.textContent = "Payment is still pending. Use Refresh in M-Pesa Payment History before requesting another payment.";
+                message.style.color = "#b45309";
+                if (window.vineRefreshMpesaHistory) await window.vineRefreshMpesaHistory();
+            }
+        }, 8000);
+    }
+
     invoiceSelect.addEventListener("change", () => {
         const invoice = invoices.find(
             item => item.id === invoiceSelect.value
@@ -204,9 +253,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             message.textContent =
-                "STK request submitted! Check the customer's phone and enter their M-Pesa PIN to test the payment.";
+                "M-Pesa request accepted. Ask the customer to check their phone and enter their PIN. VINE is waiting for Safaricom's payment confirmation.";
+            message.style.color = "#b45309";
 
-            message.style.color = "#15803d";
+            if (data.checkoutRequestId) monitorPayment(data.checkoutRequestId);
+            if (window.vineRefreshMpesaHistory) await window.vineRefreshMpesaHistory();
 
         } catch (error) {
             console.error("VINE M-Pesa:", error);
