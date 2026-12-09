@@ -944,6 +944,7 @@ function vineStaffCommission(person) {
 }
 
 function renderStaff() {
+    if (typeof vineEnsureUpgradeStyles === "function") vineEnsureUpgradeStyles();
     const table = document.getElementById("staffTable");
     if (!table) return;
 
