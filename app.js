@@ -1277,26 +1277,137 @@ function printInvoiceReceipt(index) {
 
 /* REPORTS */
 
-function renderReports() {
-    const totalSales = sales.reduce((sum, item) => sum + Number(item.amount), 0);
+function vineReportRows(period) {
+    const now = new Date();
+    const start = new Date(now);
+    if (period === "7") start.setDate(now.getDate() - 6);
+    else if (period === "30") start.setDate(now.getDate() - 29);
+    else if (period === "month") start.setDate(1);
+    else return { sales: sales.slice(), appointments: appointments.slice() };
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(now);
+    end.setHours(23, 59, 59, 999);
+    const inRange = value => {
+        if (!value) return false;
+        const date = new Date(String(value).slice(0, 10) + "T00:00:00");
+        return !Number.isNaN(date.getTime()) && date >= start && date <= end;
+    };
+    return {
+        sales: sales.filter(item => inRange(item.date)),
+        appointments: appointments.filter(item => inRange(item.date))
+    };
+}
 
+function renderReports() {
     const reportCustomers = document.getElementById("reportCustomers");
     const reportServices = document.getElementById("reportServices");
-    const reportSales = document.getElementById("reportSales");
     const reportAppointments = document.getElementById("reportAppointments");
     const summary = document.getElementById("businessSummary");
+    const period = document.getElementById("vineReportPeriod")?.value || "month";
+    const data = vineReportRows(period);
+    const totalSales = data.sales.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const totalAppointments = data.appointments.length;
+    const completed = data.appointments.filter(item => item.status === "Completed").length;
+    const cancelled = data.appointments.filter(item => item.status === "Cancelled").length;
+    const pending = data.appointments.filter(item => item.status === "Pending").length;
+    const confirmed = data.appointments.filter(item => item.status === "Confirmed").length;
 
     if (reportCustomers) reportCustomers.textContent = customers.length;
     if (reportServices) reportServices.textContent = services.length;
+    const reportSales = document.getElementById("reportSales");
     if (reportSales) reportSales.textContent = money(totalSales);
-    if (reportAppointments) reportAppointments.textContent = appointments.length;
+    if (reportAppointments) reportAppointments.textContent = totalAppointments;
 
     if (summary) {
-        summary.textContent =
-            `Your business currently has ${customers.length} customers, ` +
-            `${appointments.length} appointments, ${services.length} services ` +
-            `and ${sales.length} recorded sales worth ${money(totalSales)}.`;
+        summary.textContent = `For the selected period, VINE recorded ${data.sales.length} sales worth ${money(totalSales)} and ${totalAppointments} appointments. There are ${customers.length} registered customers and ${services.length} available services.`;
     }
+
+    const section = document.getElementById("reports");
+    if (!section) return;
+    let panel = document.getElementById("vineAdvancedReports");
+    if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "vineAdvancedReports";
+        panel.className = "vine-report-extra";
+        const summaryPanel = summary?.closest(".dashboard-panel");
+        if (summaryPanel) summaryPanel.insertAdjacentElement("afterend", panel);
+        else section.appendChild(panel);
+    }
+
+    const serviceCounts = {};
+    data.appointments.forEach(item => {
+        const name = item.service || "Unspecified service";
+        serviceCounts[name] = (serviceCounts[name] || 0) + 1;
+    });
+    const topServices = Object.entries(serviceCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const maxServiceCount = Math.max(1, ...topServices.map(item => item[1]));
+
+    const methodTotals = {};
+    data.sales.forEach(item => {
+        const method = item.method || "Other";
+        methodTotals[method] = (methodTotals[method] || 0) + Number(item.amount || 0);
+    });
+    const methods = Object.entries(methodTotals).sort((a, b) => b[1] - a[1]);
+
+    const label = period === "7" ? "Last 7 days" : period === "30" ? "Last 30 days" : period === "month" ? "This month" : "All records";
+    panel.innerHTML = `
+      <div class="dashboard-panel">
+        <div class="panel-header" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+          <div><h3>Performance Overview</h3><p>Sales and bookings for ${label.toLowerCase()}.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="vineReportPeriod" onchange="renderReports()" aria-label="Report date range" style="padding:10px;border:1px solid #dce2eb;border-radius:9px;background:#fff;color:#14243d">
+              <option value="7" ${period === "7" ? "selected" : ""}>Last 7 days</option>
+              <option value="30" ${period === "30" ? "selected" : ""}>Last 30 days</option>
+              <option value="month" ${period === "month" ? "selected" : ""}>This month</option>
+              <option value="all" ${period === "all" ? "selected" : ""}>All records</option>
+            </select>
+            <button class="btn btn-secondary" type="button" onclick="exportVineReports()">Export CSV</button>
+          </div>
+        </div>
+        <div class="vine-report-grid">
+          <div class="vine-report-card"><span>Sales revenue</span><strong>${money(totalSales)}</strong></div>
+          <div class="vine-report-card"><span>Appointments</span><strong>${totalAppointments}</strong></div>
+          <div class="vine-report-card"><span>Completed bookings</span><strong>${completed}</strong></div>
+          <div class="vine-report-card"><span>Pending bookings</span><strong>${pending}</strong></div>
+          <div class="vine-report-card"><span>Confirmed bookings</span><strong>${confirmed}</strong></div>
+          <div class="vine-report-card"><span>Cancelled bookings</span><strong>${cancelled}</strong></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+          <div class="dashboard-panel">
+            <h3>Most Booked Services</h3>
+            ${topServices.length ? topServices.map(([name,count]) => `
+              <div style="margin:14px 0">
+                <div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px"><strong>${escapeHTML(name)}</strong><span>${count} bookings</span></div>
+                <div style="height:9px;background:#f1f3f8;border-radius:20px;overflow:hidden"><div style="height:100%;width:${Math.round(count / maxServiceCount * 100)}%;background:#e889ae;border-radius:20px"></div></div>
+              </div>`).join("") : '<p style="color:#8490a3">No appointment data for this period.</p>'}
+          </div>
+          <div class="dashboard-panel">
+            <h3>Sales by Payment Method</h3>
+            ${methods.length ? methods.map(([method,amount]) => `
+              <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #edf0f5"><span>${escapeHTML(method)}</span><strong>${money(amount)}</strong></div>`).join("") : '<p style="color:#8490a3">No sales data for this period.</p>'}
+          </div>
+        </div>
+      </div>`;
+}
+
+function exportVineReports() {
+    const period = document.getElementById("vineReportPeriod")?.value || "month";
+    const data = vineReportRows(period);
+    const rows = [
+        ["Type", "Date", "Description", "Status or payment method", "Amount"],
+        ...data.sales.map(item => ["Sale", item.date || "", item.description || "", item.method || "", Number(item.amount || 0)]),
+        ...data.appointments.map(item => ["Appointment", item.date || "", [item.customer, item.service, item.staff].filter(Boolean).join(" / "), item.status || "", ""])
+    ];
+    const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "vine-business-report-" + todayISO() + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
 }
 
 /* SETTINGS */
