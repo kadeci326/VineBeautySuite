@@ -300,6 +300,21 @@
                     <button class="btn btn-primary" onclick="addAppointment()">+ New Appointment</button>
                 </div>
 
+                <div class="dashboard-panel" id="vineBookingPortalPanel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Online Booking Portal</h3>
+                            <p>Share this link so customers can request appointments online.</p>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                        <input id="vineBookingPortalUrl" type="url" readonly aria-label="Your public booking link"
+                            style="flex:1;min-width:220px;padding:12px;border:1px solid #dce2eb;border-radius:9px;background:#f8fafc;color:#14243d">
+                        <button type="button" class="btn btn-primary" onclick="vineCopyBookingPortalLink()">Copy Booking Link</button>
+                    </div>
+                    <p id="vineBookingPortalStatus" style="font-size:12px;color:#718096;margin:10px 0 0">Preparing your public booking link...</p>
+                </div>
+
                 <div class="stats-grid" style="margin-bottom:18px">
                     <div class="stat-card">
                         <div class="stat-icon pink">◷</div>
@@ -953,6 +968,7 @@
 <script src="supabase-config.js"></script>
 
 <script src="app.js"></script>
+<script src="booking-portal.js"></script>
 <script src="whatsapp.js"></script>
 <script src="mpesa.js"></script>
 <script src="mpesa-history.js"></script>
