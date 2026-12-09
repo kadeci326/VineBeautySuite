@@ -300,7 +300,9 @@
                     <button class="btn btn-primary" onclick="addAppointment()">+ New Appointment</button>
                 </div>
 
-                <div class="dashboard-panel" id="vineBookingPortalPanel">
+                <details id="vineBookingPortalDetails" style="margin:0 0 18px">
+                    <summary style="cursor:pointer;font-weight:600;color:#14243d;padding:12px 4px">Online Booking Portal — show booking link</summary>
+                    <div class="dashboard-panel" id="vineBookingPortalPanel" style="margin-top:12px">
                     <div class="panel-header">
                         <div>
                             <h3>Online Booking Portal</h3>
@@ -313,7 +315,8 @@
                         <button type="button" class="btn btn-primary" onclick="vineCopyBookingPortalLink()">Copy Booking Link</button>
                     </div>
                     <p id="vineBookingPortalStatus" style="font-size:12px;color:#718096;margin:10px 0 0">Preparing your public booking link...</p>
-                </div>
+                    </div>
+                </details>
 
                 <div class="stats-grid" style="margin-bottom:18px">
                     <div class="stat-card">
