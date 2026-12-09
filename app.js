@@ -532,25 +532,60 @@ function vineFormSelect(message, options, defaultValue = "") {
     });
 }
 
-/* APPOINTMENTS */
+/* APPOINTMENTS — SEARCH, FILTER, RESCHEDULE AND STATUS */
 
 function renderAppointments() {
     const tbody = document.getElementById("appointmentsTable");
     if (!tbody) return;
 
-    tbody.innerHTML = appointments.map((item, index) => `
+    const search = (document.getElementById("appointmentSearch")?.value || "").trim().toLowerCase();
+    const statusFilter = document.getElementById("appointmentStatusFilter")?.value || "";
+    const dateFilter = document.getElementById("appointmentDateFilter")?.value || "";
+
+    const filtered = appointments.filter(item => {
+        const matchesSearch = [item.customer, item.service, item.staff, item.notes]
+            .some(value => String(value || "").toLowerCase().includes(search));
+        const matchesStatus = !statusFilter || item.status === statusFilter;
+        const matchesDate = !dateFilter || item.date === dateFilter;
+        return matchesSearch && matchesStatus && matchesDate;
+    });
+
+    const count = document.getElementById("appointmentCount");
+    if (count) count.textContent = filtered.length + " shown / " + appointments.length + " total";
+
+    tbody.innerHTML = filtered.map(item => `
         <tr>
-            <td>${escapeHTML(item.customer)}</td>
+            <td><strong>${escapeHTML(item.customer)}</strong></td>
             <td>${escapeHTML(item.service)}</td>
             <td>${escapeHTML(item.staff)}</td>
             <td>${escapeHTML(item.date)}</td>
             <td>${escapeHTML(item.time)}</td>
             <td>
                 ${statusBadge(item.status)}
-                <button class="action-btn" onclick="changeAppointmentStatus(${index})">Update</button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+                    <button class="action-btn" onclick="editAppointment('${escapeHTML(item.id)}')">Edit</button>
+                    <button class="action-btn" onclick="changeAppointmentStatus('${escapeHTML(item.id)}')">Status</button>
+                </div>
             </td>
         </tr>
-    `).join("") || emptyRow(6, "No appointments available.");
+    `).join("") || emptyRow(6, search || statusFilter || dateFilter ? "No appointments match these filters." : "No appointments available.");
+}
+
+function vineValidAppointmentDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const parsed = new Date(value + "T00:00:00");
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function vineHasAppointmentConflict(staffId, date, time, ignoreId = null) {
+    const normalizedTime = formatTimeForDatabase(time).slice(0, 5);
+    return appointments.some(item =>
+        String(item.id) !== String(ignoreId) &&
+        String(item.staffId) === String(staffId) &&
+        item.date === date &&
+        formatTimeForDatabase(item.time).slice(0, 5) === normalizedTime &&
+        item.status !== "Cancelled"
+    );
 }
 
 async function addAppointment() {
@@ -566,36 +601,92 @@ async function addAppointment() {
         const staffId = await vineFormSelect("Choose staff member", staff.map(x => ({ value: x.id, label: x.name + (x.role ? " — " + x.role : "") })));
         if (!staffId) return;
         const date = await vineFormPrompt("Appointment date (YYYY-MM-DD):", todayISO());
-        if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-            alert("Please enter a valid date in YYYY-MM-DD format.");
+        if (date === null || !vineValidAppointmentDate(date.trim())) {
+            if (date !== null) alert("Please enter a real date in YYYY-MM-DD format.");
             return;
         }
         const time = await vineFormPrompt("Appointment time (e.g. 10:30 AM):", "10:00 AM");
-        if (!time || !time.trim()) return;
+        if (time === null || !time.trim()) return;
+        const notes = await vineFormPrompt("Appointment notes (optional):", "");
+        if (notes === null) return;
+
+        const cleanDate = date.trim();
+        const cleanTime = formatTimeForDatabase(time);
+        if (vineHasAppointmentConflict(staffId, cleanDate, cleanTime)) {
+            alert("This staff member already has an appointment at that date and time. Please choose another time.");
+            return;
+        }
+
         await insertRow("appointments", {
             customer_id: customerId,
             service_id: serviceId,
             staff_id: staffId,
-            appointment_date: date,
-            appointment_time: formatTimeForDatabase(time),
-            status: "Pending"
+            appointment_date: cleanDate,
+            appointment_time: cleanTime,
+            status: "Pending",
+            notes: notes.trim()
         });
         await loadCloudData();
         renderAll();
         alert("Appointment saved to VINE cloud database!");
     } catch (error) {
         showAppError(error.message);
-        alert(error.message);
+        alert("Could not save appointment: " + error.message);
     }
 }
 
-async function changeAppointmentStatus(index) {
+async function editAppointment(id) {
+    const item = appointments.find(row => String(row.id) === String(id));
+    if (!item) return;
     try {
-        const item = appointments[index];
+        const customerId = await vineFormSelect("Choose customer", customers.map(x => ({ value: x.id, label: x.name + (x.phone ? " — " + x.phone : "") })), item.customerId);
+        if (!customerId) return;
+        const serviceId = await vineFormSelect("Choose service", services.map(x => ({ value: x.id, label: x.name + " — " + money(x.price) })), item.serviceId);
+        if (!serviceId) return;
+        const staffId = await vineFormSelect("Choose staff member", staff.map(x => ({ value: x.id, label: x.name + (x.role ? " — " + x.role : "") })), item.staffId);
+        if (!staffId) return;
+        const date = await vineFormPrompt("Appointment date (YYYY-MM-DD):", item.date || todayISO());
+        if (date === null || !vineValidAppointmentDate(date.trim())) {
+            if (date !== null) alert("Please enter a real date in YYYY-MM-DD format.");
+            return;
+        }
+        const time = await vineFormPrompt("Appointment time (e.g. 10:30 AM):", item.time || "10:00 AM");
+        if (time === null || !time.trim()) return;
+        const notes = await vineFormPrompt("Appointment notes:", item.notes || "");
+        if (notes === null) return;
+
+        const cleanDate = date.trim();
+        const cleanTime = formatTimeForDatabase(time);
+        if (vineHasAppointmentConflict(staffId, cleanDate, cleanTime, item.id)) {
+            alert("This staff member already has another appointment at that date and time.");
+            return;
+        }
+
+        await updateRow("appointments", item.id, {
+            customer_id: customerId,
+            service_id: serviceId,
+            staff_id: staffId,
+            appointment_date: cleanDate,
+            appointment_time: cleanTime,
+            notes: notes.trim()
+        });
+        await loadCloudData();
+        renderAll();
+        alert("Appointment updated successfully.");
+    } catch (error) {
+        showAppError(error.message);
+        alert("Could not update appointment: " + error.message);
+    }
+}
+
+async function changeAppointmentStatus(id) {
+    try {
+        const item = appointments.find(row => String(row.id) === String(id));
         if (!item) return;
         const choice = await vineFormSelect("Choose appointment status", [
             { value: "Pending", label: "Pending" },
             { value: "Confirmed", label: "Confirmed" },
+            { value: "Completed", label: "Completed" },
             { value: "Cancelled", label: "Cancelled" }
         ], item.status);
         if (!choice) return;
@@ -604,9 +695,11 @@ async function changeAppointmentStatus(index) {
         renderAll();
     } catch (error) {
         showAppError(error.message);
-        alert(error.message);
+        alert("Could not update appointment status: " + error.message);
     }
-}/* CUSTOMERS — SEARCH, PROFILES, EDITING AND VISIT HISTORY */
+}
+
+/* CUSTOMERS — SEARCH, PROFILES, EDITING AND VISIT HISTORY */
 
 function renderCustomers() {
     const table = document.getElementById("customersTable");
