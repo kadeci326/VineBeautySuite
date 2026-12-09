@@ -599,7 +599,7 @@ function renderAppointmentCalendar() {
 
 /* WHATSAPP APPOINTMENT MESSAGES — opens a prefilled message for the business to send */
 function vineWhatsAppNumber(phone) {
-    let digits = String(phone || "").replace(/\\D/g, "");
+    let digits = String(phone || "").replace(/\D/g, "");
     if (digits.startsWith("0") && digits.length === 10) digits = "254" + digits.slice(1);
     else if (digits.startsWith("7") || digits.startsWith("1")) digits = "254" + digits;
     else if (digits.startsWith("254")) return digits;
@@ -621,11 +621,11 @@ function vineOpenAppointmentWhatsApp(id) {
     const businessName = settings.name || "our salon";
     const dateText = item.date ? new Date(item.date + "T00:00:00").toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : item.date;
     const greeting = item.status === "Confirmed" ? "Hello " + item.customer + "! Your appointment is confirmed." : "Hello " + item.customer + "! This is a reminder about your appointment.";
-    const message = greeting + "\\n\\n" +
-        "Service: " + item.service + "\\n" +
-        "Date: " + dateText + "\\n" +
-        "Time: " + item.time + "\\n" +
-        "Team member: " + item.staff + "\\n\\n" +
+    const message = greeting + "\n\n" +
+        "Service: " + item.service + "\n" +
+        "Date: " + dateText + "\n" +
+        "Time: " + item.time + "\n" +
+        "Team member: " + item.staff + "\n\n" +
         "We look forward to seeing you!\\n" + businessName;
     const url = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
     window.open(url, "_blank", "noopener,noreferrer");
