@@ -718,9 +718,6 @@ async function addAppointment() {
         }
         const time = await vineFormPrompt("Appointment time (e.g. 10:30 AM):", "10:00 AM");
         if (time === null || !time.trim()) return;
-        const notes = await vineFormPrompt("Appointment notes (optional):", "");
-        if (notes === null) return;
-
         const cleanDate = date.trim();
         const cleanTime = formatTimeForDatabase(time);
         if (vineHasAppointmentConflict(staffId, cleanDate, cleanTime)) {
@@ -734,8 +731,7 @@ async function addAppointment() {
             staff_id: staffId,
             appointment_date: cleanDate,
             appointment_time: cleanTime,
-            status: "Pending",
-            notes: notes.trim()
+            status: "Pending"
         });
         await loadCloudData();
         renderAll();
@@ -763,9 +759,6 @@ async function editAppointment(id) {
         }
         const time = await vineFormPrompt("Appointment time (e.g. 10:30 AM):", item.time || "10:00 AM");
         if (time === null || !time.trim()) return;
-        const notes = await vineFormPrompt("Appointment notes:", item.notes || "");
-        if (notes === null) return;
-
         const cleanDate = date.trim();
         const cleanTime = formatTimeForDatabase(time);
         if (vineHasAppointmentConflict(staffId, cleanDate, cleanTime, item.id)) {
@@ -778,8 +771,7 @@ async function editAppointment(id) {
             service_id: serviceId,
             staff_id: staffId,
             appointment_date: cleanDate,
-            appointment_time: cleanTime,
-            notes: notes.trim()
+            appointment_time: cleanTime
         });
         await loadCloudData();
         renderAll();
@@ -854,20 +846,16 @@ async function addCustomer() {
         if (phone === null) return;
         const email = await vineFormPrompt("Customer email address (optional):", "");
         if (email === null) return;
-        const notes = await vineFormPrompt("Customer notes (optional):", "");
-        if (notes === null) return;
-
         const row = await insertRow("customers", {
             full_name: name.trim(),
             phone: phone.trim(),
             email: email.trim(),
-            notes: notes.trim(),
             visits: 0
         });
 
         customers.unshift({
             id: row.id, name: row.full_name, phone: row.phone || "",
-            email: row.email || "", visits: Number(row.visits || 0), notes: row.notes || ""
+            email: row.email || "", visits: Number(row.visits || 0)
         });
         renderAll();
         alert("Customer successfully saved to VINE cloud database.");
@@ -888,14 +876,10 @@ async function editCustomer(id) {
         if (phone === null) return;
         const email = await vineFormPrompt("Edit email address:", customer.email || "");
         if (email === null) return;
-        const notes = await vineFormPrompt("Edit customer notes:", customer.notes || "");
-        if (notes === null) return;
-
         await updateRow("customers", customer.id, {
             full_name: name.trim(),
             phone: phone.trim(),
-            email: email.trim(),
-            notes: notes.trim()
+            email: email.trim()
         });
         await loadCloudData();
         renderAll();
@@ -940,7 +924,6 @@ function viewCustomer(id) {
                 <div style="background:#f2f5fa;padding:12px;border-radius:10px"><small>Email</small><div>${escapeHTML(customer.email || "Not provided")}</div></div>
                 <div style="background:#f2f5fa;padding:12px;border-radius:10px"><small>Recorded visits</small><div>${Number(customer.visits) || 0}</div></div>
             </div>
-            <p style="white-space:pre-wrap;color:#596579"><strong>Notes:</strong> ${escapeHTML(customer.notes || "No notes saved.")}</p>
             <h3 style="margin:18px 0 8px">Appointment history</h3>
             <div class="table-responsive"><table><thead><tr><th>Date</th><th>Service</th><th>Status</th></tr></thead><tbody>${appointmentRows}</tbody></table></div>
             <h3 style="margin:18px 0 8px">Sales history</h3>
@@ -1429,10 +1412,10 @@ function bindInvoiceForm(){const f=document.getElementById("invoiceForm");if(!f|
 async function saveInvoice(event){
  event.preventDefault();const b=document.querySelector('#invoiceForm button[type="submit"]');if(b)b.disabled=true;
  try{
-  const customer=customers.find(c=>c.id===document.getElementById("invoiceCustomer").value),description=document.getElementById("invoiceDescription").value.trim(),quantity=Number(document.getElementById("invoiceQuantity").value),unitPrice=Number(document.getElementById("invoiceUnitPrice").value),discount=Number(document.getElementById("invoiceDiscount").value||0),amountPaid=Number(document.getElementById("invoiceAmountPaid").value||0),paymentMethod=document.getElementById("invoicePaymentMethod").value||null,dueDate=document.getElementById("invoiceDueDate").value||null,notes=document.getElementById("invoiceNotes").value.trim(),subtotal=quantity*unitPrice,total=Math.max(0,subtotal-discount);
+  const customer=customers.find(c=>c.id===document.getElementById("invoiceCustomer").value),description=document.getElementById("invoiceDescription").value.trim(),quantity=Number(document.getElementById("invoiceQuantity").value),unitPrice=Number(document.getElementById("invoiceUnitPrice").value),discount=Number(document.getElementById("invoiceDiscount").value||0),amountPaid=Number(document.getElementById("invoiceAmountPaid").value||0),paymentMethod=document.getElementById("invoicePaymentMethod").value||null,dueDate=document.getElementById("invoiceDueDate").value||null,subtotal=quantity*unitPrice,total=Math.max(0,subtotal-discount);
   if(!customer)throw new Error("Please select a customer.");if(!description)throw new Error("Enter an invoice description.");if(!Number.isInteger(quantity)||quantity<1)throw new Error("Quantity must be at least 1.");if(!Number.isFinite(unitPrice)||unitPrice<0)throw new Error("Enter a valid price.");if(!Number.isFinite(discount)||discount<0||discount>subtotal)throw new Error("Discount cannot exceed subtotal.");if(!Number.isFinite(amountPaid)||amountPaid<0||amountPaid>total)throw new Error("Amount paid cannot exceed invoice total.");
   const balance=total-amountPaid,status=balance===0?"Paid":amountPaid>0?"Partial":"Unpaid",number="VINE-"+todayISO().replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
-  await insertRow("invoices",{invoice_number:number,customer_id:customer.id,customer_name:customer.name,customer_phone:customer.phone||null,description,quantity,unit_price:unitPrice,subtotal,discount,total,amount_paid:amountPaid,balance,payment_status:status,payment_method:paymentMethod,invoice_date:todayISO(),due_date:dueDate,notes});
+  await insertRow("invoices",{invoice_number:number,customer_id:customer.id,customer_name:customer.name,customer_phone:customer.phone||null,description,quantity,unit_price:unitPrice,subtotal,discount,total,amount_paid:amountPaid,balance,payment_status:status,payment_method:paymentMethod,invoice_date:todayISO(),due_date:dueDate});
   await loadCloudData();renderAll();hideInvoiceForm();alert("Invoice saved successfully.");
  }catch(error){showAppError(error.message);alert(error.message);}finally{if(b)b.disabled=false;}
 }
@@ -1525,7 +1508,7 @@ function vineInvoicePrintMarkup(item, receiptMode) {
         ? '<div class="line"><span>Payment received</span><strong>' + money(item.paid) + '</strong></div><div class="line"><span>Payment method</span><strong>' + escapeHTML(item.paymentMethod || "Not specified") + '</strong></div><div class="line"><span>Remaining balance</span><strong>' + money(item.balance) + '</strong></div>'
         : '<div class="line"><span>Amount paid</span><strong>' + money(item.paid) + '</strong></div><div class="line"><span>Balance due</span><strong>' + money(item.balance) + '</strong></div><div class="line"><span>Payment status</span><strong>' + escapeHTML(item.status) + '</strong></div><div class="line"><span>Due date</span><strong>' + escapeHTML(item.dueDate || "Not specified") + '</strong></div>';
     return '<style>.sheet{max-width:720px;margin:0 auto;border:1px solid #e5e7eb;padding:30px;border-radius:12px;font:14px Arial,sans-serif;color:#14243d;line-height:1.5}.sheet h1{letter-spacing:3px;margin:0;color:#14243d}.sheet h2{margin:4px 0 22px;color:#d66a91;font-size:17px}.sheet .muted{color:#68758a;font-size:12px}.sheet .top{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #e889ae;padding-bottom:18px}.sheet .line{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid #edf0f5}.sheet .total{font-size:18px;font-weight:bold}.sheet .notice{margin-top:22px;padding:14px;background:#fff0f5;border-radius:8px}.sheet .footer{text-align:center;margin-top:35px;color:#68758a;font-size:12px}</style>' +
-        '<div class="sheet"><div class="top"><div><h1>VINE</h1><div class="muted">BEAUTYSUITE</div><p>' + escapeHTML(settings.name || "Beauty Business") + '<br>' + escapeHTML(settings.phone || "") + '</p></div><div style="text-align:right"><h2>' + receiptTitle + '</h2><strong>' + escapeHTML(item.number) + '</strong></div></div><h3>Customer & item details</h3>' + detailRows + '<div class="line total"><span>Invoice total</span><strong>' + money(item.total) + '</strong></div>' + paymentRows + (item.notes ? '<div class="notice"><strong>Notes:</strong> ' + escapeHTML(item.notes) + '</div>' : "") + '<div class="footer">' + (receiptMode ? "Thank you. This document confirms the payment recorded above." : "Please keep this invoice for your records.") + '<br>Beauty business. Brilliantly managed.</div></div>';
+        '<div class="sheet"><div class="top"><div><h1>VINE</h1><div class="muted">BEAUTYSUITE</div><p>' + escapeHTML(settings.name || "Beauty Business") + '<br>' + escapeHTML(settings.phone || "") + '</p></div><div style="text-align:right"><h2>' + receiptTitle + '</h2><strong>' + escapeHTML(item.number) + '</strong></div></div><h3>Customer & item details</h3>' + detailRows + '<div class="line total"><span>Invoice total</span><strong>' + money(item.total) + '</strong></div>' + paymentRows + '<div class="footer">' + (receiptMode ? "Thank you. This document confirms the payment recorded above." : "Please keep this invoice for your records.") + '<br>Beauty business. Brilliantly managed.</div></div>';
 }
 function printInvoice(index) {
     const item = invoices[index];
