@@ -334,28 +334,42 @@
 
                 <div class="section-heading">
                     <div>
-                        <h2>Customers</h2>
-                        <p>Build and manage your customer database.</p>
+                        <h2>Customer Management</h2>
+                        <p>Register customers, keep their details up to date and view their visit history.</p>
                     </div>
+                    <button class="btn btn-primary" onclick="addCustomer()">+ Add Customer</button>
+                </div>
 
-                    <button class="btn btn-primary"
-                        onclick="addCustomer()">
-                        + Add Customer
-                    </button>
+                <div class="stats-grid" style="margin-bottom:18px">
+                    <div class="stat-card">
+                        <div class="stat-icon pink">♙</div>
+                        <p>Total Customers</p>
+                        <h2 id="customerCount">0 customers</h2>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon navy">♡</div>
+                        <p>Customer Records</p>
+                        <h2>Cloud Synced</h2>
+                    </div>
                 </div>
 
                 <div class="dashboard-panel">
+                    <div style="padding:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+                        <input id="customerSearch" type="search" placeholder="Search by name, phone or email..."
+                            oninput="renderCustomers()"
+                            style="flex:1;min-width:220px;max-width:460px;padding:12px 14px;border:1px solid #dce2eb;border-radius:10px;font:inherit">
+                        <span style="font-size:12px;color:#8490a3">Customer details are saved securely to your business account.</span>
+                    </div>
                     <div class="table-responsive">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Customer Name</th>
+                                    <th>Customer</th>
                                     <th>Phone Number</th>
                                     <th>Visits</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
-
                             <tbody id="customersTable">
                                 <tr><td colspan="4">Loading customers...</td></tr>
                             </tbody>
