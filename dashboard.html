@@ -936,10 +936,20 @@
 
 <script>
 if ("serviceWorker" in navigator) {
+    let vineRefreshingForUpdate = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!vineRefreshingForUpdate) {
+            vineRefreshingForUpdate = true;
+            window.location.reload();
+        }
+    });
     window.addEventListener("load", function () {
         navigator.serviceWorker.register("./service-worker.js")
+            .then(function (registration) {
+                return registration.update();
+            })
             .catch(function (error) {
-                console.error("VINE app setup could not be completed:", error);
+                console.error("VINE app update could not be completed:", error);
             });
     });
 }
