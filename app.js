@@ -434,7 +434,7 @@ function renderDashboard() {
 
 
 /* MOBILE-FRIENDLY FORM PROMPT
-   Replaces browser await vineFormPrompt() pop-ups, which are unreliable in installed PWAs. */
+   Replaces browser prompt() pop-ups, which are unreliable in installed PWAs. */
 function vineFormPrompt(message, defaultValue = "", inputType = "text") {
     return new Promise(resolve => {
         const existing = document.getElementById("vineInputDialog");
