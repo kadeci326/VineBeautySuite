@@ -411,6 +411,43 @@
 
 <body>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+/* If this device already has an active VINE login, skip the public welcome page. */
+(async function vineOpenSavedDashboard() {
+    try {
+        if (!window.vineSupabase) return;
+        const { data: sessionData, error: sessionError } = await window.vineSupabase.auth.getSession();
+        if (sessionError || !sessionData.session) return;
+
+        const { data: userData, error: userError } = await window.vineSupabase.auth.getUser();
+        if (userError || !userData.user) return;
+
+        const { data: business, error: businessError } = await window.vineSupabase
+            .from("businesses")
+            .select("id")
+            .eq("owner_id", userData.user.id)
+            .maybeSingle();
+        if (businessError || !business) return;
+
+        const { data: activeLicense, error: licenseError } = await window.vineSupabase
+            .from("vine_licenses")
+            .select("id")
+            .eq("business_id", business.id)
+            .eq("status", "active")
+            .limit(1)
+            .maybeSingle();
+        if (licenseError || !activeLicense) return;
+
+        localStorage.setItem("vineBusinessId", business.id);
+        window.location.replace("dashboard.html");
+    } catch (error) {
+        console.warn("VINE could not restore the saved dashboard:", error);
+    }
+})();
+</script>
+
 <header class="navbar">
     <a href="index.html" class="logo">VINE<span>.</span></a>
 
