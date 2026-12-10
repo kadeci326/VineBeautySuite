@@ -1,705 +1,256 @@
- 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#14243d">
-    <meta name="description" content="VINE BeautySuite helps salons, barbershops and beauty parlours manage appointments, customers, staff, inventory, sales and payments.">
-    <title>VINE BeautySuite | Beauty Business. Brilliantly Managed.</title>
-
-    <style>
-        :root {
-            --navy: #14243d;
-            --navy-light: #203653;
-            --pink: #e889ae;
-            --pink-dark: #d66a91;
-            --pink-light: #fff0f5;
-            --white: #ffffff;
-            --background: #f8f8fc;
-            --text: #334155;
-            --muted: #64748b;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html { scroll-behavior: smooth; }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: var(--background);
-            color: var(--text);
-            line-height: 1.6;
-        }
-
-        a { text-decoration: none; }
-
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 18px 7%;
-            background: white;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 15px rgba(20,36,61,.06);
-        }
-
-        .logo {
-            font-size: 27px;
-            font-weight: 900;
-            color: var(--navy);
-            letter-spacing: 1px;
-        }
-
-        .logo span { color: var(--pink-dark); }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-        }
-
-        .nav-links a {
-            color: var(--navy);
-            font-weight: 600;
-            font-size: 14px;
-        }
-
-        .nav-links a:hover { color: var(--pink-dark); }
-
-        .btn {
-            display: inline-block;
-            padding: 13px 23px;
-            border-radius: 9px;
-            font-weight: bold;
-            transition: .2s;
-            text-align: center;
-        }
-
-        .btn-primary {
-            background: var(--pink-dark);
-            color: white !important;
-        }
-
-        .btn-primary:hover {
-            background: #bd527c;
-            transform: translateY(-2px);
-        }
-
-        .btn-outline {
-            border: 2px solid var(--navy);
-            color: var(--navy);
-        }
-
-        .hero {
-            padding: 90px 7%;
-            background: linear-gradient(120deg, #fff0f5, #ffffff 60%, #edf2fa);
-            display: grid;
-            grid-template-columns: 1.1fr .9fr;
-            align-items: center;
-            gap: 50px;
-        }
-
-        .hero-tag {
-            display: inline-block;
-            background: #f9dce8;
-            color: #a83262;
-            padding: 8px 15px;
-            border-radius: 30px;
-            font-size: 13px;
-            font-weight: bold;
-            margin-bottom: 22px;
-        }
-
-        .hero h1 {
-            color: var(--navy);
-            font-size: clamp(38px, 5vw, 60px);
-            line-height: 1.12;
-            margin-bottom: 22px;
-        }
-
-        .hero h1 span { color: var(--pink-dark); }
-
-        .hero p {
-            font-size: 17px;
-            color: var(--muted);
-            max-width: 580px;
-            margin-bottom: 30px;
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .hero-visual {
-            background: var(--navy);
-            padding: 30px;
-            border-radius: 25px;
-            color: white;
-            box-shadow: 0 20px 50px rgba(20,36,61,.18);
-        }
-
-        .visual-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-
-        .visual-top strong { font-size: 20px; }
-
-        .live {
-            background: #d1fae5;
-            color: #047857;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: bold;
-        }
-
-        .visual-stats {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-        }
-
-        .visual-card {
-            padding: 20px;
-            background: rgba(255,255,255,.09);
-            border: 1px solid rgba(255,255,255,.1);
-            border-radius: 13px;
-        }
-
-        .visual-card span {
-            display: block;
-            color: #cbd5e1;
-            font-size: 12px;
-        }
-
-        .visual-card strong {
-            display: block;
-            font-size: 25px;
-            margin-top: 7px;
-        }
-
-        .visual-bottom {
-            background: var(--pink);
-            color: var(--navy);
-            padding: 15px;
-            border-radius: 12px;
-            margin-top: 15px;
-            font-weight: bold;
-            text-align: center;
-        }
-
-        section { padding: 80px 7%; }
-
-        .section-heading {
-            text-align: center;
-            max-width: 680px;
-            margin: 0 auto 45px;
-        }
-
-        .section-heading h2 {
-            color: var(--navy);
-            font-size: 35px;
-            margin-bottom: 12px;
-        }
-
-        .section-heading p { color: var(--muted); }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 22px;
-        }
-
-        .feature-card {
-            background: white;
-            padding: 28px;
-            border-radius: 16px;
-            box-shadow: 0 5px 25px rgba(20,36,61,.05);
-            border: 1px solid #f0edf1;
-        }
-
-        .feature-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 13px;
-            background: var(--pink-light);
-            display: grid;
-            place-items: center;
-            font-size: 25px;
-            margin-bottom: 18px;
-        }
-
-        .feature-card h3 {
-            color: var(--navy);
-            margin-bottom: 9px;
-        }
-
-        .feature-card p {
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .audience {
-            background: var(--navy);
-            color: white;
-        }
-
-        .audience .section-heading h2 { color: white; }
-        .audience .section-heading p { color: #cbd5e1; }
-
-        .audience-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-        }
-
-        .audience-card {
-            background: rgba(255,255,255,.08);
-            padding: 30px;
-            border-radius: 15px;
-            text-align: center;
-            border: 1px solid rgba(255,255,255,.12);
-        }
-
-        .audience-card div { font-size: 38px; margin-bottom: 12px; }
-        .audience-card h3 { color: var(--pink); margin-bottom: 8px; }
-
-        .pricing-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 22px;
-            align-items: stretch;
-        }
-
-        .price-card {
-            background: white;
-            padding: 30px 25px;
-            border-radius: 18px;
-            border: 1px solid #eee;
-            box-shadow: 0 5px 25px rgba(20,36,61,.05);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .price-card.popular {
-            border: 2px solid var(--pink-dark);
-            transform: translateY(-10px);
-        }
-
-        .popular-label {
-            background: var(--pink-light);
-            color: #b83265;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            display: inline-block;
-            margin-bottom: 15px;
-            align-self: flex-start;
-        }
-
-        .price-card h3 { color: var(--navy); font-size: 22px; }
-
-        .price {
-            color: var(--navy);
-            font-size: 34px;
-            font-weight: 900;
-            margin: 14px 0 3px;
-        }
-
-        .price small {
-            font-size: 13px;
-            color: var(--muted);
-            font-weight: normal;
-        }
-
-        .year-price {
-            color: var(--pink-dark);
-            font-weight: bold;
-            font-size: 14px;
-            margin-bottom: 20px;
-        }
-
-        .price-card ul {
-            list-style: none;
-            margin: 15px 0 25px;
-            flex: 1;
-        }
-
-        .price-card li {
-            padding: 8px 0;
-            font-size: 14px;
-            border-bottom: 1px solid #f1f1f1;
-        }
-
-        .price-card li::before {
-            content: "✓";
-            color: #16a34a;
-            font-weight: bold;
-            margin-right: 9px;
-        }
-
-        .price-card .btn { width: 100%; }
-
-        .cta {
-            background: linear-gradient(120deg, var(--pink-light), #fff);
-            text-align: center;
-        }
-
-        .cta h2 {
-            color: var(--navy);
-            font-size: 36px;
-            margin-bottom: 15px;
-        }
-
-        .cta p {
-            color: var(--muted);
-            margin-bottom: 25px;
-        }
-
-        footer {
-            background: #0c192d;
-            color: #cbd5e1;
-            padding: 35px 7%;
-            text-align: center;
-        }
-
-        footer strong { color: var(--pink); }
-        footer p { font-size: 13px; margin-top: 8px; }
-
-        @media(max-width: 900px) {
-            .hero { grid-template-columns: 1fr; }
-            .features-grid { grid-template-columns: repeat(2, 1fr); }
-            .pricing-grid { grid-template-columns: 1fr 1fr; }
-            .price-card.popular { transform: none; }
-        }
-
-        @media(max-width: 650px) {
-            .navbar { padding: 15px 5%; }
-            .nav-links { gap: 12px; }
-            .nav-links a:not(.btn) { display: none; }
-            .hero { padding: 65px 6%; }
-            section { padding: 60px 6%; }
-            .features-grid, .audience-grid, .pricing-grid {
-                grid-template-columns: 1fr;
-            }
-            .hero-buttons .btn { width: 100%; }
-            .section-heading h2 { font-size: 29px; }
-            .cta h2 { font-size: 29px; }
-        }
-    </style>
-
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#14243d">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="VINE">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#14243d">
+  <meta name="description" content="VINE BeautySuite is an all-in-one business management system for salons, barbershops and beauty parlours. Manage bookings, customers, staff, stock, sales and reports.">
+  <meta name="keywords" content="salon management system Kenya, barber shop software, beauty parlour management, appointment booking software, VINE BeautySuite">
+  <meta property="og:title" content="VINE BeautySuite | Run Your Beauty Business Smarter">
+  <meta property="og:description" content="Appointments, customers, staff, inventory, sales and reports in one simple business platform.">
+  <meta property="og:type" content="website">
+  <title>VINE BeautySuite | Run Your Beauty Business Smarter</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="vine-icon.svg" type="image/svg+xml">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VINE">
+  <style>
+    :root{--navy:#14243d;--navy2:#203653;--pink:#e889ae;--pink2:#d66a91;--pale:#fff0f5;--ink:#243247;--muted:#64748b;--white:#fff;--bg:#fbf9fc;--line:#eee8ef;--shadow:0 18px 55px rgba(20,36,61,.10)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;scroll-padding-top:90px}
+    body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+    a{text-decoration:none}
+    .wrap{width:min(1160px,90%);margin:auto}
+    .top-note{background:var(--navy);color:#fff;text-align:center;padding:8px 15px;font-size:12px;letter-spacing:.3px}
+    .navbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(20,36,61,.07)}
+    .nav-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:25px}
+    .brand{display:flex;align-items:center;gap:10px;color:var(--navy);font-size:25px;font-weight:900;letter-spacing:.7px}
+    .brand-mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--pink),var(--pink2));display:grid;place-items:center;color:#fff;font-size:21px;box-shadow:0 7px 18px #d66a9140}
+    .brand span:last-child{color:var(--pink2)}
+    .nav-links{display:flex;align-items:center;gap:27px}
+    .nav-links>a:not(.btn){color:var(--navy);font-size:13px;font-weight:700}
+    .nav-links>a:not(.btn):hover{color:var(--pink2)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 21px;border-radius:11px;font-size:13px;font-weight:800;transition:.2s;border:1px solid transparent;cursor:pointer}
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{background:var(--pink2);color:#fff;box-shadow:0 9px 22px #d66a9138}
+    .btn-primary:hover{background:#c65380}
+    .btn-dark{background:var(--navy);color:#fff}
+    .btn-light{background:#fff;color:var(--navy);border-color:#dce2ea}
+    .hero{position:relative;overflow:hidden;padding:86px 0 78px;background:radial-gradient(circle at 84% 18%,#f9dce8 0,transparent 28%),linear-gradient(120deg,#fff0f5 0%,#fff 54%,#eef2f9 100%)}
+    .hero:after{content:"";position:absolute;width:430px;height:430px;border:1px solid #e889ae45;border-radius:50%;right:-170px;bottom:-270px;box-shadow:0 0 0 35px #e889ae12,0 0 0 75px #e889ae0b}
+    .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:55px;position:relative;z-index:1}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #f3d6e2;color:#a83262;padding:8px 13px;border-radius:30px;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-bottom:22px}
+    .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--pink2)}
+    h1{font-size:clamp(42px,5.3vw,66px);line-height:1.06;letter-spacing:-2.4px;color:var(--navy);margin-bottom:22px}
+    h1 span{color:var(--pink2)}
+    .hero-copy{font-size:17px;color:var(--muted);max-width:570px;margin-bottom:28px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .trust-line{display:flex;gap:17px;flex-wrap:wrap;margin-top:25px;color:#64748b;font-size:12px;font-weight:700}
+    .trust-line span{display:flex;align-items:center;gap:6px}
+    .trust-line b{color:#16a36a}
+    .dashboard-showcase{background:var(--navy);border-radius:23px;padding:17px;box-shadow:0 28px 70px #14243d30;transform:rotate(1deg)}
+    .screen{background:#f6f7fb;border-radius:14px;overflow:hidden;color:var(--navy);min-height:355px}
+    .screen-top{background:#fff;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e9edf3}
+    .screen-brand{font-weight:900;font-size:14px}.screen-brand span{color:var(--pink2)}
+    .active-pill{background:#e5f8ee;color:#16834e;border-radius:30px;padding:5px 9px;font-size:9px;font-weight:900}
+    .screen-body{display:grid;grid-template-columns:115px 1fr;min-height:290px}
+    .screen-side{background:#192c49;color:#dbe4f1;padding:16px 10px;font-size:9px}
+    .screen-side strong{display:block;color:#fff;font-size:12px;margin-bottom:18px}
+    .screen-side div{padding:8px 6px;border-radius:6px;margin:3px 0}.screen-side .selected{background:#d66a91;color:#fff}
+    .screen-main{padding:17px}
+    .screen-main h3{font-size:16px;margin-bottom:3px}
+    .screen-main>p{font-size:9px;color:#7b8798;margin-bottom:15px}
+    .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .stat{background:#fff;border:1px solid #e9edf3;border-radius:9px;padding:12px 9px;min-height:75px}
+    .stat small{display:block;color:#7b8798;font-size:8px}.stat strong{display:block;font-size:17px;margin-top:6px}
+    .screen-lower{display:grid;grid-template-columns:1.25fr .75fr;gap:8px;margin-top:9px}
+    .mini-panel{background:#fff;border:1px solid #e9edf3;border-radius:9px;padding:12px;min-height:105px}
+    .mini-panel strong{font-size:10px}.bars{height:57px;display:flex;align-items:end;gap:7px;padding-top:8px}
+    .bars i{display:block;flex:1;border-radius:4px 4px 0 0;background:linear-gradient(var(--pink),var(--pink2))}
+    .quick-line{height:7px;background:#f1e8ee;border-radius:5px;margin:9px 0}.quick-line:nth-child(2){width:75%}.quick-line:nth-child(3){width:88%}
+    .hero-caption{text-align:center;color:#dce4f1;font-size:10px;padding:12px 0 1px;letter-spacing:.4px}
+    .proof-strip{background:#fff;border-bottom:1px solid var(--line)}
+    .proof-inner{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:23px 0}
+    .proof-item{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--navy);font-size:12px;font-weight:800}
+    .proof-item b{font-size:21px;color:var(--pink2)}
+    section.content-section{padding:82px 0}
+    .section-head{text-align:center;max-width:700px;margin:0 auto 42px}
+    .kicker{color:var(--pink2);font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+    .section-head h2{color:var(--navy);font-size:clamp(29px,3.5vw,40px);line-height:1.2;letter-spacing:-1px;margin:10px 0 12px}
+    .section-head p{color:var(--muted);font-size:15px}
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .feature{background:#fff;border:1px solid var(--line);border-radius:17px;padding:25px;box-shadow:0 7px 24px #14243d08;transition:.2s}
+    .feature:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+    .feature-icon{width:48px;height:48px;border-radius:14px;background:var(--pale);display:grid;place-items:center;font-size:22px;margin-bottom:17px}
+    .feature h3{color:var(--navy);font-size:16px;margin-bottom:7px}
+    .feature p{color:var(--muted);font-size:13px}
+    .audience{background:var(--navy);color:#fff}
+    .audience .section-head h2{color:#fff}.audience .section-head p{color:#c5d0df}
+    .audience-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .audience-card{padding:30px 24px;border-radius:17px;background:#ffffff0d;border:1px solid #ffffff20;text-align:center}
+    .audience-card .emoji{font-size:38px;margin-bottom:13px}
+    .audience-card h3{color:#f3a8c5;font-size:18px;margin-bottom:7px}
+    .audience-card p{color:#d0d9e6;font-size:13px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:step}
+    .step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:25px;position:relative}
+    .step-number{width:37px;height:37px;display:grid;place-items:center;background:var(--pale);color:var(--pink2);font-weight:900;border-radius:12px;margin-bottom:15px}
+    .step h3{color:var(--navy);font-size:16px;margin-bottom:7px}.step p{font-size:13px;color:var(--muted)}
+    .licence-wrap{background:linear-gradient(135deg,#fff0f5,#f4f6fb);border:1px solid #f0dce5;border-radius:22px;padding:38px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:25px}
+    .licence-wrap h2{font-size:28px;color:var(--navy);margin:8px 0}
+    .licence-wrap p{color:var(--muted);font-size:14px;max-width:690px}
+    .licence-note{font-size:11px!important;margin-top:10px}
+    .faq-list{max-width:820px;margin:auto;display:grid;gap:12px}
+    details{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px 20px}
+    summary{cursor:pointer;color:var(--navy);font-size:14px;font-weight:800}
+    details p{color:var(--muted);font-size:13px;padding-top:11px}
+    .final-cta{background:var(--pink2);color:#fff;text-align:center;padding:65px 20px}
+    .final-cta h2{font-size:clamp(28px,4vw,39px);margin-bottom:10px}
+    .final-cta p{color:#fff0f5;margin-bottom:22px}
+    .final-cta .btn{background:#fff;color:var(--navy)}
+    footer{background:#0c192d;color:#c6d0de;padding:36px 0}
+    .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+    footer .brand{color:#fff;font-size:21px}footer p{font-size:12px;margin-top:6px}
+    .footer-links{display:flex;gap:18px;flex-wrap:wrap}.footer-links a{font-size:12px;color:#d7dfeb}
+    @media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:38px}.dashboard-showcase{max-width:650px;width:100%;margin:auto}.features{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:650px){.top-note{font-size:10px}.nav-inner{min-height:67px}.nav-links{gap:9px}.nav-links>a:not(.btn){display:none}.nav-links .btn{padding:10px 12px;font-size:11px}.brand{font-size:22px}.hero{padding:62px 0}.hero-copy{font-size:15px}.hero-actions .btn{width:100%}.trust-line{gap:10px}.proof-inner{grid-template-columns:repeat(2,1fr);gap:17px;padding:20px 0}.proof-item{justify-content:flex-start;font-size:10px}.proof-item b{font-size:18px}section.content-section{padding:62px 0}.features,.audience-grid,.steps{grid-template-columns:1fr}.screen-body{grid-template-columns:85px 1fr}.screen-side{font-size:8px}.screen-main{padding:11px}.stat{padding:9px 6px}.stat strong{font-size:14px}.screen-lower{grid-template-columns:1fr}.licence-wrap{grid-template-columns:1fr;padding:26px}.licence-wrap .btn{width:100%}.footer-inner{align-items:flex-start;flex-direction:column}}
+  </style>
 </head>
-
 <body>
+  <div class="top-note">A smarter way to manage your salon, barbershop or beauty parlour</div>
+  <header class="navbar">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html" aria-label="VINE BeautySuite home"><span class="brand-mark">V</span>VINE<span>BeautySuite</span></a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a><a href="#businesses">Who It's For</a><a href="#how-it-works">How It Works</a><a href="login.html">Login</a>
+        <button type="button" class="btn btn-light" id="installAppBtn">Install App</button>
+        <a class="btn btn-primary" href="register.html">Get Started</a>
+      </nav>
+    </div>
+  </header>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script>
-/* If this device already has an active VINE login, skip the public welcome page. */
-(async function vineOpenSavedDashboard() {
-    try {
-        if (!window.vineSupabase) return;
-        const { data: sessionData, error: sessionError } = await window.vineSupabase.auth.getSession();
-        if (sessionError || !sessionData.session) return;
-
-        const { data: userData, error: userError } = await window.vineSupabase.auth.getUser();
-        if (userError || !userData.user) return;
-
-        const { data: business, error: businessError } = await window.vineSupabase
-            .from("businesses")
-            .select("id")
-            .eq("owner_id", userData.user.id)
-            .maybeSingle();
-        if (businessError || !business) return;
-
-        const { data: activeLicense, error: licenseError } = await window.vineSupabase
-            .from("vine_licenses")
-            .select("id")
-            .eq("business_id", business.id)
-            .eq("status", "active")
-            .limit(1)
-            .maybeSingle();
-        if (licenseError || !activeLicense) return;
-
-        localStorage.setItem("vineBusinessId", business.id);
-        window.location.replace("dashboard.html");
-    } catch (error) {
-        console.warn("VINE could not restore the saved dashboard:", error);
-    }
-})();
-</script>
-
-<header class="navbar">
-    <a href="index.html" class="logo">VINE<span>.</span></a>
-
-    <nav class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#pricing">Pricing</a>
-        <a href="login.html">Login</a>
-        <button type="button" class="btn btn-outline" id="installAppBtn" style="cursor:pointer;border-radius:9px;">Install App</button>
-        <a href="register.html" class="btn btn-primary">Get Started</a>
-    </nav>
-</header>
-
-<main>
+  <main>
     <section class="hero">
+      <div class="wrap hero-grid">
         <div>
-            <span class="hero-tag">THE SMARTER WAY TO RUN YOUR BEAUTY BUSINESS</span>
-
-            <h1>Your Business.<br>Your Team.<br><span>One Smart System.</span></h1>
-
-            <p>
-                Manage your salon, barbershop or beauty parlour with one powerful
-                platform. Organise appointments, customers, staff, stock, sales
-                and payments without the daily business chaos.
-            </p>
-
-            <div class="hero-buttons">
-                <a href="register.html" class="btn btn-primary">Create Your Account</a>
-                <a href="#features" class="btn btn-outline">Explore Features</a>
-            </div>
+          <div class="eyebrow"><i></i> Your beauty business, beautifully organised</div>
+          <h1>Run your business.<br><span>Not the paperwork.</span></h1>
+          <p class="hero-copy">Meet VINE BeautySuite — one simple platform to organise appointments, customers, your team, stock, sales and business reports. Spend less time chasing records and more time growing your business.</p>
+          <div class="hero-actions"><a class="btn btn-primary" href="register.html">Create Your Business Account <span>→</span></a><a class="btn btn-light" href="#features">Explore Features</a></div>
+          <div class="trust-line"><span><b>✓</b> Easy to use</span><span><b>✓</b> Access online</span><span><b>✓</b> Built for beauty businesses</span></div>
         </div>
-
-        <div class="hero-visual">
-            <div class="visual-top">
-                <strong>VINE BeautySuite</strong>
-                <span class="live">BUSINESS MANAGEMENT</span>
+        <div class="dashboard-showcase" aria-label="Illustration of the VINE BeautySuite dashboard">
+          <div class="screen">
+            <div class="screen-top"><div class="screen-brand">VINE <span>BeautySuite</span></div><span class="active-pill">● BUSINESS OVERVIEW</span></div>
+            <div class="screen-body">
+              <aside class="screen-side"><strong>VINE MENU</strong><div class="selected">▦ Dashboard</div><div>♙ Customers</div><div>▣ Appointments</div><div>✂ Services</div><div>♧ Staff</div><div>▤ Inventory</div><div>▥ Sales</div><div>▧ Reports</div></aside>
+              <div class="screen-main"><h3>Business Dashboard</h3><p>Your business at a glance</p>
+                <div class="stat-grid"><div class="stat"><small>Customers</small><strong>Manage</strong></div><div class="stat"><small>Appointments</small><strong>Organise</strong></div><div class="stat"><small>Sales</small><strong>Track</strong></div></div>
+                <div class="screen-lower"><div class="mini-panel"><strong>Business activity</strong><div class="bars"><i style="height:32%"></i><i style="height:53%"></i><i style="height:43%"></i><i style="height:76%"></i><i style="height:61%"></i><i style="height:92%"></i><i style="height:70%"></i></div></div><div class="mini-panel"><strong>Quick actions</strong><div class="quick-line"></div><div class="quick-line"></div><div class="quick-line"></div></div></div>
+              </div>
             </div>
-
-            <div class="visual-stats">
-                <div class="visual-card">
-                    <span>Appointments</span>
-                    <strong>Manage</strong>
-                </div>
-                <div class="visual-card">
-                    <span>Customers</span>
-                    <strong>Organise</strong>
-                </div>
-                <div class="visual-card">
-                    <span>Inventory</span>
-                    <strong>Track</strong>
-                </div>
-                <div class="visual-card">
-                    <span>Sales</span>
-                    <strong>Monitor</strong>
-                </div>
-            </div>
-
-            <div class="visual-bottom">
-                Everything your beauty business needs, in one place.
-            </div>
+          </div>
+          <div class="hero-caption">ONE PLATFORM · MANY WAYS TO WORK SMARTER</div>
         </div>
+      </div>
     </section>
 
-    <section id="features">
-        <div class="section-heading">
-            <h2>Everything Under Control</h2>
-            <p>
-                Spend less time handling paperwork and more time growing
-                your business and serving your customers.
-            </p>
-        </div>
+    <div class="proof-strip"><div class="wrap proof-inner"><div class="proof-item"><b>▦</b> Appointments</div><div class="proof-item"><b>♙</b> Customer records</div><div class="proof-item"><b>▤</b> Stock & sales</div><div class="proof-item"><b>▧</b> Business reports</div></div></div>
 
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">📅</div>
-                <h3>Appointment Management</h3>
-                <p>Organise bookings, appointment dates, services and customer visits.</p>
-            </div>
+    <section class="content-section" id="features"><div class="wrap">
+      <div class="section-head"><span class="kicker">Everything in one place</span><h2>Less admin. More time for your customers.</h2><p>Bring your everyday business tasks together with tools designed to make managing your beauty business easier.</p></div>
+      <div class="features">
+        <article class="feature"><div class="feature-icon">📅</div><h3>Appointment Management</h3><p>Create and organise bookings, manage appointment status and keep your daily schedule in view.</p></article>
+        <article class="feature"><div class="feature-icon">👥</div><h3>Customer Management</h3><p>Keep customer details, visit history and service records together for better customer care.</p></article>
+        <article class="feature"><div class="feature-icon">✂️</div><h3>Services Management</h3><p>List your services, descriptions, prices and durations in one convenient place.</p></article>
+        <article class="feature"><div class="feature-icon">💼</div><h3>Staff Management</h3><p>Organise your team, roles and commission details while keeping staff information accessible.</p></article>
+        <article class="feature"><div class="feature-icon">📦</div><h3>Inventory & Stock</h3><p>Track products and supplies, monitor quantities and identify items running low.</p></article>
+        <article class="feature"><div class="feature-icon">💳</div><h3>Sales & Payments</h3><p>Record business sales and payments and keep transaction information organised.</p></article>
+        <article class="feature"><div class="feature-icon">🧾</div><h3>Invoices & Receipts</h3><p>Prepare clear invoices and receipts to support your day-to-day transactions.</p></article>
+        <article class="feature"><div class="feature-icon">📊</div><h3>Reports & Insights</h3><p>Review business activity, sales performance and useful operating summaries.</p></article>
+        <article class="feature"><div class="feature-icon">🌐</div><h3>Online Booking</h3><p>Give customers a convenient way to view your services and request appointments online.</p></article>
+      </div>
+    </div></section>
 
-            <div class="feature-card">
-                <div class="feature-icon">👥</div>
-                <h3>Customer Management</h3>
-                <p>Keep customer details and service records organised in one place.</p>
-            </div>
+    <section class="content-section audience" id="businesses"><div class="wrap">
+      <div class="section-head"><span class="kicker">Made for your business</span><h2>One suite. Three beauty businesses.</h2><p>Whether you work with hair, grooming or beauty treatments, VINE helps bring your operations together.</p></div>
+      <div class="audience-grid">
+        <article class="audience-card"><div class="emoji">💇🏽‍♀️</div><h3>Hair Salons</h3><p>Manage stylists, services, appointments, customers and product stock.</p></article>
+        <article class="audience-card"><div class="emoji">💈</div><h3>Barbershops</h3><p>Organise barber schedules, grooming services, customer visits and sales.</p></article>
+        <article class="audience-card"><div class="emoji">💅🏽</div><h3>Beauty Parlours</h3><p>Keep beauty treatments, staff, bookings, products and payments organised.</p></article>
+      </div>
+    </div></section>
 
-            <div class="feature-card">
-                <div class="feature-icon">✂️</div>
-                <h3>Services Management</h3>
-                <p>Manage your treatments, hairstyles, barber services and pricing.</p>
-            </div>
+    <section class="content-section" id="how-it-works"><div class="wrap">
+      <div class="section-head"><span class="kicker">Get started simply</span><h2>Start managing your business in three steps.</h2><p>Getting started with VINE is straightforward. You stay in control of your business account.</p></div>
+      <div class="steps">
+        <article class="step"><div class="step-number">01</div><h3>Create your account</h3><p>Register your business and set up your owner account using the registration page.</p></article>
+        <article class="step"><div class="step-number">02</div><h3>Discuss your licence</h3><p>We will guide you on payment directly. Licence terms and price are agreed with you individually.</p></article>
+        <article class="step"><div class="step-number">03</div><h3>Get activated</h3><p>Once payment is confirmed, your permanent VINE licence is activated and you can get started.</p></article>
+      </div>
+    </div></section>
 
-            <div class="feature-card">
-                <div class="feature-icon">💼</div>
-                <h3>Staff Management</h3>
-                <p>Organise your team and keep track of your business staff.</p>
-            </div>
+    <section class="content-section"><div class="wrap"><div class="licence-wrap">
+      <div><span class="kicker">Straightforward licensing</span><h2>One agreed payment. Permanent access.</h2><p>VINE uses a direct payment and activation process. There is no fixed public price: the amount is agreed between the business owner and VINE before payment. No monthly subscription renewals and no in-app checkout.</p><p class="licence-note">Register first, discuss your licence, then access your dashboard after activation.</p></div>
+      <a class="btn btn-primary" href="register.html">Register Your Business →</a>
+    </div></div></section>
 
-            <div class="feature-card">
-                <div class="feature-icon">📦</div>
-                <h3>Inventory Management</h3>
-                <p>Keep track of beauty products, supplies and stock levels.</p>
-            </div>
+    <section class="content-section" id="faq"><div class="wrap">
+      <div class="section-head"><span class="kicker">Helpful information</span><h2>Frequently asked questions</h2><p>A few quick answers about getting started with VINE BeautySuite.</p></div>
+      <div class="faq-list">
+        <details><summary>Who can use VINE BeautySuite?</summary><p>VINE is designed for salons, barbershops and beauty parlours that want to organise their appointments, customers, staff, stock and sales.</p></details>
+        <details><summary>Is there a fixed public price?</summary><p>No. Licence pricing is discussed and agreed directly between VINE and each business owner.</p></details>
+        <details><summary>Is it a monthly subscription?</summary><p>No. VINE currently uses a permanent licence activated after the agreed payment is confirmed.</p></details>
+        <details><summary>Can I register before making payment?</summary><p>Yes. Create your business account first. Your licence and access will be handled after payment arrangements are agreed and confirmed.</p></details>
+        <details><summary>Can customers book appointments online?</summary><p>VINE includes an online booking experience that your business can share with customers.</p></details>
+      </div>
+    </div></section>
 
-            <div class="feature-card">
-                <div class="feature-icon">💳</div>
-                <h3>Sales & Payments</h3>
-                <p>Record sales, monitor payments and keep business transactions organised.</p>
-            </div>
+    <section class="final-cta"><div class="wrap"><h2>Ready to bring your business together?</h2><p>Take the next step towards a more organised beauty business.</p><a class="btn" href="register.html">Create Your VINE Account →</a></div></section>
+  </main>
 
-            <div class="feature-card">
-                <div class="feature-icon">🧾</div>
-                <h3>Invoices & Receipts</h3>
-                <p>Create professional invoices and manage your customer receipts.</p>
-            </div>
+  <footer><div class="wrap footer-inner">
+    <div><a class="brand" href="index.html"><span class="brand-mark">V</span>VINE<span>BeautySuite</span></a><p>Beauty business. Brilliantly managed.</p><p>© 2026 VINE BeautySuite. All rights reserved.</p></div>
+    <div class="footer-links"><a href="#features">Features</a><a href="#faq">FAQs</a><a href="login.html">Client Login</a><a href="register.html">Register</a></div>
+  </div></footer>
 
-            <div class="feature-card">
-                <div class="feature-icon">📊</div>
-                <h3>Business Reports</h3>
-                <p>Understand your sales and business activity through reports.</p>
-            </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    (async function vineOpenSavedDashboard(){
+      try{
+        if(!window.vineSupabase)return;
+        const {data:sessionData,error:sessionError}=await window.vineSupabase.auth.getSession();
+        if(sessionError||!sessionData.session)return;
+        const {data:userData,error:userError}=await window.vineSupabase.auth.getUser();
+        if(userError||!userData.user)return;
+        const {data:business,error:businessError}=await window.vineSupabase.from("businesses").select("id").eq("owner_id",userData.user.id).maybeSingle();
+        if(businessError||!business)return;
+        const {data:activeLicense,error:licenseError}=await window.vineSupabase.from("vine_licenses").select("id").eq("business_id",business.id).eq("status","active").limit(1).maybeSingle();
+        if(licenseError||!activeLicense)return;
+        localStorage.setItem("vineBusinessId",business.id);
+        window.location.replace("dashboard.html");
+      }catch(error){console.warn("VINE could not restore the saved dashboard:",error);}
+    })();
 
-            <div class="feature-card">
-                <div class="feature-icon">📱</div>
-                <h3>Business Convenience</h3>
-                <p>Access your business management system through a modern web interface.</p>
-            </div>
-        </div>
-    </section>
+    (function(){
+      let deferredInstallPrompt=null;
+      const installButton=document.getElementById("installAppBtn");
+      if(!installButton)return;
+      window.addEventListener("beforeinstallprompt",function(event){event.preventDefault();deferredInstallPrompt=event;});
+      installButton.addEventListener("click",async function(){
+        if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;return;}
+        if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone){alert("VINE BeautySuite is already installed on this device.");}
+        else{alert("To install VINE BeautySuite:\\n\\nAndroid/Chrome: Open the browser menu (⋮) and choose Install app or Add to Home screen.\\n\\niPhone/iPad: Tap Share, then Add to Home Screen.\\n\\nComputer: Use the install icon in the browser address bar, if shown.");}
+      });
+      window.addEventListener("appinstalled",function(){installButton.textContent="App Installed";installButton.disabled=true;});
+    })();
 
-    <section class="audience">
-        <div class="section-heading">
-            <h2>Made for Your Kind of Business</h2>
-            <p>One platform designed for different beauty businesses.</p>
-        </div>
-
-        <div class="audience-grid">
-            <div class="audience-card">
-                <div>💇‍♀️</div>
-                <h3>Salons</h3>
-                <p>Manage hairstylists, appointments, services and customers.</p>
-            </div>
-
-            <div class="audience-card">
-                <div>💈</div>
-                <h3>Barbershops</h3>
-                <p>Organise barber services, staff, bookings and daily sales.</p>
-            </div>
-
-            <div class="audience-card">
-                <div>💅</div>
-                <h3>Beauty Parlours</h3>
-                <p>Manage beauty treatments, products, inventory and payments.</p>
-            </div>
-        </div>
-    </section>
-
-    <section id="pricing">
-        <div class="section-heading">
-            <h2>One Payment. Permanent Access.</h2>
-            <p>VINE BeautySuite is licensed through a one-time direct payment — not a monthly subscription.</p>
-        </div>
-
-        <div class="price-card" style="max-width:720px;margin:0 auto;">
-            <span class="popular-label">PERMANENT VINE LICENCE</span>
-            <h3>Complete Business Management</h3>
-            <p>Get access to the VINE BeautySuite tools for your salon, barbershop or beauty parlour.</p>
-            <ul>
-                <li>Appointments and online booking</li>
-                <li>Customer records and loyalty tools</li>
-                <li>Services and staff management</li>
-                <li>Inventory and stock tracking</li>
-                <li>Sales, payments, invoices and receipts</li>
-                <li>Business reports and insights</li>
-                <li>Permanent access after payment confirmation</li>
-            </ul>
-            <p style="font-size:14px;color:var(--muted);margin:0 0 18px;">
-                Create your account first. VINE will provide payment instructions directly.
-                Once your payment is confirmed, your permanent licence will be activated.
-                No monthly renewals and no in-app checkout.
-            </p>
-            <a href="register.html" class="btn btn-primary">Register Your Business</a>
-        </div>
-    </section>
-
-    <section class="cta">
-        <h2>Ready to Manage Your Business Better?</h2>
-        <p>Join VINE BeautySuite and bring your beauty business operations together.</p>
-        <a href="register.html" class="btn btn-primary">Create Your Business Account</a>
-    </section>
-</main>
-
-<footer>
-    <strong>VINE BeautySuite</strong>
-    <p>Beauty business. Brilliantly managed.</p>
-    <p>© 2026 VINE BeautySuite. All rights reserved.</p>
-</footer>
-
-
-
-<script>
-(function () {
-    let deferredInstallPrompt = null;
-    const installButton = document.getElementById("installAppBtn");
-    if (!installButton) return;
-
-    window.addEventListener("beforeinstallprompt", function (event) {
-        event.preventDefault();
-        deferredInstallPrompt = event;
-        installButton.textContent = "Install App";
-    });
-
-    installButton.addEventListener("click", async function () {
-        if (deferredInstallPrompt) {
-            deferredInstallPrompt.prompt();
-            await deferredInstallPrompt.userChoice;
-            deferredInstallPrompt = null;
-            return;
-        }
-
-        if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
-            alert("VINE BeautySuite is already installed on this device.");
-        } else {
-            alert("To install VINE BeautySuite:\n\nAndroid/Chrome: Open the browser menu (⋮) and choose Install app or Add to Home screen.\n\niPhone/iPad: Tap Share, then Add to Home Screen.\n\nComputer: Use the install icon in the browser address bar, if shown.");
-        }
-    });
-
-    window.addEventListener("appinstalled", function () {
-        installButton.textContent = "App Installed";
-        installButton.disabled = true;
-    });
-})();
-</script>
-
-<script>
-if ("serviceWorker" in navigator) {
-    let vineRefreshingForUpdate = false;
-    navigator.serviceWorker.addEventListener("controllerchange", function () {
-        if (!vineRefreshingForUpdate) {
-            vineRefreshingForUpdate = true;
-            window.location.reload();
-        }
-    });
-    window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./service-worker.js")
-            .then(function (registration) {
-                return registration.update();
-            })
-            .catch(function (error) {
-                console.error("VINE app update could not be completed:", error);
-            });
-    });
-}
-</script>
-
+    if("serviceWorker" in navigator){
+      let refreshing=false;
+      navigator.serviceWorker.addEventListener("controllerchange",function(){if(!refreshing){refreshing=true;window.location.reload();}});
+      window.addEventListener("load",function(){navigator.serviceWorker.register("./service-worker.js").then(registration=>registration.update()).catch(error=>console.error("VINE app update failed:",error));});
+    }
+  </script>
 </body>
 </html>
