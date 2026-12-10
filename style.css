@@ -1571,3 +1571,33 @@ button, .btn, .primary-btn, .action-btn { min-height: 40px; }
         transition-duration: .01ms !important;
     }
 }
+
+
+/* VINE COLLAPSIBLE SIDEBAR — ALL SCREEN SIZES */
+.sidebar {
+    transform: translateX(-105%);
+    transition: transform .25s ease;
+    z-index: 1001;
+    box-shadow: 12px 0 35px rgba(10,20,40,.18);
+}
+.sidebar.open { transform: translateX(0); }
+.main-content { margin-left: 0 !important; width: 100%; }
+.menu-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+}
+body:has(.sidebar.open)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(12, 22, 40, .48);
+    backdrop-filter: blur(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .sidebar { transition: none; }
+}
