@@ -1385,7 +1385,14 @@ window.approvePayment = async function(paymentId){
    throw new Error(data.error || "Payment approval failed.");
   }
 
-  showMessage("Payment approval request completed.","success");
+  const activationMessage = data?.message || "Payment approval completed.";
+  const startsText = data?.subscriptionStartsAt
+   ? "\\nSubscription starts: " + new Date(data.subscriptionStartsAt).toLocaleString("en-KE")
+   : "";
+  const endsText = data?.subscriptionEndsAt
+   ? "\\nSubscription expires: " + new Date(data.subscriptionEndsAt).toLocaleString("en-KE")
+   : "";
+  showMessage(activationMessage + startsText + endsText,"success");
 
   await loadDashboard();
 
