@@ -1657,3 +1657,96 @@ body:has(#sidebar.open)::after {
     max-height: 132px;
     object-fit: contain;
 }
+
+
+/* SIDEBAR SPACING AND TEXT-OVERLAP FIX */
+#sidebar.sidebar {
+    box-sizing: border-box !important;
+    width: 292px !important;
+    max-width: 88vw !important;
+    padding: 16px 14px 18px !important;
+    gap: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+#sidebar .vine-logo-brand {
+    box-sizing: border-box !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: 118px !important;
+    padding: 4px 12px 14px !important;
+    margin: 0 0 12px !important;
+    border-bottom: 1px solid rgba(255,255,255,.13);
+}
+#sidebar .vine-logo-brand img {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+}
+#sidebar .sidebar-nav {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    gap: 6px !important;
+    min-height: 0 !important;
+    padding: 0 0 14px !important;
+}
+#sidebar .sidebar-nav .nav-item {
+    box-sizing: border-box !important;
+    position: relative !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-height: 46px !important;
+    height: auto !important;
+    padding: 11px 12px !important;
+    margin: 0 !important;
+    line-height: 1.35 !important;
+    font-size: 14px !important;
+    white-space: normal !important;
+    text-align: left !important;
+}
+#sidebar .sidebar-nav .nav-item span {
+    display: inline-flex !important;
+    flex: 0 0 22px !important;
+    width: 22px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+}
+#sidebar .sidebar-bottom {
+    box-sizing: border-box !important;
+    position: relative !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    margin-top: auto !important;
+    padding: 18px 5px 4px !important;
+    border-top: 1px solid rgba(255,255,255,.13);
+    line-height: 1.45 !important;
+}
+#sidebar .sidebar-bottom p {
+    margin: 0 0 5px !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+    overflow-wrap: anywhere !important;
+}
+#sidebar .sidebar-bottom small {
+    display: block !important;
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    white-space: normal !important;
+}
+#sidebar .sidebar-bottom button {
+    display: block !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    margin-top: 13px !important;
+}
