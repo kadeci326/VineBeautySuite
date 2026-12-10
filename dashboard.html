@@ -1020,7 +1020,7 @@ async function backupVineData(){
  if(!client||!businessId){message.textContent="Please sign in again before creating a backup.";return;}
  message.textContent="Preparing your secure business backup...";
  try{
-  const tables=["customers","services","staff","inventory","appointments","sales"];
+  const tables=["customers","services","staff","inventory","appointments","sales","invoices"];
   const backup={application:"VINE BeautySuite",business_id:businessId,created_at:new Date().toISOString(),data:{}};
   const {data:business,error:businessError}=await client.from("businesses").select("*").eq("id",businessId).single();
   if(businessError)throw businessError;
