@@ -300,21 +300,26 @@
                     <button class="btn btn-primary" onclick="addAppointment()">+ New Appointment</button>
                 </div>
 
-                <details id="vineBookingPortalDetails" style="margin:0 0 18px">
-                    <summary style="cursor:pointer;font-weight:600;color:#14243d;padding:12px 4px">Online Booking Portal — show booking link</summary>
-                    <div class="dashboard-panel" id="vineBookingPortalPanel" style="margin-top:12px">
-                    <div class="panel-header">
-                        <div>
-                            <h3>Online Booking Portal</h3>
-                            <p>Share this link so customers can request appointments online.</p>
+                <details id="vineBookingPortalDetails" open style="margin:0 0 18px">
+                    <summary style="cursor:pointer;font-weight:800;color:#14243d;padding:14px 16px;background:#fff0f5;border:1px solid #f5d5e2;border-radius:12px;list-style-position:inside">
+                        🔗 Your Online Booking Link — copy and share with customers
+                    </summary>
+                    <div class="dashboard-panel" id="vineBookingPortalPanel" style="margin-top:12px;border:1px solid #f1dce5">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Let customers book you online</h3>
+                                <p>Send this link on WhatsApp, Facebook, Instagram or add it to your business profile.</p>
+                            </div>
                         </div>
-                    </div>
-                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-                        <input id="vineBookingPortalUrl" type="url" readonly aria-label="Your public booking link"
-                            style="flex:1;min-width:220px;padding:12px;border:1px solid #dce2eb;border-radius:9px;background:#f8fafc;color:#14243d">
-                        <button type="button" class="btn btn-primary" onclick="vineCopyBookingPortalLink()">Copy Booking Link</button>
-                    </div>
-                    <p id="vineBookingPortalStatus" style="font-size:12px;color:#718096;margin:10px 0 0">Preparing your public booking link...</p>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                            <input id="vineBookingPortalUrl" type="url" readonly aria-label="Your public booking link"
+                                style="flex:1;min-width:220px;padding:13px;border:1px solid #dce2eb;border-radius:9px;background:#f8fafc;color:#14243d">
+                            <button type="button" class="btn btn-primary" onclick="vineCopyBookingPortalLink()">📋 Copy Link</button>
+                            <button type="button" class="btn btn-secondary" onclick="vineShareBookingPortalLink()">Share on WhatsApp</button>
+                            <button type="button" class="btn btn-secondary" onclick="vineOpenBookingPortalLink()">Preview Booking Page</button>
+                        </div>
+                        <p id="vineBookingPortalStatus" style="font-size:12px;color:#718096;margin:10px 0 0">Preparing your public booking link...</p>
+                        <p style="font-size:12px;color:#718096;margin:8px 0 0">Customers can open the link, choose a service and appointment time, and send you a booking request. Email is optional.</p>
                     </div>
                 </details>
 
