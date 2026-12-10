@@ -19,11 +19,17 @@
   </form>
  </div>
 </section>
+<section id="welcomePanel" class="panel" style="display:none;border:1px solid #e889ae;background:#fffafd">
+<div class="panel-head"><div><h2>🎉 Client welcome pack</h2><p>Payment has been confirmed. Copy this welcome message or send it to the business owner on WhatsApp.</p></div><button class="btn light" type="button" onclick="closeWelcome()">Close</button></div>
+<div class="field"><label for="welcomeText">Ready-to-send welcome message</label><textarea id="welcomeText" rows="10" style="width:100%;padding:13px;border:1px solid var(--border);border-radius:9px;resize:vertical;font:13px/1.6 Arial,sans-serif"></textarea></div>
+<div class="actions"><button class="btn primary" type="button" onclick="copyWelcome()">Copy Welcome Message</button><button class="btn success" type="button" onclick="sendWelcomeWhatsApp()">Send via WhatsApp</button><button class="btn light" type="button" onclick="openWelcomeLogin()">Open Login Page</button><button class="btn light" type="button" onclick="openWelcomeBooking()">Preview Booking Page</button></div>
+<p id="welcomeHint" style="margin-top:10px">The message is prepared for you to send. No email or WhatsApp message is sent automatically.</p>
+</section>
 <section class="panel"><div class="panel-head"><div><h2>Client businesses</h2><p>All VINE business accounts and their permanent licence status.</p></div><div class="toolbar"><input id="search" class="search" placeholder="Search business, email or phone..." oninput="renderBusinesses()"></div></div>
 <div class="table-wrap"><table><thead><tr><th>BUSINESS / OWNER EMAIL</th><th>TYPE</th><th>PHONE</th><th>PAID</th><th>METHOD</th><th>LICENCE</th><th>CREATED</th><th>ACTION</th></tr></thead><tbody id="businessRows"><tr><td colspan="8" class="empty">Loading client accounts...</td></tr></tbody></table></div></section><div style="text-align:center;color:#8490a3;font-size:11px;padding:12px">VINE BeautySuite · Private Owner Control Centre</div></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script>
 "use strict";
-let vineAdminClient=null,businesses=[];const $=id=>document.getElementById(id);
+let vineAdminClient=null,businesses=[],welcomeClient=null;const $=id=>document.getElementById(id);
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function money(v){return "KSh "+Number(v||0).toLocaleString("en-KE");}
 function dateText(v){if(!v)return "—";const d=new Date(v);return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("en-KE",{day:"numeric",month:"short",year:"numeric"});}
@@ -35,7 +41,43 @@ function updateStats(){const active=businesses.filter(b=>b.license?.status==="ac
 function renderBusinesses(){const q=($("search").value||"").toLowerCase();const rows=businesses.filter(b=>[b.business_name,b.business_type,b.phone,b.license?.owner_email].some(v=>String(v||"").toLowerCase().includes(q)));$("businessRows").innerHTML=rows.length?rows.map(function(b){const l=b.license||{},status=l.status||"unlicensed";const action=status==="active"?"<button class='btn danger' onclick=\"setLicenseStatus('"+esc(b.id)+"','suspended')\">Suspend</button>":status==="pending"?"<button class='btn primary' onclick=\"openApprove('"+esc(b.id)+"')\">Confirm payment</button>":"<button class='btn success' onclick=\"setLicenseStatus('"+esc(b.id)+"','active')\">Reactivate</button>";return "<tr><td><strong>"+esc(b.business_name)+"</strong><br><span style='color:#8490a3'>"+esc(l.owner_email||"")+"</span></td><td>"+esc(b.business_type||"—")+"</td><td>"+esc(b.phone||"—")+"</td><td>"+money(l.purchase_amount)+"</td><td>"+esc(l.payment_method||"—")+"</td><td><span class='status "+esc(status)+"'>"+esc(status)+"</span></td><td>"+dateText(b.created_at)+"</td><td>"+(l.id?action:"No licence")+"</td></tr>";}).join(""):'<tr><td colspan="8" class="empty">No client businesses found.</td></tr>';}
 window.openApprove=function(id){$("approveBusinessId").value=id;$("approveModal").style.display="flex";};
 window.closeApprove=function(){$("approveModal").style.display="none";$("approveForm").reset();};
-$("approveForm").addEventListener("submit",async function(event){event.preventDefault();const btn=$("approveBtn");btn.disabled=true;btn.textContent="Activating...";try{const d=await invoke({action:"approve_payment",businessId:$("approveBusinessId").value,amount:$("approveAmount").value,paymentMethod:$("approveMethod").value,paymentReference:$("approveReference").value.trim(),notes:$("approveNotes").value.trim()});closeApprove();showMessage(d.message,true);await loadBusinesses();}catch(e){showMessage(e.message||"Could not activate this account.",false);}finally{btn.disabled=false;btn.textContent="Record Payment & Activate";}});
+$("approveForm").addEventListener("submit",async function(event){event.preventDefault();const btn=$("approveBtn");btn.disabled=true;btn.textContent="Activating...";try{const d=await invoke({action:"approve_payment",businessId:$("approveBusinessId").value,amount:$("approveAmount").value,paymentMethod:$("approveMethod").value,paymentReference:$("approveReference").value.trim(),notes:$("approveNotes").value.trim()});const activatedBusinessId=$("approveBusinessId").value;closeApprove();showMessage(d.message,true);await loadBusinesses();showWelcomeForBusiness(activatedBusinessId);}catch(e){showMessage(e.message||"Could not activate this account.",false);}finally{btn.disabled=false;btn.textContent="Record Payment & Activate";}});
+function showWelcomeForBusiness(id){
+ const b=businesses.find(item=>item.id===id);
+ if(!b||b.license?.status!=="active"){showMessage("Licence activated, but the welcome details could not be loaded. Refresh and try again.",false);return;}
+ welcomeClient=b;
+ const loginUrl=new URL("login.html",window.location.href).href;
+ const bookingUrl=b.booking_slug
+  ? new URL("booking.html?slug="+encodeURIComponent(b.booking_slug),window.location.href).href
+  : new URL("booking.html?business_id="+encodeURIComponent(b.id),window.location.href).href;
+ const text="WELCOME TO VINE BEAUTYSUITE, "+(b.business_name||"")+". 💗\\n\\nYour payment has been confirmed and your permanent VINE BeautySuite licence is now ACTIVE.\\n\\nBusiness: "+(b.business_name||"")+
+ "\\nLogin page: "+loginUrl+"\\nYour online booking link: "+bookingUrl+
+ "\\n\\nPlease log in using the email address and password you chose during registration. You can now add your services, staff, customers and appointments, and share your booking link with clients.\\n\\nThank you for choosing VINE BeautySuite!";
+ $("welcomeText").value=text;
+ $("welcomePanel").style.display="block";
+ $("welcomePanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+window.closeWelcome=function(){$("welcomePanel").style.display="none";welcomeClient=null;};
+window.copyWelcome=async function(){
+ try{await navigator.clipboard.writeText($("welcomeText").value);$("welcomeHint").textContent="Welcome message copied. You can paste it into WhatsApp or email.";}
+ catch(e){$("welcomeText").focus();$("welcomeText").select();$("welcomeHint").textContent="Select and copy the message above using Ctrl+C.";}
+};
+window.sendWelcomeWhatsApp=function(){
+ if(!welcomeClient)return;
+ const phone=String(welcomeClient.phone||"").replace(/[^0-9]/g,"");
+ if(!phone){$("welcomeHint").textContent="No business phone number was saved. Copy the message and send it manually.";return;}
+ const normalized=phone.startsWith("0")?"254"+phone.slice(1):phone.startsWith("254")?phone:phone;
+ const url="https://wa.me/"+normalized+"?text="+encodeURIComponent($("welcomeText").value);
+ window.open(url,"_blank","noopener");
+};
+window.openWelcomeLogin=function(){window.open(new URL("login.html",window.location.href).href,"_blank","noopener");};
+window.openWelcomeBooking=function(){
+ if(!welcomeClient)return;
+ const url=welcomeClient.booking_slug
+  ? new URL("booking.html?slug="+encodeURIComponent(welcomeClient.booking_slug),window.location.href).href
+  : new URL("booking.html?business_id="+encodeURIComponent(welcomeClient.id),window.location.href).href;
+ window.open(url,"_blank","noopener");
+};
 window.setLicenseStatus=async function(id,status){if(!confirm("Are you sure you want to "+(status==="active"?"reactivate":"suspend")+" this VINE account?"))return;try{await invoke({action:"set_status",businessId:id,status:status});showMessage(status==="active"?"Permanent access reactivated.":"Account access suspended.",true);await loadBusinesses();}catch(e){showMessage(e.message||"Could not update licence status.",false);}};
 window.signOut=async function(){if(vineAdminClient)await vineAdminClient.auth.signOut();location.href="login.html";};initialize();
 </script><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script></body></html>
