@@ -290,6 +290,26 @@ loginForm.addEventListener("submit", async function(event) {
         }
         const businessId = business.id;
 
+        const { data: license, error: licenseError } = await window.vineSupabase
+            .from("vine_licenses")
+            .select("status")
+            .eq("business_id", businessId)
+            .maybeSingle();
+
+        if (licenseError) throw licenseError;
+
+        if (!license || license.status === "pending") {
+            await window.vineSupabase.auth.signOut();
+            showMessage("Your VINE account is registered. Please contact VINE to arrange payment. Your permanent access will be activated after payment is confirmed.");
+            return;
+        }
+
+        if (license.status === "suspended") {
+            await window.vineSupabase.auth.signOut();
+            showMessage("This VINE account is currently suspended. Please contact VINE for assistance.");
+            return;
+        }
+
         localStorage.setItem("vineBusinessId", businessId);
 
         showMessage("Login successful. Opening your dashboard...", true);
