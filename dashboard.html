@@ -130,6 +130,27 @@
                     <div class="welcome-icon">✦</div>
                 </div>
 
+                <div class="panel-card" style="background:#fff;border:1px solid #e8eaf0;border-radius:14px;padding:20px;margin:18px 0">
+                    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+                        <div><h2 style="margin:0;color:#14243d">Your VINE getting-started checklist</h2>
+                        <p style="margin:6px 0;color:#64748b;font-size:13px">Complete these steps to get your business ready for customers.</p></div>
+                        <strong id="vineSetupProgress" style="color:#bd527c">0 of 5 completed</strong>
+                    </div>
+                    <div style="height:8px;background:#f1e6ec;border-radius:20px;overflow:hidden;margin:12px 0 16px"><div id="vineSetupBar" style="height:100%;width:0;background:#e889ae;transition:width .2s"></div></div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+                        <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" data-vine-setup="services"> Add your services and prices</label>
+                        <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" data-vine-setup="staff"> Add your staff members</label>
+                        <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" data-vine-setup="customers"> Add your customers</label>
+                        <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" data-vine-setup="appointment"> Create your first appointment</label>
+                        <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" data-vine-setup="booking"> Share your online booking link</label>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
+                        <button type="button" class="btn btn-primary" onclick="document.querySelector('[data-page=services]').click()">Set up services</button>
+                        <button type="button" class="btn btn-secondary" onclick="document.querySelector('[data-page=appointments]').click()">Open appointments</button>
+                        <button type="button" class="btn btn-secondary" onclick="backupVineData()">Download business backup</button>
+                    </div>
+                    <p id="vineBackupMessage" style="font-size:12px;color:#64748b;margin:10px 0 0">Keep a copy of your business data somewhere safe.</p>
+                </div>
 
                 <div class="section-heading">
                     <div>
@@ -975,6 +996,49 @@
 
 <!-- SUPABASE AND VINE APPLICATION SCRIPTS -->
 
+<script>
+(function(){
+ const businessId=localStorage.getItem("vineBusinessId")||"";
+ const key="vineSetupChecklist_"+businessId;
+ const boxes=[...document.querySelectorAll("[data-vine-setup]")];
+ let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}");}catch(e){}
+ function update(){
+  boxes.forEach(box=>{box.checked=!!saved[box.dataset.vineSetup];});
+  const done=boxes.filter(box=>box.checked).length;
+  const progress=document.getElementById("vineSetupProgress");
+  const bar=document.getElementById("vineSetupBar");
+  if(progress)progress.textContent=done+" of "+boxes.length+" completed";
+  if(bar)bar.style.width=(done/boxes.length*100)+"%";
+ }
+ boxes.forEach(box=>box.addEventListener("change",()=>{saved[box.dataset.vineSetup]=box.checked;localStorage.setItem(key,JSON.stringify(saved));update();}));
+ update();
+})();
+async function backupVineData(){
+ const message=document.getElementById("vineBackupMessage");
+ const client=window.vineSupabase;
+ const businessId=localStorage.getItem("vineBusinessId");
+ if(!client||!businessId){message.textContent="Please sign in again before creating a backup.";return;}
+ message.textContent="Preparing your secure business backup...";
+ try{
+  const tables=["customers","services","staff","inventory","appointments","sales"];
+  const backup={application:"VINE BeautySuite",business_id:businessId,created_at:new Date().toISOString(),data:{}};
+  const {data:business,error:businessError}=await client.from("businesses").select("*").eq("id",businessId).single();
+  if(businessError)throw businessError;
+  backup.business=business;
+  for(const table of tables){
+   const {data,error}=await client.from(table).select("*").eq("business_id",businessId);
+   if(error)throw new Error("Could not back up "+table+": "+error.message);
+   backup.data[table]=data||[];
+  }
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;link.download="VINE-Backup-"+(business.business_name||"Business").replace(/[^a-z0-9_-]/gi,"-")+"-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+  message.textContent="Backup downloaded successfully. Store it somewhere safe. This file is an export copy; it does not automatically restore data.";
+ }catch(error){message.textContent="Backup failed: "+error.message;}
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 
