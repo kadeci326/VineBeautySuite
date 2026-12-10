@@ -350,7 +350,8 @@ function updateDate() {
 function statusBadge(status) {
     const className =
         status === "Pending" ? "pending" :
-        status === "Cancelled" ? "cancelled" : "";
+        status === "Cancelled" ? "cancelled" :
+        status === "No-show" ? "no-show" : "";
 
     return `<span class="status ${className}">${escapeHTML(status)}</span>`;
 }
@@ -718,7 +719,7 @@ function vineHasAppointmentConflict(staffId, date, time, ignoreId = null) {
     );
 }
 
-async async function addAppointment() {
+async function addAppointment() {
     try {
         if (!customers.length || !services.length || !staff.length) {
             alert("Please add at least one customer, one service and one staff member before booking an appointment.");
