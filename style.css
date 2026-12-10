@@ -1844,3 +1844,93 @@ body:has(#sidebar.open)::after {
     word-break: normal !important;
     line-height: 1.35 !important;
 }
+
+
+/* VINE GETTING-STARTED CHECKLIST — aligned cards on desktop and mobile */
+#vineSetupChecklist {
+    background: #fff;
+    border: 1px solid #e8eaf0;
+    border-radius: 16px;
+    padding: 22px;
+    margin: 18px 0;
+}
+#vineSetupChecklist .vine-setup-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+#vineSetupChecklist .vine-setup-heading h2 {
+    margin: 0;
+    color: #14243d;
+    font-size: 19px;
+}
+#vineSetupChecklist .vine-setup-heading p {
+    margin: 6px 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+#vineSetupChecklist #vineSetupProgress {
+    color: #bd527c;
+    white-space: nowrap;
+    font-size: 13px;
+}
+#vineSetupChecklist .vine-setup-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+#vineSetupChecklist .vine-setup-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 12px 14px;
+    border: 1px solid #edf0f5;
+    border-radius: 12px;
+    background: #fbfcfe;
+    color: #263247;
+    font-size: 13px;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease;
+}
+#vineSetupChecklist .vine-setup-item:hover {
+    border-color: #e889ae;
+    background: #fff7fa;
+}
+#vineSetupChecklist .vine-setup-item input[type="checkbox"] {
+    appearance: auto;
+    -webkit-appearance: checkbox;
+    flex: 0 0 18px;
+    width: 18px !important;
+    min-width: 18px;
+    max-width: 18px;
+    height: 18px;
+    min-height: 18px !important;
+    margin: 0;
+    padding: 0;
+    accent-color: #d66a91;
+    cursor: pointer;
+}
+#vineSetupChecklist .vine-setup-item:has(input:checked) {
+    border-color: #e8b2c8;
+    background: #fff0f5;
+}
+@media (max-width: 760px) {
+    #vineSetupChecklist {
+        padding: 16px !important;
+    }
+    #vineSetupChecklist .vine-setup-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+    }
+    #vineSetupChecklist .vine-setup-item {
+        min-height: 54px;
+        padding: 11px 12px;
+    }
+}
