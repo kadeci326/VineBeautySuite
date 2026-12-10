@@ -23,6 +23,9 @@ let staff = [];
 let inventory = [];
 let sales = [];
 let invoices = [];
+let loyaltyTransactions = [];
+let waitlistEntries = [];
+let marketingCampaigns = [];
 let settings = { name: "", phone: "", type: "Combined Business" };
 
 let businessId = null;
@@ -185,10 +188,13 @@ async function loadCloudData() {
         supabase.from("inventory").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
         supabase.from("appointments").select("*").eq("business_id", businessId).order("appointment_date", { ascending: true }),
         supabase.from("sales").select("*").eq("business_id", businessId).order("sale_date", { ascending: false }),
-        supabase.from("invoices").select("*").eq("business_id", businessId).order("invoice_date", { ascending: false })
+        supabase.from("invoices").select("*").eq("business_id", businessId).order("invoice_date", { ascending: false }),
+        supabase.from("loyalty_transactions").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
+        supabase.from("appointment_waitlist").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
+        supabase.from("marketing_campaigns").select("*").eq("business_id", businessId).order("created_at", { ascending: false })
     ]);
 
-    const tableNames = ["customers", "services", "staff", "inventory", "appointments", "sales", "invoices"];
+    const tableNames = ["customers", "services", "staff", "inventory", "appointments", "sales", "invoices", "loyalty transactions", "appointment waitlist", "marketing campaigns"];
     for (let i = 0; i < requests.length; i++) {
         if (requests[i].error) {
             throw new Error("Could not load " + tableNames[i] + ": " + requests[i].error.message);
@@ -201,7 +207,9 @@ async function loadCloudData() {
         phone: row.phone || "",
         email: row.email || "",
         visits: row.visits || 0,
-        notes: row.notes || ""
+        notes: row.notes || "",
+        dateOfBirth: row.date_of_birth || "",
+        whatsappOptIn: row.whatsapp_opt_in === true
     }));
 
     services = (requests[1].data || []).map(row => ({
@@ -271,6 +279,14 @@ async function loadCloudData() {
         status: row.payment_status || "Unpaid", date: row.invoice_date,
         paymentMethod: row.payment_method || "", dueDate: row.due_date || "", notes: row.notes || ""
     }));
+
+    loyaltyTransactions = requests[7].data || [];
+    waitlistEntries = (requests[8].data || []).map(row => ({
+        id: row.id, customerId: row.customer_id, serviceId: row.service_id,
+        preferredDate: row.preferred_date || "", preferredTime: row.preferred_time || "",
+        notes: row.notes || "", status: row.status || "Waiting", createdAt: row.created_at
+    }));
+    marketingCampaigns = requests[9].data || [];
 
 }
 
@@ -702,7 +718,7 @@ function vineHasAppointmentConflict(staffId, date, time, ignoreId = null) {
     );
 }
 
-async function addAppointment() {
+async async function addAppointment() {
     try {
         if (!customers.length || !services.length || !staff.length) {
             alert("Please add at least one customer, one service and one staff member before booking an appointment.");
@@ -714,31 +730,42 @@ async function addAppointment() {
         if (!serviceId) return;
         const staffId = await vineFormSelect("Choose staff member", staff.map(x => ({ value: x.id, label: x.name + (x.role ? " — " + x.role : "") })));
         if (!staffId) return;
-        const date = await vineFormPrompt("Appointment date (YYYY-MM-DD):", todayISO());
+        const date = await vineFormPrompt("Appointment date (YYYY-MM-DD):", todayISO(), "date");
         if (date === null || !vineValidAppointmentDate(date.trim())) {
             if (date !== null) alert("Please enter a real date in YYYY-MM-DD format.");
             return;
         }
-        const time = await vineFormPrompt("Appointment time (e.g. 10:30 AM):", "10:00 AM");
+        const time = await vineFormPrompt("Appointment time:", "10:00");
         if (time === null || !time.trim()) return;
-        const cleanDate = date.trim();
-        const cleanTime = formatTimeForDatabase(time);
-        if (vineHasAppointmentConflict(staffId, cleanDate, cleanTime)) {
-            alert("This staff member already has an appointment at that date and time. Please choose another time.");
+        const repeat = await vineFormPrompt("Repeat weekly for how many weeks? Enter 0 for a one-time booking (maximum 12):", "0", "number");
+        if (repeat === null) return;
+        const repeatWeeks = Number(repeat);
+        if (!Number.isInteger(repeatWeeks) || repeatWeeks < 0 || repeatWeeks > 12) {
+            alert("Enter a whole number from 0 to 12.");
             return;
         }
 
-        await insertRow("appointments", {
-            customer_id: customerId,
-            service_id: serviceId,
-            staff_id: staffId,
-            appointment_date: cleanDate,
-            appointment_time: cleanTime,
-            status: "Pending"
+        const cleanTime = formatTimeForDatabase(time);
+        const dates = Array.from({ length: repeatWeeks + 1 }, (_, index) => {
+            const d = new Date(date.trim() + "T12:00:00");
+            d.setDate(d.getDate() + index * 7);
+            return d.toISOString().slice(0, 10);
         });
+        for (const bookingDate of dates) {
+            if (!vineValidAppointmentDate(bookingDate) || vineHasAppointmentConflict(staffId, bookingDate, cleanTime)) {
+                alert("A staff member already has a booking at " + bookingDate + " " + time + ". No recurring bookings were saved. Choose another time.");
+                return;
+            }
+        }
+        for (const bookingDate of dates) {
+            await insertRow("appointments", {
+                customer_id: customerId, service_id: serviceId, staff_id: staffId,
+                appointment_date: bookingDate, appointment_time: cleanTime, status: "Pending"
+            });
+        }
         await loadCloudData();
         renderAll();
-        alert("Appointment saved to VINE cloud database!");
+        alert(repeatWeeks ? (repeatWeeks + 1) + " weekly appointments saved successfully." : "Appointment saved to VINE cloud database!");
     } catch (error) {
         showAppError(error.message);
         alert("Could not save appointment: " + error.message);
@@ -793,6 +820,7 @@ async function changeAppointmentStatus(id) {
             { value: "Pending", label: "Pending" },
             { value: "Confirmed", label: "Confirmed" },
             { value: "Completed", label: "Completed" },
+            { value: "No-show", label: "No-show" },
             { value: "Cancelled", label: "Cancelled" }
         ], item.status);
         if (!choice) return;
@@ -819,6 +847,9 @@ function vineCustomerMetrics(customer) {
     const dates = completedAppointments.map(item => item.date).filter(Boolean).sort();
     const lastVisit = dates.length ? dates[dates.length - 1] : "";
     const loyalty = completedVisits >= 5 ? "Regular customer" : completedVisits >= 2 ? "Returning customer" : "New customer";
+    const points = loyaltyTransactions
+        .filter(row => String(row.customer_id) === String(customer.id))
+        .reduce((sum, row) => sum + Number(row.points_delta || 0), 0);
     return {
         appointments: customerAppointments,
         completedAppointments,
@@ -828,7 +859,8 @@ function vineCustomerMetrics(customer) {
         visits: recordedVisits,
         completedVisits,
         lastVisit,
-        loyalty
+        loyalty,
+        points: Math.max(0, points)
     };
 }
 
@@ -891,15 +923,19 @@ async function addCustomer() {
         if (phone === null) return;
         const email = await vineFormPrompt("Customer email address (optional):", "");
         if (email === null) return;
+        const dateOfBirth = await vineFormPrompt("Date of birth (optional, YYYY-MM-DD):", "", "date");
+        if (dateOfBirth === null) return;
         const row = await insertRow("customers", {
             full_name: name.trim(),
             phone: phone.trim(),
             email: email.trim(),
+            date_of_birth: dateOfBirth.trim() || null,
             visits: 0
         });
         customers.unshift({
             id: row.id, name: row.full_name, phone: row.phone || "",
-            email: row.email || "", visits: Number(row.visits || 0)
+            email: row.email || "", visits: Number(row.visits || 0),
+            dateOfBirth: row.date_of_birth || "", whatsappOptIn: row.whatsapp_opt_in === true
         });
         renderAll();
         alert("Customer successfully saved to VINE cloud database.");
@@ -919,10 +955,13 @@ async function editCustomer(id) {
         if (phone === null) return;
         const email = await vineFormPrompt("Edit email address:", customer.email || "");
         if (email === null) return;
+        const dateOfBirth = await vineFormPrompt("Edit date of birth (optional, YYYY-MM-DD):", customer.dateOfBirth || "", "date");
+        if (dateOfBirth === null) return;
         await updateRow("customers", customer.id, {
             full_name: name.trim(),
             phone: phone.trim(),
-            email: email.trim()
+            email: email.trim(),
+            date_of_birth: dateOfBirth.trim() || null
         });
         await loadCloudData();
         renderAll();
@@ -1769,6 +1808,10 @@ function renderAll() {
     renderInvoices();
     renderReports();
     renderSettings();
+    renderVineWaitlist();
+    renderVineLoyaltyPanel();
+    renderVineMarketingPanel();
+    renderVineGrowthInsights();
 }
 
 /* =====================================================
@@ -2002,4 +2045,219 @@ if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", startVineApplication, { once: true });
 } else {
     startVineApplication();
+}
+
+/* =====================================================
+   VINE GROWTH SUITE — LOYALTY, WAITLIST, MARKETING & INSIGHTS
+===================================================== */
+
+function vineCustomerPoints(customerId) {
+    return Math.max(0, loyaltyTransactions
+        .filter(row => String(row.customer_id) === String(customerId))
+        .reduce((sum, row) => sum + Number(row.points_delta || 0), 0));
+}
+
+function renderVineLoyaltyPanel() {
+    const section = document.getElementById("customers");
+    if (!section) return;
+    let panel = document.getElementById("vineLoyaltyPanel");
+    if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "vineLoyaltyPanel";
+        panel.className = "dashboard-panel vine-growth-panel";
+        const stats = section.querySelector(".stats-grid");
+        if (stats) stats.insertAdjacentElement("afterend", panel);
+        else section.appendChild(panel);
+    }
+    const totalPoints = loyaltyTransactions.reduce((sum, row) => sum + Number(row.points_delta || 0), 0);
+    const customersWithPoints = customers.filter(c => vineCustomerPoints(c.id) > 0).length;
+    const earned = loyaltyTransactions.filter(row => row.transaction_type === "earned").reduce((sum,row)=>sum+Number(row.points_delta||0),0);
+    const redeemed = Math.abs(loyaltyTransactions.filter(row => row.transaction_type === "redeemed").reduce((sum,row)=>sum+Number(row.points_delta||0),0));
+    panel.innerHTML = `
+      <div class="vine-growth-heading"><div><span class="vine-eyebrow">CUSTOMER RETENTION</span><h3>Loyalty & Rewards</h3><p>Customers earn 1 point per KSh 100 of service value, with at least 1 point per completed appointment.</p></div><div class="vine-loyalty-summary"><strong>${earned.toLocaleString("en-KE")}</strong><small>Points earned</small></div></div>
+      <div class="vine-growth-metrics">
+        <div><small>Customers with points</small><strong>${customersWithPoints}</strong></div>
+        <div><small>Points issued</small><strong>${earned.toLocaleString("en-KE")}</strong></div>
+        <div><small>Points redeemed</small><strong>${redeemed.toLocaleString("en-KE")}</strong></div>
+      </div>
+      <div class="vine-loyalty-table"><table><thead><tr><th>Customer</th><th>Points balance</th><th>Reward</th><th>Action</th></tr></thead><tbody>
+        ${customers.map(c=>{const pts=vineCustomerPoints(c.id);return `<tr><td><strong>${escapeHTML(c.name)}</strong></td><td>${pts}</td><td>${pts>=100?"KSh "+Math.floor(pts/100)*100+" eligible":"100 points = KSh 100"}</td><td><button class="action-btn" ${pts<100?"disabled":""} onclick="vineRedeemCustomerPoints('${escapeHTML(c.id)}')">Redeem</button></td></tr>`}).join("") || '<tr><td colspan="4">Add customers to start the loyalty programme.</td></tr>'}
+      </tbody></table></div>
+      <p class="vine-growth-note">Rewards are recorded in the cloud ledger. A redemption of 100 points represents KSh 100 off a future bill; apply the discount when creating the next invoice.</p>`;
+}
+
+async function vineRedeemCustomerPoints(customerId) {
+    const customer = customers.find(c=>String(c.id)===String(customerId));
+    if (!customer) return;
+    const balance = vineCustomerPoints(customerId);
+    if (balance < 100) return alert("This customer needs at least 100 points.");
+    const answer = await vineFormPrompt("How many points should " + customer.name + " redeem? (Multiples of 100)", "100", "number");
+    if (answer === null) return;
+    const points = Number(answer);
+    if (!Number.isInteger(points) || points < 100 || points % 100 !== 0 || points > balance) {
+        alert("Enter a valid amount in multiples of 100, up to the available balance of " + balance + ".");
+        return;
+    }
+    try {
+        await insertRow("loyalty_transactions", {
+            customer_id: customerId, points_delta: -points, transaction_type: "redeemed",
+            description: "Redeemed for KSh " + points + " invoice discount"
+        });
+        await loadCloudData(); renderAll();
+        alert(points + " points redeemed. Apply KSh " + points + " discount to the customer's next invoice.");
+    } catch(error) { showAppError(error.message); alert("Could not redeem points: "+error.message); }
+}
+
+function renderVineWaitlist() {
+    const section=document.getElementById("appointments");
+    if(!section) return;
+    let panel=document.getElementById("vineWaitlistPanel");
+    if(!panel){
+        panel=document.createElement("div"); panel.id="vineWaitlistPanel"; panel.className="dashboard-panel vine-growth-panel";
+        const overview=section.querySelector(".vine-appointment-overview");
+        if(overview) overview.insertAdjacentElement("afterend",panel); else section.appendChild(panel);
+    }
+    const active=waitlistEntries.filter(x=>x.status==="Waiting"||x.status==="Contacted");
+    panel.innerHTML=`
+      <div class="vine-growth-heading"><div><span class="vine-eyebrow">FILL OPEN SLOTS</span><h3>Appointment Waiting List</h3><p>Record customers who want an earlier or unavailable appointment slot.</p></div><button class="btn btn-primary" onclick="vineAddToWaitlist()">+ Add to Waiting List</button></div>
+      <div class="vine-growth-metrics"><div><small>Active requests</small><strong>${active.length}</strong></div><div><small>Contacted</small><strong>${waitlistEntries.filter(x=>x.status==="Contacted").length}</strong></div><div><small>Booked from list</small><strong>${waitlistEntries.filter(x=>x.status==="Booked").length}</strong></div></div>
+      <div class="table-responsive"><table><thead><tr><th>Customer</th><th>Service</th><th>Preferred date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      ${waitlistEntries.map(row=>{const c=customers.find(x=>String(x.id)===String(row.customerId));const svc=services.find(x=>String(x.id)===String(row.serviceId));return `<tr><td>${escapeHTML(c?.name||"Customer")}</td><td>${escapeHTML(svc?.name||"Any service")}</td><td>${escapeHTML(row.preferredDate||"Flexible")}</td><td>${escapeHTML(row.preferredTime||"Any")}</td><td>${escapeHTML(row.status)}</td><td><div class="vine-row-actions">${row.status==="Waiting"?`<button class="action-btn" onclick="vineUpdateWaitlist('${row.id}','Contacted')">Mark contacted</button>`:""}${row.status!=="Booked"&&row.status!=="Cancelled"?`<button class="action-btn" onclick="vineBookWaitlist('${row.id}')">Book</button><button class="action-btn" onclick="vineUpdateWaitlist('${row.id}','Cancelled')">Remove</button>`:"—"}</div></td></tr>`}).join("")||'<tr><td colspan="6">No waiting-list requests yet.</td></tr>'}
+      </tbody></table></div>`;
+}
+
+async function vineAddToWaitlist() {
+    if(!customers.length) return alert("Add a customer first.");
+    try{
+      const customerId=await vineFormSelect("Choose customer",customers.map(c=>({value:c.id,label:c.name+(c.phone?" — "+c.phone:"")})));
+      if(!customerId)return;
+      const serviceId=await vineFormSelect("Preferred service",[{value:"",label:"Any service"},...services.map(s=>({value:s.id,label:s.name}))]);
+      if(serviceId===null)return;
+      const date=await vineFormPrompt("Preferred date (optional, YYYY-MM-DD):","","date");
+      if(date===null)return;
+      const time=await vineFormPrompt("Preferred time (optional):","");
+      if(time===null)return;
+      const notes=await vineFormPrompt("Additional details (optional):","");
+      if(notes===null)return;
+      await insertRow("appointment_waitlist",{customer_id:customerId,service_id:serviceId||null,preferred_date:date.trim()||null,preferred_time:time.trim()||null,notes:notes.trim(),status:"Waiting"});
+      await loadCloudData();renderAll();
+    }catch(error){showAppError(error.message);alert("Could not add waiting-list request: "+error.message);}
+}
+
+async function vineUpdateWaitlist(id,status) {
+    try{await updateRow("appointment_waitlist",id,{status});await loadCloudData();renderAll();}
+    catch(error){showAppError(error.message);alert(error.message);}
+}
+
+async function vineBookWaitlist(id) {
+    const entry=waitlistEntries.find(x=>String(x.id)===String(id));if(!entry)return;
+    try{
+      if(!staff.length)return alert("Add a staff member before booking.");
+      const staffId=await vineFormSelect("Choose staff member",staff.map(s=>({value:s.id,label:s.name})));
+      if(!staffId)return;
+      const date=await vineFormPrompt("Booking date (YYYY-MM-DD):",entry.preferredDate||todayISO(),"date");
+      if(date===null||!vineValidAppointmentDate(date.trim()))return alert("Enter a valid date.");
+      const time=await vineFormPrompt("Booking time:",entry.preferredTime||"10:00");
+      if(time===null||!time.trim())return;
+      const cleanTime=formatTimeForDatabase(time);
+      if(vineHasAppointmentConflict(staffId,date.trim(),cleanTime))return alert("That staff member is already booked at this time.");
+      await insertRow("appointments",{customer_id:entry.customerId,service_id:entry.serviceId,staff_id:staffId,appointment_date:date.trim(),appointment_time:cleanTime,status:"Pending"});
+      await updateRow("appointment_waitlist",entry.id,{status:"Booked"});
+      await loadCloudData();renderAll();alert("Waiting-list customer successfully booked.");
+    }catch(error){showAppError(error.message);alert("Could not create booking: "+error.message);}
+}
+
+function vineCampaignAudience(type) {
+    const now=new Date();
+    return customers.filter(c=>{
+      if(!c.whatsappOptIn||!c.phone)return false;
+      if(type==="birthday"){
+        if(!c.dateOfBirth)return false;
+        const dob=new Date(c.dateOfBirth+"T12:00:00");
+        return dob.getMonth()===now.getMonth();
+      }
+      if(type==="winback"){
+        const completed=appointments.filter(a=>String(a.customerId)===String(c.id)&&a.status==="Completed");
+        if(!completed.length)return true;
+        const last=completed.map(a=>a.date).sort().pop();
+        const days=(now-new Date(last+"T12:00:00"))/86400000;
+        return days>=60;
+      }
+      return true;
+    });
+}
+
+function renderVineMarketingPanel() {
+    const section=document.getElementById("customers");if(!section)return;
+    let panel=document.getElementById("vineMarketingPanel");
+    if(!panel){panel=document.createElement("div");panel.id="vineMarketingPanel";panel.className="dashboard-panel vine-growth-panel";const loyalty=document.getElementById("vineLoyaltyPanel");if(loyalty)loyalty.insertAdjacentElement("afterend",panel);else section.appendChild(panel);}
+    const recent=marketingCampaigns.slice(0,5);
+    panel.innerHTML=`
+      <div class="vine-growth-heading"><div><span class="vine-eyebrow">CUSTOMER RELATIONSHIPS</span><h3>Marketing & Customer Follow-ups</h3><p>Create campaign drafts for customers who explicitly opted in to WhatsApp updates. Sending remains manual until official WhatsApp API setup is completed.</p></div><button class="btn btn-primary" onclick="vineCreateCampaign()">+ Create Campaign</button></div>
+      <div class="vine-growth-metrics"><div><small>WhatsApp opted-in customers</small><strong>${customers.filter(c=>c.whatsappOptIn&&c.phone).length}</strong></div><div><small>Birthday audience this month</small><strong>${vineCampaignAudience("birthday").length}</strong></div><div><small>Win-back audience</small><strong>${vineCampaignAudience("winback").length}</strong></div></div>
+      <div class="vine-campaign-list">${recent.map(c=>`<div class="vine-campaign-item"><div><strong>${escapeHTML(c.campaign_name)}</strong><small>${escapeHTML(c.campaign_type)} · ${c.audience_count} opted-in recipients · ${escapeHTML(c.status)}</small></div><button class="action-btn" onclick="vineOpenCampaign('${c.id}')">Prepare messages</button></div>`).join("")||'<p class="vine-growth-note">No campaign drafts yet. Create a birthday, win-back or promotion campaign to get started.</p>'}</div>`;
+}
+
+async function vineCreateCampaign() {
+    try{
+      const name=await vineFormPrompt("Campaign name:","VINE Customer Special");
+      if(name===null||!name.trim())return;
+      const type=await vineFormSelect("Choose campaign type",[
+        {value:"birthday",label:"Birthday offer"},{value:"winback",label:"Win-back inactive customers"},{value:"promotion",label:"Special promotion"},{value:"general",label:"General update"}
+      ]);
+      if(!type)return;
+      const defaults={
+        birthday:"Happy birthday! 🎉 Enjoy a special treat on your next visit to "+(settings.name||"our salon")+". Reply to book your appointment.",
+        winback:"We miss you! 💗 It has been a while since your last visit to "+(settings.name||"our salon")+". Book again and enjoy a special welcome-back offer.",
+        promotion:"A little beauty treat from "+(settings.name||"our salon")+"! Contact us to learn about our latest offer and book your next visit.",
+        general:"Hello from "+(settings.name||"our salon")+"! We would love to welcome you back. Contact us to book your next appointment."
+      };
+      const message=await vineFormPrompt("Campaign message (you can edit this):",defaults[type]);
+      if(message===null||!message.trim())return;
+      const audience=vineCampaignAudience(type);
+      const row=await insertRow("marketing_campaigns",{campaign_name:name.trim(),campaign_type:type,message:message.trim(),audience_count:audience.length,status:"Prepared"});
+      await loadCloudData();renderAll();
+      alert("Campaign draft saved for "+audience.length+" opted-in customers. You can prepare messages individually; nothing has been sent automatically.");
+      if(audience.length)vineOpenCampaign(row.id);
+    }catch(error){showAppError(error.message);alert("Could not save campaign: "+error.message);}
+}
+
+function vineOpenCampaign(id) {
+    const campaign=marketingCampaigns.find(c=>String(c.id)===String(id));if(!campaign)return;
+    const audience=vineCampaignAudience(campaign.campaign_type);
+    const existing=document.getElementById("vineCampaignModal");if(existing)existing.remove();
+    const overlay=document.createElement("div");overlay.id="vineCampaignModal";overlay.className="vine-modal-backdrop";
+    overlay.innerHTML=`<div class="vine-modal"><div class="vine-growth-heading"><div><span class="vine-eyebrow">MANUAL WHATSAPP CAMPAIGN</span><h2>${escapeHTML(campaign.campaign_name)}</h2><p>Only customers with recorded WhatsApp opt-in are listed. Click each customer to open a pre-filled WhatsApp message.</p></div><button class="vine-secondary" onclick="document.getElementById('vineCampaignModal').remove()">Close</button></div><div class="vine-campaign-recipients">${audience.map(c=>`<div class="vine-campaign-item"><div><strong>${escapeHTML(c.name)}</strong><small>${escapeHTML(c.phone)}</small></div><button class="vine-whatsapp-btn" onclick="vineSendCampaignToCustomer('${campaign.id}','${c.id}')">Open WhatsApp</button></div>`).join("")||'<p>No opted-in customers match this campaign audience yet.</p>'}</div></div>`;
+    overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);
+}
+
+function vineSendCampaignToCustomer(campaignId,customerId) {
+    const campaign=marketingCampaigns.find(c=>String(c.id)===String(campaignId));
+    const customer=customers.find(c=>String(c.id)===String(customerId));
+    if(!campaign||!customer||!customer.whatsappOptIn)return alert("This customer has not opted in to WhatsApp updates.");
+    const number=vineWhatsAppNumber(customer.phone||"");
+    if(!number||number.length<11)return alert("Customer phone number is invalid.");
+    const message=campaign.message.replace(/\{name\}/gi,customer.name);
+    window.open("https://wa.me/"+number+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
+}
+
+function renderVineGrowthInsights() {
+    const section=document.getElementById("reports");if(!section)return;
+    let panel=document.getElementById("vineGrowthInsights");
+    if(!panel){panel=document.createElement("div");panel.id="vineGrowthInsights";panel.className="dashboard-panel vine-growth-panel";const advanced=document.getElementById("vineAdvancedReports");if(advanced)advanced.insertAdjacentElement("afterend",panel);else section.appendChild(panel);}
+    const completed=appointments.filter(a=>a.status==="Completed");
+    const noShows=appointments.filter(a=>a.status==="No-show");
+    const eligible=customers.filter(c=>vineCustomerMetrics(c).completedVisits>0);
+    const returning=eligible.filter(c=>vineCustomerMetrics(c).completedVisits>=2).length;
+    const retention=eligible.length?Math.round(returning/eligible.length*100):0;
+    const nonCancelled=appointments.filter(a=>a.status!=="Cancelled");
+    const noShowRate=nonCancelled.length?Math.round(noShows.length/nonCancelled.length*100):0;
+    const staffRows=staff.map(member=>({name:member.name,count:completed.filter(a=>String(a.staffId)===String(member.id)).length})).sort((a,b)=>b.count-a.count).slice(0,6);
+    const maxStaff=Math.max(1,...staffRows.map(x=>x.count));
+    const topCustomers=customers.map(c=>({customer:c,metrics:vineCustomerMetrics(c)})).sort((a,b)=>b.metrics.spend-a.metrics.spend).slice(0,5);
+    panel.innerHTML=`
+      <div class="vine-growth-heading"><div><span class="vine-eyebrow">BUSINESS INTELLIGENCE</span><h3>Customer Retention & Team Performance</h3><p>Insights are calculated from the appointment, sales and invoice records currently in VINE.</p></div></div>
+      <div class="vine-growth-metrics"><div><small>Returning-customer rate</small><strong>${retention}%</strong></div><div><small>No-show rate</small><strong>${noShowRate}%</strong></div><div><small>Completed visits</small><strong>${completed.length}</strong></div><div><small>No-shows recorded</small><strong>${noShows.length}</strong></div></div>
+      <div class="vine-insight-columns"><div><h4>Completed appointments by staff</h4>${staffRows.map(x=>`<div class="vine-insight-bar"><div><span>${escapeHTML(x.name)}</span><strong>${x.count}</strong></div><i><b style="width:${Math.round(x.count/maxStaff*100)}%"></b></i></div>`).join("")||'<p>No staff performance data yet.</p>'}</div><div><h4>Top customers by recorded spend</h4>${topCustomers.map(x=>`<div class="vine-campaign-item"><strong>${escapeHTML(x.customer.name)}</strong><b>${money(x.metrics.spend)}</b></div>`).join("")||'<p>No customer spending data yet.</p>'}</div></div>
+      <p class="vine-growth-note">Revenue is based on recorded sales and paid invoices. VINE does not label this as net profit because product-level cost allocation is not yet recorded consistently.</p>`;
 }
