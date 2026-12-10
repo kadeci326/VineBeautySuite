@@ -219,6 +219,7 @@
   <script>
     (async function vineOpenSavedDashboard(){
       try{
+        if (new URLSearchParams(window.location.search).get("preview") === "1") return;
         if(!window.vineSupabase)return;
         const {data:sessionData,error:sessionError}=await window.vineSupabase.auth.getSession();
         if(sessionError||!sessionData.session)return;
