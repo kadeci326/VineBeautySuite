@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#14243d">
     <title>VINE BeautySuite | Business Dashboard</title>
-    <link rel="stylesheet" href="style.css?v=47">
+    <link rel="stylesheet" href="style.css?v=48">
     <link rel="manifest" href="manifest.json">
 
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -118,19 +118,19 @@
                     <div class="welcome-icon">✦</div>
                 </div>
 
-                <div class="panel-card" style="background:#fff;border:1px solid #e8eaf0;border-radius:14px;padding:20px;margin:18px 0">
-                    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+                <div class="panel-card vine-setup-panel" id="vineSetupChecklist">
+                    <div class="vine-setup-heading">
                         <div><h2 style="margin:0;color:#14243d">Your VINE getting-started checklist</h2>
                         <p style="margin:6px 0;color:#64748b;font-size:13px">Complete these steps to get your business ready for customers.</p></div>
                         <strong id="vineSetupProgress" style="color:#bd527c">0 of 5 completed</strong>
                     </div>
                     <div style="height:8px;background:#f1e6ec;border-radius:20px;overflow:hidden;margin:12px 0 16px"><div id="vineSetupBar" style="height:100%;width:0;background:#e889ae;transition:width .2s"></div></div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
-                        <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" data-vine-setup="services"> Add your services and prices</label>
-                        <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" data-vine-setup="staff"> Add your staff members</label>
-                        <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" data-vine-setup="customers"> Add your customers</label>
-                        <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" data-vine-setup="appointment"> Create your first appointment</label>
-                        <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" data-vine-setup="booking"> Share your online booking link</label>
+                    <div class="vine-setup-grid">
+                        <label class="vine-setup-item"><input type="checkbox" data-vine-setup="services"> Add your services and prices</label>
+                        <label class="vine-setup-item"><input type="checkbox" data-vine-setup="staff"> Add your staff members</label>
+                        <label class="vine-setup-item"><input type="checkbox" data-vine-setup="customers"> Add your customers</label>
+                        <label class="vine-setup-item"><input type="checkbox" data-vine-setup="appointment"> Create your first appointment</label>
+                        <label class="vine-setup-item"><input type="checkbox" data-vine-setup="booking"> Share your online booking link</label>
                     </div>
                     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
                         <button type="button" class="btn btn-primary" onclick="document.querySelector('[data-page=services]').click()">Set up services</button>
