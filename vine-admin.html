@@ -50,9 +50,9 @@ function showWelcomeForBusiness(id){
  const bookingUrl=b.booking_slug
   ? new URL("booking.html?slug="+encodeURIComponent(b.booking_slug),window.location.href).href
   : new URL("booking.html?business_id="+encodeURIComponent(b.id),window.location.href).href;
- const text="WELCOME TO VINE BEAUTYSUITE, "+(b.business_name||"")+". 💗\\n\\nYour payment has been confirmed and your permanent VINE BeautySuite licence is now ACTIVE.\\n\\nBusiness: "+(b.business_name||"")+
- "\\nLogin page: "+loginUrl+"\\nYour online booking link: "+bookingUrl+
- "\\n\\nPlease log in using the email address and password you chose during registration. You can now add your services, staff, customers and appointments, and share your booking link with clients.\\n\\nThank you for choosing VINE BeautySuite!";
+ const text="WELCOME TO VINE BEAUTYSUITE, "+(b.business_name||"")+". 💗\n\nYour payment has been confirmed and your permanent VINE BeautySuite licence is now ACTIVE.\n\nBusiness: "+(b.business_name||"")+
+ "\nLogin page: "+loginUrl+"\nYour online booking link: "+bookingUrl+
+ "\n\nPlease log in using the email address and password you chose during registration. You can now add your services, staff, customers and appointments, and share your booking link with clients.\n\nThank you for choosing VINE BeautySuite!";
  $("welcomeText").value=text;
  $("welcomePanel").style.display="block";
  $("welcomePanel").scrollIntoView({behavior:"smooth",block:"start"});
