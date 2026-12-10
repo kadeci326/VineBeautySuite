@@ -90,6 +90,7 @@
       customer_name: document.getElementById("customerName").value.trim(),
       customer_phone: document.getElementById("customerPhone").value.trim(),
       customer_email: document.getElementById("customerEmail").value.trim(),
+      whatsapp_opt_in: document.getElementById("whatsappOptIn").checked,
       service_id: serviceSelect.value,
       staff_id: staffSelect.value,
       appointment_date: dateInput.value,
