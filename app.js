@@ -319,9 +319,23 @@ function showPage(page) {
         }
 
         const menuButton = event.target.closest("#menuToggle");
+        const sidebar = document.getElementById("sidebar");
         if (menuButton) {
             event.preventDefault();
-            document.getElementById("sidebar")?.classList.toggle("open");
+            sidebar?.classList.toggle("open");
+            return;
+        }
+
+        // Close the temporary drawer when the user taps outside it.
+        if (sidebar?.classList.contains("open") &&
+            !event.target.closest("#sidebar")) {
+            sidebar.classList.remove("open");
+        }
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            document.getElementById("sidebar")?.classList.remove("open");
         }
     });
 }
