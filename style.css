@@ -1364,3 +1364,210 @@ button.vine-calendar-day:hover {
 @media(max-width:600px){.vine-growth-panel{padding:15px}.vine-campaign-item{align-items:flex-start;flex-direction:column}.vine-campaign-item button{width:100%}}
 
 .status.no-show{background:#fff1f0;color:#b54742;border:1px solid #ffd6d2}
+
+
+/* =====================================================
+   VINE BEAUTYSUITE — MOBILE APP EXPERIENCE
+   Responsive dashboard, touch targets and safe areas
+===================================================== */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+body { overflow-x: hidden; }
+img, canvas, svg, video { max-width: 100%; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button, .btn, .primary-btn, .action-btn { touch-action: manipulation; }
+:focus-visible { outline: 3px solid rgba(214,106,145,.45); outline-offset: 2px; }
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 0;
+}
+.sidebar-nav .nav-item { min-height: 44px; }
+.main-content { min-width: 0; }
+.content-wrapper {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 28px 32px;
+    flex: 1;
+}
+.page-section { min-width: 0; }
+.page-section > * { min-width: 0; }
+.table-wrapper, .table-responsive, .overflow-x-auto {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+table { max-width: 100%; }
+input, select, textarea { min-width: 0; }
+button, .btn, .primary-btn, .action-btn { min-height: 40px; }
+.panel-card, .panel, .stat-card, .service-card { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+    .content-wrapper { padding: 22px 20px; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-grid, .vine-appointment-overview { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+    html { scroll-padding-top: 76px; }
+    body { padding-bottom: env(safe-area-inset-bottom); }
+    .sidebar {
+        width: min(86vw, 310px);
+        max-width: 310px;
+        height: 100dvh;
+        height: 100vh;
+        padding: 22px 15px calc(18px + env(safe-area-inset-bottom));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        z-index: 1001;
+        box-shadow: 12px 0 35px rgba(10,20,40,.18);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-nav { gap: 5px; padding-bottom: 12px; }
+    .sidebar-nav .nav-item {
+        min-height: 46px;
+        padding: 12px 13px;
+        font-size: 14px;
+        border-radius: 12px;
+    }
+    .sidebar-bottom { padding-bottom: 8px; }
+    .main-content {
+        margin-left: 0 !important;
+        width: 100%;
+        min-width: 0;
+    }
+    .topbar {
+        height: auto;
+        min-height: 68px;
+        padding: 10px 14px;
+        gap: 10px;
+        position: sticky;
+        top: 0;
+        z-index: 80;
+        padding-top: max(10px, env(safe-area-inset-top));
+    }
+    .topbar-left { min-width: 0; gap: 10px; }
+    .topbar-left > div { min-width: 0; }
+    .topbar h2 {
+        font-size: 16px;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+    .topbar p {
+        font-size: 10px;
+        line-height: 1.35;
+        max-width: 230px;
+    }
+    .topbar-right { gap: 8px; }
+    .topbar-right .user-avatar, .topbar-right .top-avatar {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+    }
+    .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        padding: 0;
+        border-radius: 12px;
+        font-size: 21px;
+    }
+    .content-wrapper, .page-content {
+        width: 100%;
+        padding: 16px 13px calc(24px + env(safe-area-inset-bottom));
+    }
+    .welcome-banner {
+        min-height: 0;
+        padding: 23px 19px;
+        margin-bottom: 18px;
+        border-radius: 17px;
+        gap: 10px;
+    }
+    .welcome-banner h1 { font-size: clamp(21px, 6vw, 27px); line-height: 1.2; }
+    .welcome-banner p { font-size: 12px; line-height: 1.55; }
+    .welcome-icon, .welcome-decoration { font-size: 58px; padding: 0; }
+    .section-heading {
+        margin: 22px 0 14px;
+        gap: 10px;
+    }
+    .section-heading h2 { font-size: 17px; }
+    .section-heading .primary-btn,
+    .section-heading > button,
+    .section-heading > a { width: 100%; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .stat-card { padding: 13px; border-radius: 13px; }
+    .stat-card h2 { font-size: clamp(17px, 5vw, 22px); overflow-wrap: anywhere; }
+    .panel, .panel-card { padding: 15px !important; border-radius: 14px; }
+    .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .service-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+    .sales-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .table-wrapper, .table-responsive {
+        width: 100%;
+        display: block;
+        overflow-x: auto;
+        border-radius: 10px;
+    }
+    table { min-width: 600px; }
+    th, td { padding: 11px 10px; }
+    input, select, textarea {
+        width: 100%;
+        max-width: 100%;
+        min-height: 44px;
+        font-size: 16px;
+    }
+    textarea { min-height: 90px; }
+    .primary-btn, .btn, .action-btn {
+        min-height: 44px;
+        padding: 11px 14px;
+    }
+    .action-btn { margin: 3px 2px; }
+    .footer, .app-footer {
+        padding: 16px 13px;
+        flex-direction: column;
+        gap: 7px;
+        text-align: center;
+    }
+    #vineCloudMessage {
+        top: calc(78px + env(safe-area-inset-top));
+        left: 12px;
+        right: 12px;
+        max-width: none;
+    }
+    .vine-calendar-grid { gap: 3px; }
+    .vine-calendar-day { min-height: 46px; padding: 5px 1px; }
+    .vine-calendar-weekday { font-size: 10px; }
+    .vine-upcoming-item { align-items: flex-start; }
+    .modal, .modal-content, .vine-modal {
+        width: min(100% - 20px, 560px);
+        max-width: 560px;
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 420px) {
+    .content-wrapper, .page-content { padding-left: 10px; padding-right: 10px; }
+    .stats-grid { gap: 8px; }
+    .stat-card { padding: 11px; }
+    .stat-top { gap: 5px; }
+    .stat-icon { width: 30px; height: 30px; }
+    .sales-summary { grid-template-columns: 1fr; }
+    .topbar p { max-width: 190px; }
+    .welcome-banner { padding: 20px 16px; }
+    .welcome-icon, .welcome-decoration { display: none; }
+}
+
+/* Respect reduced-motion preferences on phones and tablets. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
