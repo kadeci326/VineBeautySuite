@@ -50,7 +50,7 @@ form.addEventListener("submit",async event=>{
  try{
   const {data,error}=await window.vineSupabase.auth.signUp({
    email,password,
-   options:{emailRedirectTo:window.location.origin+"/login.html",data:{owner_name:ownerName,business_name:businessName,business_type:businessType,business_phone:phone}}
+   options:{emailRedirectTo:new URL("login.html",window.location.href).href,data:{owner_name:ownerName,business_name:businessName,business_type:businessType,business_phone:phone}}
   });
   if(error)throw error;
   if(data.session){
