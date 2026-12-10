@@ -126,25 +126,18 @@ async function initializeVine() {
         businessId = business.id;
         localStorage.setItem("vineBusinessId", businessId);
 
-        // NO FREE TRIAL: only a verified, currently active paid subscription
-        // grants access to business records and dashboard features.
-        const now = new Date().toISOString();
-        const { data: activeSubscription, error: subscriptionError } =
-            await supabase
-                .from("business_subscriptions")
-                .select("id,starts_at,ends_at,status")
-                .eq("business_id", businessId)
-                .eq("status", "active")
-                .lte("starts_at", now)
-                .gt("ends_at", now)
-                .order("ends_at", { ascending: false })
-                .limit(1)
-                .maybeSingle();
+        // Permanent VINE access is controlled by the owner-issued licence.
+        const { data: activeLicense, error: licenseError } = await supabase
+            .from("vine_licenses")
+            .select("id,status")
+            .eq("business_id", businessId)
+            .eq("status", "active")
+            .maybeSingle();
 
-        if (subscriptionError) throw subscriptionError;
+        if (licenseError) throw licenseError;
 
-        if (!activeSubscription) {
-            window.location.replace("subscription-checkout.html?required=1");
+        if (!activeLicense) {
+            showAppError("This VINE account does not currently have an active permanent licence. Please contact the VINE administrator.");
             return;
         }
 
