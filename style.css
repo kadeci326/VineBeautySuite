@@ -1819,3 +1819,28 @@ body:has(#sidebar.open)::after {
     margin-top: 8px !important;
     padding: 12px 5px 2px !important;
 }
+
+
+/* VINE SIDEBAR LABEL WIDTH FIX — keep labels in their own full-width column */
+#sidebar .sidebar-nav .nav-item {
+    display: grid !important;
+    grid-template-columns: 26px minmax(0, 1fr) !important;
+    column-gap: 11px !important;
+    align-items: center !important;
+}
+#sidebar .sidebar-nav .nav-item > span:first-child {
+    flex: 0 0 26px !important;
+    width: 26px !important;
+    min-width: 26px !important;
+}
+#sidebar .sidebar-nav .nav-item > .nav-label {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    line-height: 1.35 !important;
+}
