@@ -272,39 +272,10 @@ loginForm.addEventListener("submit", async function(event) {
 
         if (businessError) throw businessError;
 
-        let businessId;
-
-        if (business) {
-            businessId = business.id;
-        } else {
-            const metadata = user.user_metadata || {};
-
-            const businessName = metadata.business_name;
-            const businessType = metadata.business_type;
-            const businessPhone = metadata.business_phone;
-
-            if (!businessName) {
-                throw new Error(
-                    "Your business details could not be found. Please contact support."
-                );
-            }
-
-            const { data: newBusiness, error: createError } =
-                await window.vineSupabase
-                    .from("businesses")
-                    .insert([{
-                        owner_id: user.id,
-                        business_name: businessName,
-                        business_type: businessType,
-                        phone: businessPhone
-                    }])
-                    .select()
-                    .single();
-
-            if (createError) throw createError;
-
-            businessId = newBusiness.id;
+        if (!business) {
+            throw new Error("This login does not have a VINE business profile. Please contact the VINE administrator.");
         }
+        const businessId = business.id;
 
         localStorage.setItem("vineBusinessId", businessId);
 
