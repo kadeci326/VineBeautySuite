@@ -952,7 +952,7 @@ function viewCustomer(id) {
         `<tr><td>${escapeHTML(item.date || "—")}</td><td>${escapeHTML(item.time || "—")}</td><td>${escapeHTML(item.service || "—")}</td><td>${escapeHTML(item.staff || "—")}</td><td>${escapeHTML(item.status || "—")}</td></tr>`
     ).join("") || '<tr><td colspan="5" style="text-align:center;padding:12px;color:#8490a3">No appointments recorded.</td></tr>';
     const salesRows = customerSales.map(item =>
-        `<tr><td>${escapeHTML(item.date || "—")}</td><td>${escapeHTML(item.description || "Sale")}</td><td>${money(item.amount)}</td></tr>`
+        `<tr><td>${escapeHTML(item.date || "—")}</td><td>${escapeHTML(item.description || "Sale")}</td><td>${money(item.amount)}</td><td>${money(item.amount)}</td><td>Sale</td></tr>`
     ).join("");
     const invoiceRows = customerInvoices.map(item =>
         `<tr><td>${escapeHTML(item.date || "—")}</td><td>${escapeHTML(item.number || "Invoice")}</td><td>${money(item.total)}</td><td>${money(item.paid)}</td><td>${escapeHTML(item.status || "—")}</td></tr>`
