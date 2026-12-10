@@ -216,6 +216,19 @@
 <script>
 "use strict";
 
+// If this browser already has a valid VINE session, skip the login form.
+(async function restoreExistingLogin() {
+    try {
+        const { data, error } = await window.vineSupabase.auth.getSession();
+        if (error) throw error;
+        if (data.session) {
+            window.location.replace("dashboard.html");
+        }
+    } catch (error) {
+        console.warn("Could not restore the saved VINE session:", error.message);
+    }
+})();
+
 const loginForm = document.getElementById("loginForm");
 const loginBtn = document.getElementById("loginBtn");
 const message = document.getElementById("message");
