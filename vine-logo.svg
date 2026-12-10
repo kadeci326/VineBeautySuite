@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 190" role="img" aria-labelledby="title desc">
+  <title id="title">VINE BeautySuite</title>
+  <desc id="desc">VINE BeautySuite salon, barber and beauty parlour management logo.</desc>
+  <defs>
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5a6c5"/><stop offset="1" stop-color="#d85c91"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6d88b"/><stop offset="1" stop-color="#c99537"/></linearGradient>
+  </defs>
+  <g transform="translate(210 48)">
+    <path d="M0-36 C-31-58-42-25-17-5 C-48-7-53 26-18 24 C-29 54 1 62 8 29 C25 52 53 31 29 8 C59-3 43-36 13-23 C17-55-10-60-0-36Z" fill="url(#pink)" stroke="#fff" stroke-width="2"/>
+    <circle r="12" fill="url(#gold)" stroke="#fff" stroke-width="2"/>
+    <path d="M-4 10 L0 3 L4 10 L0 15Z" fill="#fff4f8"/>
+    <path d="M-58 16 Q-79-5-70-29 Q-47-22-39 0 M58 16 Q79-5 70-29 Q47-22 39 0" fill="none" stroke="#d85c91" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="210" y="119" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="67" font-weight="700" letter-spacing="7" fill="#14243d">VINE</text>
+  <path d="M62 135 H358" stroke="#e889ae" stroke-width="2" stroke-linecap="round"/>
+  <text x="210" y="166" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="31" font-style="italic" letter-spacing="1.2" fill="#d66a91">BeautySuite</text>
+  <text x="210" y="184" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="2.3" fill="#65738a">BEAUTY BUSINESS MANAGEMENT</text>
+</svg>
