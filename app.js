@@ -1006,12 +1006,14 @@ function viewCustomer(id) {
         <div style="background:#fff;color:#14243d;border-radius:18px;padding:22px;width:100%;max-width:920px;max-height:92vh;overflow:auto;box-shadow:0 18px 55px #0003">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
                 <div><p style="margin:0;color:#d66a91;font-size:12px;font-weight:700;letter-spacing:1px">CUSTOMER PROFILE</p><h2 style="margin:5px 0 12px">${escapeHTML(customer.name)}</h2><span class="vine-customer-loyalty ${metrics.completedVisits >= 5 ? "regular" : metrics.completedVisits >= 2 ? "returning" : "new"}">${escapeHTML(metrics.loyalty)}</span></div>
-                <button class="action-btn" onclick="document.getElementById('vineCustomerDetail').remove()">Close</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="vineRebookCustomer('${escapeHTML(customer.id)}')">Book Again</button><button class="action-btn" onclick="document.getElementById('vineCustomerDetail').remove()">Close</button></div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:18px 0">
                 <div class="vine-profile-stat"><small>Phone</small><strong>${escapeHTML(customer.phone || "Not provided")}</strong></div>
                 <div class="vine-profile-stat"><small>Email</small><strong>${escapeHTML(customer.email || "Not provided")}</strong></div>
+                <div class="vine-profile-stat"><small>Date of birth</small><strong>${escapeHTML(customer.dateOfBirth || "Not provided")}</strong></div>
                 <div class="vine-profile-stat"><small>Completed visits</small><strong>${metrics.completedVisits}</strong></div>
+                <div class="vine-profile-stat"><small>Loyalty points</small><strong>${metrics.points}</strong></div>
                 <div class="vine-profile-stat"><small>Lifetime spend</small><strong>${money(metrics.spend)}</strong></div>
                 <div class="vine-profile-stat"><small>Last completed visit</small><strong>${escapeHTML(metrics.lastVisit || "Not yet")}</strong></div>
             </div>
@@ -2051,6 +2053,28 @@ if (document.readyState === "loading") {
    VINE GROWTH SUITE — LOYALTY, WAITLIST, MARKETING & INSIGHTS
 ===================================================== */
 
+async function vineRebookCustomer(customerId) {
+    const customer=customers.find(c=>String(c.id)===String(customerId));
+    if(!customer)return;
+    if(!services.length||!staff.length)return alert("Add at least one service and staff member before booking.");
+    try{
+      const serviceId=await vineFormSelect("Choose a service for "+customer.name,services.map(s=>({value:s.id,label:s.name+" — "+money(s.price)})));
+      if(!serviceId)return;
+      const staffId=await vineFormSelect("Choose staff member",staff.map(s=>({value:s.id,label:s.name})));
+      if(!staffId)return;
+      const date=await vineFormPrompt("New appointment date (YYYY-MM-DD):",todayISO(),"date");
+      if(date===null||!vineValidAppointmentDate(date.trim()))return alert("Enter a valid date.");
+      const time=await vineFormPrompt("Appointment time:","10:00");
+      if(time===null||!time.trim())return;
+      const cleanTime=formatTimeForDatabase(time);
+      if(vineHasAppointmentConflict(staffId,date.trim(),cleanTime))return alert("That staff member is already booked at this time.");
+      await insertRow("appointments",{customer_id:customerId,service_id:serviceId,staff_id:staffId,appointment_date:date.trim(),appointment_time:cleanTime,status:"Pending"});
+      await loadCloudData();renderAll();
+      document.getElementById("vineCustomerDetail")?.remove();
+      alert("New appointment booked for "+customer.name+".");
+    }catch(error){showAppError(error.message);alert("Could not rebook customer: "+error.message);}
+}
+
 function vineCustomerPoints(customerId) {
     return Math.max(0, loyaltyTransactions
         .filter(row => String(row.customer_id) === String(customerId))
@@ -2131,15 +2155,15 @@ async function vineAddToWaitlist() {
     try{
       const customerId=await vineFormSelect("Choose customer",customers.map(c=>({value:c.id,label:c.name+(c.phone?" — "+c.phone:"")})));
       if(!customerId)return;
-      const serviceId=await vineFormSelect("Preferred service",[{value:"",label:"Any service"},...services.map(s=>({value:s.id,label:s.name}))]);
-      if(serviceId===null)return;
+      const serviceId=await vineFormSelect("Preferred service",[{value:"any",label:"Any service"},...services.map(s=>({value:s.id,label:s.name}))]);
+      if(!serviceId)return;
       const date=await vineFormPrompt("Preferred date (optional, YYYY-MM-DD):","","date");
       if(date===null)return;
       const time=await vineFormPrompt("Preferred time (optional):","");
       if(time===null)return;
       const notes=await vineFormPrompt("Additional details (optional):","");
       if(notes===null)return;
-      await insertRow("appointment_waitlist",{customer_id:customerId,service_id:serviceId||null,preferred_date:date.trim()||null,preferred_time:time.trim()||null,notes:notes.trim(),status:"Waiting"});
+      await insertRow("appointment_waitlist",{customer_id:customerId,service_id:serviceId==="any"?null:serviceId,preferred_date:date.trim()||null,preferred_time:time.trim()||null,notes:notes.trim(),status:"Waiting"});
       await loadCloudData();renderAll();
     }catch(error){showAppError(error.message);alert("Could not add waiting-list request: "+error.message);}
 }
