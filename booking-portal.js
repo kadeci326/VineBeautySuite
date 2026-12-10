@@ -66,6 +66,25 @@
     else initializeBookingLink();
   };
 
+  window.vineOpenBookingPortalLink = function () {
+    const input = document.getElementById("vineBookingPortalUrl");
+    if (!input || !input.value || !bookingLinkReady) {
+      alert("Your booking link is still being prepared. Please wait a moment and try again.");
+      return;
+    }
+    window.open(input.value, "_blank", "noopener,noreferrer");
+  };
+
+  window.vineShareBookingPortalLink = function () {
+    const input = document.getElementById("vineBookingPortalUrl");
+    if (!input || !input.value || !bookingLinkReady) {
+      alert("Your booking link is still being prepared. Please wait a moment and try again.");
+      return;
+    }
+    const message = "Book your appointment with us here: " + input.value;
+    window.open("https://wa.me/?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
+  };
+
   window.vineCopyBookingPortalLink = async function () {
     const input = document.getElementById("vineBookingPortalUrl");
     if (!input || !input.value || !bookingLinkReady) {
