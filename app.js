@@ -805,46 +805,88 @@ async function changeAppointmentStatus(id) {
     }
 }
 
-/* CUSTOMERS — SEARCH, PROFILES, EDITING AND VISIT HISTORY */
+/* CUSTOMERS — CUSTOMER PROFILES, LOYALTY AND SPENDING HISTORY */
+
+function vineCustomerMetrics(customer) {
+    const customerAppointments = appointments.filter(item => String(item.customerId) === String(customer.id));
+    const completedAppointments = customerAppointments.filter(item => String(item.status || "").toLowerCase() === "completed");
+    const customerSales = sales.filter(item => String(item.customerId) === String(customer.id));
+    const customerInvoices = invoices.filter(item => String(item.customerId) === String(customer.id));
+    const salesSpend = customerSales.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const invoiceSpend = customerInvoices.reduce((sum, item) => sum + Number(item.paid || 0), 0);
+    const completedVisits = completedAppointments.length;
+    const recordedVisits = Math.max(Number(customer.visits || 0), completedVisits);
+    const dates = completedAppointments.map(item => item.date).filter(Boolean).sort();
+    const lastVisit = dates.length ? dates[dates.length - 1] : "";
+    const loyalty = completedVisits >= 5 ? "Regular customer" : completedVisits >= 2 ? "Returning customer" : "New customer";
+    return {
+        appointments: customerAppointments,
+        completedAppointments,
+        sales: customerSales,
+        invoices: customerInvoices,
+        spend: salesSpend + invoiceSpend,
+        visits: recordedVisits,
+        completedVisits,
+        lastVisit,
+        loyalty
+    };
+}
 
 function renderCustomers() {
     const table = document.getElementById("customersTable");
     if (!table) return;
 
     const search = (document.getElementById("customerSearch")?.value || "").trim().toLowerCase();
-    const filtered = customers.filter(customer =>
-        [customer.name, customer.phone, customer.email].some(value =>
+    const loyaltyFilter = document.getElementById("customerLoyaltyFilter")?.value || "";
+    const enriched = customers.map(customer => ({ customer, metrics: vineCustomerMetrics(customer) }));
+    const filtered = enriched.filter(({ customer, metrics }) => {
+        const matchesSearch = [customer.name, customer.phone, customer.email].some(value =>
             String(value || "").toLowerCase().includes(search)
-        )
-    );
+        );
+        const matchesLoyalty = !loyaltyFilter ||
+            (loyaltyFilter === "regular" && metrics.completedVisits >= 5) ||
+            (loyaltyFilter === "returning" && metrics.completedVisits >= 2 && metrics.completedVisits < 5) ||
+            (loyaltyFilter === "new" && metrics.completedVisits < 2);
+        return matchesSearch && matchesLoyalty;
+    });
 
     const count = document.getElementById("customerCount");
     if (count) count.textContent = customers.length + (customers.length === 1 ? " customer" : " customers");
+    const returningCount = enriched.filter(x => x.metrics.completedVisits >= 2).length;
+    const regularCount = enriched.filter(x => x.metrics.completedVisits >= 5).length;
+    const spendTotal = enriched.reduce((sum, x) => sum + x.metrics.spend, 0);
+    const returningEl = document.getElementById("returningCustomerCount");
+    const regularEl = document.getElementById("regularCustomerCount");
+    const spendEl = document.getElementById("customerLifetimeSpend");
+    if (returningEl) returningEl.textContent = returningCount;
+    if (regularEl) regularEl.textContent = regularCount;
+    if (spendEl) spendEl.textContent = money(spendTotal);
 
-    table.innerHTML = filtered.map(customer => `
+    table.innerHTML = filtered.map(({ customer, metrics }) => `
         <tr>
             <td>
                 <strong>${escapeHTML(customer.name)}</strong>
                 ${customer.email ? `<div style="font-size:12px;color:#8490a3;margin-top:3px">${escapeHTML(customer.email)}</div>` : ""}
             </td>
             <td>${escapeHTML(customer.phone || "—")}</td>
-            <td>${Number(customer.visits) || 0}</td>
+            <td><strong>${metrics.visits}</strong><div style="font-size:11px;color:#8490a3">${metrics.completedVisits} completed</div></td>
+            <td><span class="vine-customer-loyalty ${metrics.completedVisits >= 5 ? "regular" : metrics.completedVisits >= 2 ? "returning" : "new"}">${escapeHTML(metrics.loyalty)}</span></td>
+            <td><strong>${money(metrics.spend)}</strong></td>
             <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
-                    <button class="action-btn" onclick="viewCustomer('${escapeHTML(customer.id)}')">View</button>
+                    <button class="action-btn" onclick="viewCustomer('${escapeHTML(customer.id)}')">View Profile</button>
                     <button class="action-btn" onclick="editCustomer('${escapeHTML(customer.id)}')">Edit</button>
                     <button class="action-btn" onclick="deleteCustomer('${escapeHTML(customer.id)}')">Delete</button>
                 </div>
             </td>
         </tr>
-    `).join("") || emptyRow(4, search ? "No customers match your search." : "No customers registered yet.");
+    `).join("") || emptyRow(6, search || loyaltyFilter ? "No customers match these filters." : "No customers registered yet.");
 }
 
 async function addCustomer() {
     try {
         const name = await vineFormPrompt("Customer full name:");
         if (name === null || !name.trim()) return;
-
         const phone = await vineFormPrompt("Customer phone number:", "");
         if (phone === null) return;
         const email = await vineFormPrompt("Customer email address (optional):", "");
@@ -855,7 +897,6 @@ async function addCustomer() {
             email: email.trim(),
             visits: 0
         });
-
         customers.unshift({
             id: row.id, name: row.full_name, phone: row.phone || "",
             email: row.email || "", visits: Number(row.visits || 0)
@@ -871,7 +912,6 @@ async function addCustomer() {
 async function editCustomer(id) {
     const customer = customers.find(item => String(item.id) === String(id));
     if (!customer) return;
-
     try {
         const name = await vineFormPrompt("Edit customer full name:", customer.name || "");
         if (name === null || !name.trim()) return;
@@ -896,41 +936,52 @@ async function editCustomer(id) {
 function viewCustomer(id) {
     const customer = customers.find(item => String(item.id) === String(id));
     if (!customer) return;
-
-    const customerAppointments = appointments
-        .filter(item => String(item.customerId) === String(customer.id))
-        .sort((x, y) => String(y.date || "").localeCompare(String(x.date || "")));
-    const customerSales = sales
-        .filter(item => String(item.customerId) === String(customer.id))
-        .sort((x, y) => String(y.date || "").localeCompare(String(x.date || "")));
-    const appointmentRows = customerAppointments.slice(0, 8).map(item =>
-        `<tr><td>${escapeHTML(item.date || "—")}</td><td>${escapeHTML(item.service || "—")}</td><td>${escapeHTML(item.status || "—")}</td></tr>`
-    ).join("") || '<tr><td colspan="3" style="text-align:center;padding:12px;color:#8490a3">No appointments recorded.</td></tr>';
-    const salesRows = customerSales.slice(0, 8).map(item =>
+    const metrics = vineCustomerMetrics(customer);
+    const customerAppointments = [...metrics.appointments].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const customerSales = [...metrics.sales].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const customerInvoices = [...metrics.invoices].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const serviceCounts = {};
+    metrics.completedAppointments.forEach(item => {
+        const name = item.service || "Service";
+        serviceCounts[name] = (serviceCounts[name] || 0) + 1;
+    });
+    const serviceRows = Object.entries(serviceCounts).sort((a, b) => b[1] - a[1]).map(([name, visits]) =>
+        `<tr><td>${escapeHTML(name)}</td><td>${visits}</td></tr>`
+    ).join("") || '<tr><td colspan="2" style="text-align:center;padding:12px;color:#8490a3">No completed services yet.</td></tr>';
+    const appointmentRows = customerAppointments.map(item =>
+        `<tr><td>${escapeHTML(item.date || "—")}</td><td>${escapeHTML(item.time || "—")}</td><td>${escapeHTML(item.service || "—")}</td><td>${escapeHTML(item.staff || "—")}</td><td>${escapeHTML(item.status || "—")}</td></tr>`
+    ).join("") || '<tr><td colspan="5" style="text-align:center;padding:12px;color:#8490a3">No appointments recorded.</td></tr>';
+    const salesRows = customerSales.map(item =>
         `<tr><td>${escapeHTML(item.date || "—")}</td><td>${escapeHTML(item.description || "Sale")}</td><td>${money(item.amount)}</td></tr>`
-    ).join("") || '<tr><td colspan="3" style="text-align:center;padding:12px;color:#8490a3">No sales recorded.</td></tr>';
-
+    ).join("");
+    const invoiceRows = customerInvoices.map(item =>
+        `<tr><td>${escapeHTML(item.date || "—")}</td><td>${escapeHTML(item.number || "Invoice")}</td><td>${money(item.total)}</td><td>${money(item.paid)}</td><td>${escapeHTML(item.status || "—")}</td></tr>`
+    ).join("");
+    const paymentRows = salesRows + invoiceRows;
     const existing = document.getElementById("vineCustomerDetail");
     if (existing) existing.remove();
-
     const overlay = document.createElement("div");
     overlay.id = "vineCustomerDetail";
     overlay.style.cssText = "position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto";
     overlay.innerHTML = `
-        <div style="background:#fff;color:#14243d;border-radius:18px;padding:22px;width:100%;max-width:760px;max-height:90vh;overflow:auto;box-shadow:0 18px 55px #0003">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-                <div><p style="margin:0;color:#d66a91;font-size:12px;font-weight:700;letter-spacing:1px">CUSTOMER PROFILE</p><h2 style="margin:5px 0 12px">${escapeHTML(customer.name)}</h2></div>
+        <div style="background:#fff;color:#14243d;border-radius:18px;padding:22px;width:100%;max-width:920px;max-height:92vh;overflow:auto;box-shadow:0 18px 55px #0003">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+                <div><p style="margin:0;color:#d66a91;font-size:12px;font-weight:700;letter-spacing:1px">CUSTOMER PROFILE</p><h2 style="margin:5px 0 12px">${escapeHTML(customer.name)}</h2><span class="vine-customer-loyalty ${metrics.completedVisits >= 5 ? "regular" : metrics.completedVisits >= 2 ? "returning" : "new"}">${escapeHTML(metrics.loyalty)}</span></div>
                 <button class="action-btn" onclick="document.getElementById('vineCustomerDetail').remove()">Close</button>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:15px">
-                <div style="background:#fff0f5;padding:12px;border-radius:10px"><small>Phone</small><div>${escapeHTML(customer.phone || "Not provided")}</div></div>
-                <div style="background:#f2f5fa;padding:12px;border-radius:10px"><small>Email</small><div>${escapeHTML(customer.email || "Not provided")}</div></div>
-                <div style="background:#f2f5fa;padding:12px;border-radius:10px"><small>Recorded visits</small><div>${Number(customer.visits) || 0}</div></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:18px 0">
+                <div class="vine-profile-stat"><small>Phone</small><strong>${escapeHTML(customer.phone || "Not provided")}</strong></div>
+                <div class="vine-profile-stat"><small>Email</small><strong>${escapeHTML(customer.email || "Not provided")}</strong></div>
+                <div class="vine-profile-stat"><small>Completed visits</small><strong>${metrics.completedVisits}</strong></div>
+                <div class="vine-profile-stat"><small>Lifetime spend</small><strong>${money(metrics.spend)}</strong></div>
+                <div class="vine-profile-stat"><small>Last completed visit</small><strong>${escapeHTML(metrics.lastVisit || "Not yet")}</strong></div>
             </div>
-            <h3 style="margin:18px 0 8px">Appointment history</h3>
-            <div class="table-responsive"><table><thead><tr><th>Date</th><th>Service</th><th>Status</th></tr></thead><tbody>${appointmentRows}</tbody></table></div>
-            <h3 style="margin:18px 0 8px">Sales history</h3>
-            <div class="table-responsive"><table><thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead><tbody>${salesRows}</tbody></table></div>
+            <h3 style="margin:20px 0 8px">Services received</h3>
+            <div class="table-responsive"><table><thead><tr><th>Service</th><th>Completed visits</th></tr></thead><tbody>${serviceRows}</tbody></table></div>
+            <h3 style="margin:20px 0 8px">Appointment history</h3>
+            <div class="table-responsive"><table><thead><tr><th>Date</th><th>Time</th><th>Service</th><th>Staff</th><th>Status</th></tr></thead><tbody>${appointmentRows}</tbody></table></div>
+            <h3 style="margin:20px 0 8px">Sales and invoice history</h3>
+            <div class="table-responsive"><table><thead><tr><th>Date</th><th>Record</th><th>Invoice total / Sale</th><th>Amount paid</th><th>Status</th></tr></thead><tbody>${paymentRows || '<tr><td colspan="5" style="text-align:center;padding:12px;color:#8490a3">No sales or invoices recorded.</td></tr>'}</tbody></table></div>
         </div>`;
     overlay.addEventListener("click", event => {
         if (event.target === overlay) overlay.remove();
@@ -941,7 +992,6 @@ function viewCustomer(id) {
 async function deleteCustomer(id) {
     const customer = customers.find(item => String(item.id) === String(id));
     if (!customer || !confirm("Delete " + customer.name + "? This cannot be undone.")) return;
-
     try {
         await deleteRow("customers", customer.id);
         await loadCloudData();
