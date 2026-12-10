@@ -152,6 +152,13 @@
                     <p id="vineBackupMessage" style="font-size:12px;color:#64748b;margin:10px 0 0">Keep a copy of your business data somewhere safe.</p>
                 </div>
 
+                <div class="panel-card" style="background:#fff;border:1px solid #e8eaf0;border-radius:14px;padding:18px;margin:18px 0">
+                    <h2 style="margin:0;color:#14243d">Need help with VINE?</h2>
+                    <p style="color:#64748b;font-size:13px;line-height:1.6">If you have trouble signing in, using a feature or accessing your account, prepare a support message with your business details. Send it through the VINE support contact shared with you. Never send your password.</p>
+                    <button type="button" class="btn btn-secondary" onclick="copyVineSupportRequest()">Prepare support request</button>
+                    <p id="vineSupportMessage" style="font-size:12px;color:#64748b;margin:10px 0 0">Your account details will be added to a message you can copy.</p>
+                </div>
+
                 <div class="section-heading">
                     <div>
                         <h2>Business Overview</h2>
@@ -1037,6 +1044,26 @@ async function backupVineData(){
   document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
   message.textContent="Backup downloaded successfully. Store it somewhere safe. This file is an export copy; it does not automatically restore data.";
  }catch(error){message.textContent="Backup failed: "+error.message;}
+}
+</script>
+<script>
+async function copyVineSupportRequest(){
+ const status=document.getElementById("vineSupportMessage");
+ try{
+  const client=window.vineSupabase;
+  const businessId=localStorage.getItem("vineBusinessId");
+  if(!client||!businessId)throw new Error("Please sign in again first.");
+  const [{data:userResult,error:userError},{data:business,error:businessError}]=await Promise.all([
+   client.auth.getUser(),
+   client.from("businesses").select("business_name").eq("id",businessId).single()
+  ]);
+  if(userError)throw userError;if(businessError)throw businessError;
+  const message="Hello VINE Support, I need help with my VINE BeautySuite account.\nBusiness: "+(business.business_name||"")+
+   "\nRegistered email: "+(userResult.user?.email||"")+
+   "\nPlease assist me. Thank you.";
+  await navigator.clipboard.writeText(message);
+  status.textContent="Support message copied. Paste it into the VINE support contact you were given. Do not include your password.";
+ }catch(error){status.textContent="Could not prepare support message: "+error.message;}
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
