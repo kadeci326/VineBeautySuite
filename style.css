@@ -1329,3 +1329,36 @@ button.vine-calendar-day:hover {
 .vine-profile-stat{min-width:0;padding:13px;border:1px solid #edf0f5;border-radius:12px;background:#f9fafc}
 .vine-profile-stat small{display:block;margin-bottom:7px;color:#8792a4;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.5px}
 .vine-profile-stat strong{display:block;overflow-wrap:anywhere;color:#14243d;font-size:13px}
+
+
+/* VINE GROWTH SUITE */
+.vine-growth-panel{padding:22px;margin-top:18px;border:1px solid #edf0f5;border-radius:18px;background:#fff;box-shadow:0 8px 26px rgba(20,36,61,.045)}
+.vine-growth-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.vine-growth-heading h3{margin:5px 0;color:#14243d;font-size:18px}
+.vine-growth-heading p,.vine-growth-note{margin:5px 0 0;color:#8994a7;font-size:12px;line-height:1.6}
+.vine-eyebrow{font-size:9px;font-weight:850;letter-spacing:1.5px;color:#d66a91}
+.vine-growth-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:14px 0 18px}
+.vine-growth-metrics>div{padding:13px;border:1px solid #edf0f5;border-radius:12px;background:#fafbfc}
+.vine-growth-metrics small{display:block;color:#8994a7;font-size:10px}
+.vine-growth-metrics strong{display:block;margin-top:6px;color:#14243d;font-size:20px}
+.vine-loyalty-summary{padding:12px 18px;border-radius:13px;background:#fff0f5;text-align:center}
+.vine-loyalty-summary strong{display:block;color:#c65c87;font-size:24px}
+.vine-loyalty-summary small{font-size:10px;color:#8d6475}
+.vine-loyalty-table,.vine-campaign-recipients{overflow:auto}
+.vine-loyalty-table table{width:100%;border-collapse:collapse}
+.vine-loyalty-table th,.vine-loyalty-table td{padding:11px 9px;border-bottom:1px solid #edf0f5;text-align:left;font-size:12px}
+.vine-loyalty-table th{color:#8490a3;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.vine-row-actions{display:flex;gap:5px;flex-wrap:wrap}
+.vine-row-actions button{font-size:10px;padding:6px 8px}
+.vine-campaign-list{margin-top:8px}
+.vine-campaign-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5}
+.vine-campaign-item:last-child{border-bottom:0}
+.vine-campaign-item strong{display:block;color:#26364d;font-size:12px}
+.vine-campaign-item small{display:block;margin-top:4px;color:#929cad;font-size:10px}
+.vine-insight-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.vine-insight-columns h4{margin:8px 0 14px;color:#26364d}
+.vine-insight-bar{margin:13px 0}
+.vine-insight-bar>div{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:12px}
+.vine-insight-bar i{display:block;height:8px;background:#f1f3f7;border-radius:20px;overflow:hidden}
+.vine-insight-bar b{display:block;height:100%;background:#e889ae;border-radius:20px}
+@media(max-width:600px){.vine-growth-panel{padding:15px}.vine-campaign-item{align-items:flex-start;flex-direction:column}.vine-campaign-item button{width:100%}}
