@@ -1319,3 +1319,13 @@ button.vine-calendar-day:hover {
     .vine-upcoming-item { flex-wrap: wrap; }
     .vine-upcoming-whatsapp { margin-left: 47px; }
 }
+
+
+/* CUSTOMER PROFILES AND LOYALTY */
+.vine-customer-loyalty{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+.vine-customer-loyalty.new{background:#f1f5f9;color:#64748b}
+.vine-customer-loyalty.returning{background:#fff4df;color:#a66b13}
+.vine-customer-loyalty.regular{background:#e8f8f0;color:#16834b}
+.vine-profile-stat{min-width:0;padding:13px;border:1px solid #edf0f5;border-radius:12px;background:#f9fafc}
+.vine-profile-stat small{display:block;margin-bottom:7px;color:#8792a4;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.5px}
+.vine-profile-stat strong{display:block;overflow-wrap:anywhere;color:#14243d;font-size:13px}
