@@ -320,6 +320,18 @@
                         </div>
                         <p id="vineBookingPortalStatus" style="font-size:12px;color:#718096;margin:10px 0 0">Preparing your public booking link...</p>
                         <p style="font-size:12px;color:#718096;margin:8px 0 0">Customers can open the link, choose a service and appointment time, and send you a booking request. Email is optional.</p>
+                        <div style="border-top:1px solid #edf0f5;margin-top:20px;padding-top:18px">
+                            <h3 style="margin:0 0 6px;color:#14243d">Your Personalised Booking Link</h3>
+                            <p style="font-size:13px;color:#718096;margin:0 0 12px">A shorter link based on your business name. Your standard link above will remain available too.</p>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                                <input id="vinePersonalBookingUrl" type="url" readonly aria-label="Your personalised booking link"
+                                    style="flex:1;min-width:220px;padding:13px;border:1px solid #dce2eb;border-radius:9px;background:#f8fafc;color:#14243d">
+                                <button type="button" class="btn btn-primary" onclick="vineCopyPersonalBookingLink()">📋 Copy Personalised Link</button>
+                                <button type="button" class="btn btn-secondary" onclick="vineSharePersonalBookingLink()">Share on WhatsApp</button>
+                                <button type="button" class="btn btn-secondary" onclick="vineOpenPersonalBookingLink()">Preview</button>
+                            </div>
+                            <p id="vinePersonalBookingStatus" style="font-size:12px;color:#718096;margin:10px 0 0">Preparing your personalised link...</p>
+                        </div>
                     </div>
                 </details>
 
