@@ -2,7 +2,8 @@
 
 (function () {
   const params = new URLSearchParams(window.location.search);
-  const businessId = params.get("business_id");
+  let businessId = params.get("business_id");
+  const bookingSlug = params.get("slug");
   const endpoint = "https://nzexceenbcmkjxhqmszx.supabase.co/functions/v1/vine-public-booking";
   const publishableKey = "sb_publishable_Ip6rmOGAEnXgSd1hUN95SA_yhN3YdLg";
 
@@ -46,8 +47,12 @@
   }
 
   async function loadBookingOptions() {
-    if (!businessId) throw new Error("This booking link is incomplete. Please ask the business for its latest booking link.");
-    const result = await request("?business_id=" + encodeURIComponent(businessId), { method: "GET" });
+    if (!businessId && !bookingSlug) throw new Error("This booking link is incomplete. Please ask the business for its latest booking link.");
+    const lookupQuery = businessId
+      ? "?business_id=" + encodeURIComponent(businessId)
+      : "?slug=" + encodeURIComponent(bookingSlug);
+    const result = await request(lookupQuery, { method: "GET" });
+    businessId = result.business.id;
 
     document.getElementById("brandName").textContent = result.business.name || "VINE BEAUTYSUITE";
     document.title = "Book an Appointment | " + (result.business.name || "VINE BeautySuite");
