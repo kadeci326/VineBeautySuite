@@ -50,7 +50,7 @@
     return true;
   }
 
-  async function initializeBookingLink() {
+  async function initializeBookingLink(preferredBusinessId) {
     const input = document.getElementById("vineBookingPortalUrl");
     if (!input) return;
 
@@ -66,11 +66,18 @@
           return;
         }
 
-        const { data: business, error } = await supabase
+        let businessQuery = supabase
           .from("businesses")
           .select("id,business_name,booking_slug")
-          .eq("owner_id", user.id)
-          .maybeSingle();
+          .eq("owner_id", user.id);
+
+        // Use the exact business ID selected by the dashboard. This prevents a
+        // duplicate business profile from receiving the wrong public booking link.
+        if (preferredBusinessId) {
+          businessQuery = businessQuery.eq("id", preferredBusinessId);
+        }
+
+        const { data: business, error } = await businessQuery.maybeSingle();
 
         if (error) throw error;
         if (!business || !business.id) {
@@ -106,8 +113,12 @@
   }
 
   window.vineRenderBookingPortal = function (businessId) {
-    if (businessId) setBookingLink(businessId);
-    else initializeBookingLink();
+    if (businessId) {
+      setBookingLink(businessId);
+      initializeBookingLink(businessId);
+    } else {
+      initializeBookingLink();
+    }
   };
 
   window.vineOpenBookingPortalLink = function () {
