@@ -2,7 +2,7 @@
   "name": "VINE BeautySuite - Business Management System",
   "short_name": "VINE",
   "description": "Professional Salon, Barbershop and Beauty Parlour Management System",
-  "start_url": "./index.html",
+  "start_url": "./dashboard.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
