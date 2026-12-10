@@ -1362,3 +1362,5 @@ button.vine-calendar-day:hover {
 .vine-insight-bar i{display:block;height:8px;background:#f1f3f7;border-radius:20px;overflow:hidden}
 .vine-insight-bar b{display:block;height:100%;background:#e889ae;border-radius:20px}
 @media(max-width:600px){.vine-growth-panel{padding:15px}.vine-campaign-item{align-items:flex-start;flex-direction:column}.vine-campaign-item button{width:100%}}
+
+.status.no-show{background:#fff1f0;color:#b54742;border:1px solid #ffd6d2}
