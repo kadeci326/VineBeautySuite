@@ -1641,3 +1641,19 @@ body:has(#sidebar.open)::after {
     background: rgba(8, 18, 35, .5);
     z-index: 2000;
 }
+
+
+/* VINE BEAUTYSUITE BRAND LOGO */
+.sidebar-brand.vine-logo-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 14px 22px;
+    min-height: 145px;
+}
+.sidebar-brand.vine-logo-brand img {
+    display: block;
+    width: min(100%, 220px);
+    max-height: 132px;
+    object-fit: contain;
+}
