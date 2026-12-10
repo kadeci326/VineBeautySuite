@@ -216,13 +216,46 @@
 <script>
 "use strict";
 
-// If this browser already has a valid VINE session, skip the login form.
+// Restore a saved session only when the account has an active permanent licence.
 (async function restoreExistingLogin() {
     try {
-        const { data, error } = await window.vineSupabase.auth.getSession();
+        const supabase = window.vineSupabase;
+        const { data, error } = await supabase.auth.getSession();
         if (error) throw error;
-        if (data.session) {
+        if (!data.session) return;
+
+        const user = data.session.user;
+        const { data: business, error: businessError } = await supabase
+            .from("businesses")
+            .select("id")
+            .eq("owner_id", user.id)
+            .maybeSingle();
+        if (businessError) throw businessError;
+
+        if (!business) {
+            await supabase.auth.signOut();
+            showMessage("This login does not have a VINE business profile. Please contact VINE support.");
+            return;
+        }
+
+        const { data: license, error: licenseError } = await supabase
+            .from("vine_licenses")
+            .select("status")
+            .eq("business_id", business.id)
+            .maybeSingle();
+        if (licenseError) throw licenseError;
+
+        if (license?.status === "active") {
+            localStorage.setItem("vineBusinessId", business.id);
             window.location.replace("dashboard.html");
+            return;
+        }
+
+        await supabase.auth.signOut();
+        if (license?.status === "suspended") {
+            showMessage("This VINE account is currently suspended. Please contact VINE for assistance.");
+        } else {
+            showMessage("Your VINE account is registered. Please arrange payment with VINE. Your permanent access will be activated after payment is confirmed.");
         }
     } catch (error) {
         console.warn("Could not restore the saved VINE session:", error.message);
