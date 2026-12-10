@@ -387,26 +387,19 @@
             <!-- ================= CUSTOMERS ================= -->
 
             <section class="page-section" id="customers">
-
                 <div class="section-heading">
                     <div>
                         <h2>Customer Management</h2>
-                        <p>Register customers, keep their details up to date and view their visit history.</p>
+                        <p>Complete customer profiles, visit history, loyalty and lifetime spending.</p>
                     </div>
                     <button class="btn btn-primary" onclick="addCustomer()">+ Add Customer</button>
                 </div>
 
                 <div class="stats-grid" style="margin-bottom:18px">
-                    <div class="stat-card">
-                        <div class="stat-icon pink">♙</div>
-                        <p>Total Customers</p>
-                        <h2 id="customerCount">0 customers</h2>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon navy">♡</div>
-                        <p>Customer Records</p>
-                        <h2>Cloud Synced</h2>
-                    </div>
+                    <div class="stat-card"><div class="stat-icon pink">♙</div><p>Total Customers</p><h2 id="customerCount">0 customers</h2></div>
+                    <div class="stat-card"><div class="stat-icon navy">♡</div><p>Returning Customers</p><h2 id="returningCustomerCount">0</h2></div>
+                    <div class="stat-card"><div class="stat-icon pink">✦</div><p>Regular Customers</p><h2 id="regularCustomerCount">0</h2></div>
+                    <div class="stat-card"><div class="stat-icon navy">KSh</div><p>Customer Lifetime Spend</p><h2 id="customerLifetimeSpend">KSh 0</h2></div>
                 </div>
 
                 <div class="dashboard-panel">
@@ -414,25 +407,22 @@
                         <input id="customerSearch" type="search" placeholder="Search by name, phone or email..."
                             oninput="renderCustomers()"
                             style="flex:1;min-width:220px;max-width:460px;padding:12px 14px;border:1px solid #dce2eb;border-radius:10px;font:inherit">
-                        <span style="font-size:12px;color:#8490a3">Customer details are saved securely to your business account.</span>
+                        <select id="customerLoyaltyFilter" onchange="renderCustomers()" aria-label="Filter customers by loyalty"
+                            style="padding:12px;border:1px solid #dce2eb;border-radius:10px;background:#fff;color:#14243d">
+                            <option value="">All customer types</option>
+                            <option value="new">New customers</option>
+                            <option value="returning">Returning customers</option>
+                            <option value="regular">Regular customers</option>
+                        </select>
+                        <span style="font-size:12px;color:#8490a3">Customer records are securely saved to your business account.</span>
                     </div>
                     <div class="table-responsive">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>Customer</th>
-                                    <th>Phone Number</th>
-                                    <th>Visits</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="customersTable">
-                                <tr><td colspan="4">Loading customers...</td></tr>
-                            </tbody>
+                            <thead><tr><th>Customer</th><th>Phone Number</th><th>Visits</th><th>Customer Type</th><th>Lifetime Spend</th><th>Actions</th></tr></thead>
+                            <tbody id="customersTable"><tr><td colspan="6">Loading customers...</td></tr></tbody>
                         </table>
                     </div>
                 </div>
-
             </section>
 
 
