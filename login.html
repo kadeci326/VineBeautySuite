@@ -169,7 +169,7 @@
     <button type="button" id="retrySessionBtn" style="display:none;margin:0 0 18px;background:#14243d">Try saved login again</button>
     <div id="message" role="status" aria-live="polite"></div>
 
-    <form id="loginForm">
+    <form id="loginForm" onsubmit="event.preventDefault(); return false;">
 
         <div class="form-group">
             <label for="email">Email Address</label>
@@ -353,21 +353,16 @@ loginForm.addEventListener("submit", async function(event) {
         const { data: business, error: businessError } = await supabase.from("businesses").select("id").eq("owner_id", user.id).maybeSingle();
         if (businessError) throw businessError;
         if (!business) throw new Error("Your login was accepted, but no VINE business profile was found. Please contact VINE support.");
-        sessionStatus.textContent = "Checking your permanent VINE licence...";
-        const { data: hasActiveLicense, error: licenseError } = await supabase
-            .rpc("vine_has_active_license", { p_business_id: business.id });
-        if (licenseError) throw licenseError;
-        if (hasActiveLicense !== true) {
-            await supabase.auth.signOut({ scope: "local" });
-            throw new Error("Your account is registered, but its permanent licence is not active yet. Please contact VINE support after payment.");
-        }
+        // Authentication succeeded and the business belongs to this user.
+        // Let the dashboard perform the permanent-licence check after navigation.
+
 
         localStorage.setItem("vineBusinessId", business.id);
         const { data: verifiedSession, error: verifyError } = await supabase.auth.getSession();
         if (verifyError) throw verifyError;
         if (!verifiedSession.session) throw new Error("Your login session could not be saved on this device. Please allow site storage and try again.");
         sessionStatus.textContent = "Login successful. Opening your VINE dashboard...";
-        window.location.assign(new URL("dashboard.html", window.location.href).href);
+        window.location.replace(new URL("dashboard.html", window.location.href).href);
     } catch (error) {
         console.error("VINE login error:", error);
         sessionStatus.style.display = "none";
