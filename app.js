@@ -158,7 +158,7 @@ async function initializeVine() {
         hideAppError();
 
         supabase.auth.onAuthStateChange((event, newSession) => {
-            if (event === "SIGNED_OUT" || !newSession) {
+            if (event === "SIGNED_OUT") {
                 localStorage.removeItem("vineBusinessId");
                 window.location.replace("login.html");
             }
