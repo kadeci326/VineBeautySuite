@@ -27,6 +27,7 @@ let loyaltyTransactions = [];
 let waitlistEntries = [];
 let marketingCampaigns = [];
 let settings = { name: "", phone: "", type: "Combined Business" };
+let businessSettings = {};
 
 let businessId = null;
 let currentUser = null;
@@ -180,10 +181,11 @@ async function loadCloudData() {
         supabase.from("invoices").select("*").eq("business_id", businessId).order("invoice_date", { ascending: false }),
         supabase.from("loyalty_transactions").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
         supabase.from("appointment_waitlist").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
-        supabase.from("marketing_campaigns").select("*").eq("business_id", businessId).order("created_at", { ascending: false })
+        supabase.from("marketing_campaigns").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
+        supabase.from("business_settings").select("settings").eq("business_id", businessId).maybeSingle()
     ]);
 
-    const tableNames = ["customers", "services", "staff", "inventory", "appointments", "sales", "invoices", "loyalty transactions", "appointment waitlist", "marketing campaigns"];
+    const tableNames = ["customers", "services", "staff", "inventory", "appointments", "sales", "invoices", "loyalty transactions", "appointment waitlist", "marketing campaigns", "business settings"];
     for (let i = 0; i < requests.length; i++) {
         if (requests[i].error) {
             throw new Error("Could not load " + tableNames[i] + ": " + requests[i].error.message);
@@ -276,6 +278,7 @@ async function loadCloudData() {
         notes: row.notes || "", status: row.status || "Waiting", createdAt: row.created_at
     }));
     marketingCampaigns = requests[9].data || [];
+    businessSettings = (requests[10].data && requests[10].data.settings) || {};
 
 }
 
@@ -1783,49 +1786,96 @@ function exportVineReports() {
     URL.revokeObjectURL(url);
 }
 
-/* SETTINGS */
-
+/* SETTINGS — BUSINESS PROFILE, OPERATIONS AND PREFERENCES */
+const vineSettingDefaults = {
+  email:"",location:"",logo:"",primary:"#14243d",accent:"#e889ae",
+  hours:{Monday:{open:true,start:"09:00",end:"18:00"},Tuesday:{open:true,start:"09:00",end:"18:00"},Wednesday:{open:true,start:"09:00",end:"18:00"},Thursday:{open:true,start:"09:00",end:"18:00"},Friday:{open:true,start:"09:00",end:"18:00"},Saturday:{open:true,start:"09:00",end:"17:00"},Sunday:{open:false,start:"09:00",end:"17:00"}},
+  specialHours:"",appointmentInterval:30,advanceBookingDays:60,minimumNoticeHours:2,defaultAppointmentDuration:30,
+  requireApproval:true,allowCancellation:true,preventDoubleBooking:true,
+  payments:{Cash:true,"M-Pesa":true,Card:false,"Bank Transfer":false},defaultPaymentMethod:"Cash",taxRate:0,
+  staffPermissions:{viewSales:false,viewReports:false,manageInventory:false,deleteRecords:false},
+  notifications:{booking:true,reminder:true,lowStock:true,payment:true,birthday:true,whatsapp:true},
+  invoicePrefix:"VINE",receiptFooter:"Thank you for choosing us!",invoiceTerms:"",invoiceShowLogo:true,invoiceShowContact:true
+};
+function vineSettingsValue() {
+  return Object.assign({},vineSettingDefaults,businessSettings||{},{
+    hours:Object.assign({},vineSettingDefaults.hours,(businessSettings||{}).hours||{}),
+    payments:Object.assign({},vineSettingDefaults.payments,(businessSettings||{}).payments||{}),
+    staffPermissions:Object.assign({},vineSettingDefaults.staffPermissions,(businessSettings||{}).staffPermissions||{}),
+    notifications:Object.assign({},vineSettingDefaults.notifications,(businessSettings||{}).notifications||{})
+  });
+}
+function vineSetValue(id,value){const el=document.getElementById(id);if(el)el.value=value??"";}
+function vineSetCheck(id,value){const el=document.getElementById(id);if(el)el.checked=!!value;}
 function renderSettings() {
-    const name = document.getElementById("businessName");
-    const phone = document.getElementById("businessPhone");
-    const type = document.getElementById("businessType");
-
-    if (name) name.value = settings.name || "";
-    if (phone) phone.value = settings.phone || "";
-    if (type) type.value = settings.type || "Combined Business";
+  const cfg=vineSettingsValue();
+  vineSetValue("businessName",settings.name);vineSetValue("businessPhone",settings.phone);vineSetValue("businessType",settings.type);
+  ["businessEmail","businessLocation","businessLogo","brandPrimary","brandAccent","specialHours","appointmentInterval","advanceBookingDays","minimumNoticeHours","defaultAppointmentDuration","defaultPaymentMethod","defaultTaxRate","invoicePrefix","receiptFooter","invoiceTerms"].forEach(id=>{
+    const map={businessEmail:cfg.email,businessLocation:cfg.location,businessLogo:cfg.logo,brandPrimary:cfg.primary,brandAccent:cfg.accent,specialHours:cfg.specialHours,appointmentInterval:cfg.appointmentInterval,advanceBookingDays:cfg.advanceBookingDays,minimumNoticeHours:cfg.minimumNoticeHours,defaultAppointmentDuration:cfg.defaultAppointmentDuration,defaultPaymentMethod:cfg.defaultPaymentMethod,defaultTaxRate:cfg.taxRate,invoicePrefix:cfg.invoicePrefix,receiptFooter:cfg.receiptFooter,invoiceTerms:cfg.invoiceTerms};
+    vineSetValue(id,map[id]);
+  });
+  ["requireApproval","allowCancellation","preventDoubleBooking","invoiceShowLogo","invoiceShowContact"].forEach(id=>vineSetCheck(id,cfg[id]));
+  [["payCash",cfg.payments.Cash],["payMpesa",cfg.payments["M-Pesa"]],["payCard",cfg.payments.Card],["payBank",cfg.payments["Bank Transfer"]],
+   ["staffViewSales",cfg.staffPermissions.viewSales],["staffViewReports",cfg.staffPermissions.viewReports],["staffManageInventory",cfg.staffPermissions.manageInventory],["staffDeleteRecords",cfg.staffPermissions.deleteRecords],
+   ["notifyBooking",cfg.notifications.booking],["notifyReminder",cfg.notifications.reminder],["notifyLowStock",cfg.notifications.lowStock],["notifyPayment",cfg.notifications.payment],["notifyBirthday",cfg.notifications.birthday],["notifyWhatsapp",cfg.notifications.whatsapp]].forEach(x=>vineSetCheck(x[0],x[1]));
+  const rows=document.getElementById("vineBusinessHoursRows");
+  if(rows) rows.innerHTML=Object.keys(vineSettingDefaults.hours).map(day=>{
+    const h=cfg.hours[day]||vineSettingDefaults.hours[day];
+    return '<div class="vine-hours-row"><b>'+day+'</b><label class="vine-hours-check"><input type="checkbox" id="hours_'+day+'_open" '+(h.open?'checked':'')+'> Open</label><input type="time" id="hours_'+day+'_start" value="'+escapeHTML(h.start)+'"><input type="time" id="hours_'+day+'_end" value="'+escapeHTML(h.end)+'"></div>';
+  }).join("");
 }
-
+function vineReadValue(id){return document.getElementById(id)?.value?.trim()||"";}
+function vineReadCheck(id){return !!document.getElementById(id)?.checked;}
+function vineReadNumber(id,fallback,min,max){const n=Number(vineReadValue(id));return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;}
 async function saveSettings() {
-    try {
-        const name = document.getElementById("businessName")?.value.trim() || "";
-        const phone = document.getElementById("businessPhone")?.value.trim() || "";
-        const type = document.getElementById("businessType")?.value || "Combined Business";
-
-        if (!name) {
-            alert("Please enter your business name.");
-            return;
-        }
-
-        const supabase = requireSupabase();
-        const { error } = await supabase
-            .from("businesses")
-            .update({
-                business_name: name,
-                phone,
-                business_type: type
-            })
-            .eq("id", businessId)
-            .eq("owner_id", currentUser.id);
-
-        if (error) throw error;
-
-        settings = { name, phone, type };
-        alert("Business settings saved to the cloud!");
-    } catch (error) {
-        showAppError(error.message);
-        alert(error.message);
-    }
+  const status=document.getElementById("vineSettingsStatus");
+  try {
+    const name=vineReadValue("businessName"),phone=vineReadValue("businessPhone"),type=vineReadValue("businessType");
+    if(!name){alert("Please enter your business name.");return;}
+    const hours={};
+    Object.keys(vineSettingDefaults.hours).forEach(day=>{hours[day]={open:vineReadCheck("hours_"+day+"_open"),start:vineReadValue("hours_"+day+"_start")||"09:00",end:vineReadValue("hours_"+day+"_end")||"18:00"};});
+    for(const day of Object.keys(hours)){if(hours[day].open&&hours[day].start>=hours[day].end){alert("Please check the opening and closing times for "+day+".");return;}}
+    const payments={Cash:vineReadCheck("payCash"),"M-Pesa":vineReadCheck("payMpesa"),Card:vineReadCheck("payCard"),"Bank Transfer":vineReadCheck("payBank")};
+    const defaultPaymentMethod=vineReadValue("defaultPaymentMethod");
+    if(!payments[defaultPaymentMethod]){alert("Please enable the selected default payment method.");return;}
+    const cfg={
+      email:vineReadValue("businessEmail"),location:vineReadValue("businessLocation"),logo:vineReadValue("businessLogo"),primary:vineReadValue("brandPrimary")||"#14243d",accent:vineReadValue("brandAccent")||"#e889ae",
+      hours,specialHours:vineReadValue("specialHours"),appointmentInterval:vineReadNumber("appointmentInterval",30,5,120),advanceBookingDays:vineReadNumber("advanceBookingDays",60,1,365),minimumNoticeHours:vineReadNumber("minimumNoticeHours",2,0,720),defaultAppointmentDuration:vineReadNumber("defaultAppointmentDuration",30,5,600),
+      requireApproval:vineReadCheck("requireApproval"),allowCancellation:vineReadCheck("allowCancellation"),preventDoubleBooking:vineReadCheck("preventDoubleBooking"),
+      payments,defaultPaymentMethod,taxRate:vineReadNumber("defaultTaxRate",0,0,100),
+      staffPermissions:{viewSales:vineReadCheck("staffViewSales"),viewReports:vineReadCheck("staffViewReports"),manageInventory:vineReadCheck("staffManageInventory"),deleteRecords:vineReadCheck("staffDeleteRecords")},
+      notifications:{booking:vineReadCheck("notifyBooking"),reminder:vineReadCheck("notifyReminder"),lowStock:vineReadCheck("notifyLowStock"),payment:vineReadCheck("notifyPayment"),birthday:vineReadCheck("notifyBirthday"),whatsapp:vineReadCheck("notifyWhatsapp")},
+      invoicePrefix:vineReadValue("invoicePrefix")||"VINE",receiptFooter:vineReadValue("receiptFooter"),invoiceTerms:vineReadValue("invoiceTerms"),invoiceShowLogo:vineReadCheck("invoiceShowLogo"),invoiceShowContact:vineReadCheck("invoiceShowContact")
+    };
+    if(status)status.textContent="Saving all settings...";
+    const supabase=requireSupabase();
+    const {error:profileError}=await supabase.from("businesses").update({business_name:name,phone,type:undefined,business_type:type}).eq("id",businessId).eq("owner_id",currentUser.id);
+    if(profileError)throw profileError;
+    const {error:settingsError}=await supabase.from("business_settings").upsert({business_id:businessId,settings:cfg,updated_at:new Date().toISOString()},{onConflict:"business_id"});
+    if(settingsError)throw settingsError;
+    settings={name,phone,type};businessSettings=cfg;
+    const brand=document.querySelector(".sidebar-brand img");
+    if(brand&&cfg.logo)brand.src=cfg.logo;
+    document.documentElement.style.setProperty("--navy",cfg.primary);
+    document.documentElement.style.setProperty("--pink",cfg.accent);
+    if(status)status.textContent="All settings saved successfully to your secure business account.";
+    alert("All VINE business settings have been saved!");
+  } catch(error) {
+    if(status)status.textContent="Could not save settings: "+error.message;
+    showAppError(error.message);alert("Could not save settings: "+error.message);
+  }
 }
+window.vineExportSettings=function(){
+  const blob=new Blob([JSON.stringify({business:settings,settings:vineSettingsValue(),exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="vine-settings-backup.json";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+};
+window.vineChangeAccountPassword=async function(){
+  const input=document.getElementById("newAccountPassword"),password=input?.value||"";
+  if(password.length<8){alert("Please enter a password with at least 8 characters.");return;}
+  try{const {error}=await requireSupabase().auth.updateUser({password});if(error)throw error;input.value="";alert("Your account password has been updated.");}
+  catch(error){alert("Password update failed: "+error.message);}
+};
+
 
 /* RENDER EVERYTHING */
 

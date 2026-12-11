@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#14243d">
     <title>VINE BeautySuite | Business Dashboard</title>
-    <link rel="stylesheet" href="style.css?v=48">
+    <link rel="stylesheet" href="style.css?v=49">
     <link rel="manifest" href="manifest.json">
 
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -884,97 +884,107 @@
 
 
             <!-- ================= SETTINGS ================= -->
-
-            <section class="page-section" id="settings">
-
-                <div class="section-heading">
-                    <div>
-                        <h2>Business Settings</h2>
-                        <p>Manage your business information.</p>
-                    </div>
-                </div>
-
-
-                <div class="dashboard-panel">
-
-                    <h3>Business Profile</h3>
-
-                    <p>Update your business details below.</p>
-
-                    <form onsubmit="event.preventDefault();saveSettings();">
-
-                        <div class="form-grid">
-
-                            <div class="form-group">
-                                <label for="businessName">
-                                    Business Name
-                                </label>
-
-                                <input type="text"
-                                    id="businessName"
-                                    placeholder="Enter business name"
-                                    required>
-                            </div>
-
-
-                            <div class="form-group">
-                                <label for="businessPhone">
-                                    Business Phone
-                                </label>
-
-                                <input type="tel"
-                                    id="businessPhone"
-                                    placeholder="Enter phone number">
-                            </div>
-
-
-                            <div class="form-group">
-                                <label for="businessType">
-                                    Business Type
-                                </label>
-
-                                <select id="businessType">
-                                    <option value="Salon">Salon</option>
-                                    <option value="Barbershop">Barbershop</option>
-                                    <option value="Beauty Parlour">Beauty Parlour</option>
-                                    <option value="Salon & Beauty Parlour">
-                                        Salon & Beauty Parlour
-                                    </option>
-                                    <option value="Combined Business">
-                                        Combined Business
-                                    </option>
-                                </select>
-                            </div>
-
-                        </div>
-
-
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">
-                                Save Business Settings
-                            </button>
-                        </div>
-
-                    </form>
-
-                </div>
-
-
-                <div class="dashboard-panel">
-                    <h3>About VINE BeautySuite</h3>
-
-                    <p>
-                        VINE BeautySuite helps salon owners, barbershops
-                        and beauty parlours manage their daily operations
-                        from one convenient platform.
-                    </p>
-
-                    <p>
-                        Beauty business. Brilliantly managed.
-                    </p>
-                </div>
-
-            </section>
+<section class="page-section" id="settings">
+  <div class="section-heading"><div><h2>Business Settings</h2><p>Manage your business, appointments, payments, team access and data preferences.</p></div></div>
+  <div class="vine-settings-intro"><strong>One place for your entire business.</strong><span>Changes are saved securely to your VINE business account.</span></div>
+  <div class="vine-settings-grid">
+    <article class="dashboard-panel vine-settings-card">
+      <div class="vine-settings-title"><span>01</span><div><h3>Business Profile & Branding</h3><p>Your public business details and brand identity.</p></div></div>
+      <div class="form-grid">
+        <div class="form-group"><label for="businessName">Business name *</label><input id="businessName" type="text" required></div>
+        <div class="form-group"><label for="businessPhone">Business phone</label><input id="businessPhone" type="tel"></div>
+        <div class="form-group"><label for="businessType">Business type</label><select id="businessType"><option>Salon</option><option>Barbershop</option><option>Beauty Parlour</option><option>Salon & Beauty Parlour</option><option>Combined Business</option></select></div>
+        <div class="form-group"><label for="businessEmail">Business email</label><input id="businessEmail" type="email" placeholder="hello@example.com"></div>
+        <div class="form-group"><label for="businessLocation">Location / address</label><input id="businessLocation" type="text" placeholder="Town, street or building"></div>
+        <div class="form-group"><label for="businessLogo">Logo image URL</label><input id="businessLogo" type="url" placeholder="https://..."></div>
+        <div class="form-group"><label for="brandPrimary">Brand primary colour</label><input id="brandPrimary" type="color" value="#14243d"></div>
+        <div class="form-group"><label for="brandAccent">Brand accent colour</label><input id="brandAccent" type="color" value="#e889ae"></div>
+      </div>
+    </article>
+    <article class="dashboard-panel vine-settings-card">
+      <div class="vine-settings-title"><span>02</span><div><h3>Business Hours</h3><p>Set the hours customers can request appointments.</p></div></div>
+      <div class="vine-hours-list">
+        <div class="vine-hours-row vine-hours-head"><b>Day</b><b>Open</b><b>Opening</b><b>Closing</b></div>
+        <div id="vineBusinessHoursRows"></div>
+      </div>
+      <div class="form-group"><label for="specialHours">Holiday / special-hours notes</label><textarea id="specialHours" rows="2" placeholder="e.g. Closed on public holidays"></textarea></div>
+    </article>
+    <article class="dashboard-panel vine-settings-card">
+      <div class="vine-settings-title"><span>03</span><div><h3>Appointment Settings</h3><p>Choose how online appointment requests should work.</p></div></div>
+      <div class="form-grid">
+        <div class="form-group"><label for="appointmentInterval">Booking time interval</label><select id="appointmentInterval"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></div>
+        <div class="form-group"><label for="advanceBookingDays">Maximum advance booking (days)</label><input id="advanceBookingDays" type="number" min="1" max="365"></div>
+        <div class="form-group"><label for="minimumNoticeHours">Minimum notice (hours)</label><input id="minimumNoticeHours" type="number" min="0" max="720"></div>
+        <div class="form-group"><label for="defaultAppointmentDuration">Default appointment duration (minutes)</label><input id="defaultAppointmentDuration" type="number" min="5" max="600"></div>
+      </div>
+      <div class="vine-settings-switches">
+        <label><span><b>Require manual approval</b><small>New online requests remain pending until you confirm.</small></span><input id="requireApproval" type="checkbox"></label>
+        <label><span><b>Allow customer cancellation</b><small>Customers may request cancellation through your business.</small></span><input id="allowCancellation" type="checkbox"></label>
+        <label><span><b>Prevent double booking</b><small>Keep the same team member from being booked twice at one time.</small></span><input id="preventDoubleBooking" type="checkbox"></label>
+      </div>
+    </article>
+    <article class="dashboard-panel vine-settings-card">
+      <div class="vine-settings-title"><span>04</span><div><h3>Payment Settings</h3><p>Select the payment methods your business accepts.</p></div></div>
+      <div class="vine-settings-switches">
+        <label><span><b>Cash</b><small>Accept cash payments.</small></span><input id="payCash" type="checkbox"></label>
+        <label><span><b>M-Pesa</b><small>Record M-Pesa payments and references.</small></span><input id="payMpesa" type="checkbox"></label>
+        <label><span><b>Card</b><small>Accept card payments.</small></span><input id="payCard" type="checkbox"></label>
+        <label><span><b>Bank transfer</b><small>Record bank transfer payments.</small></span><input id="payBank" type="checkbox"></label>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label for="defaultPaymentMethod">Default payment method</label><select id="defaultPaymentMethod"><option>Cash</option><option>M-Pesa</option><option>Card</option><option>Bank Transfer</option></select></div>
+        <div class="form-group"><label for="defaultTaxRate">Default tax rate (%)</label><input id="defaultTaxRate" type="number" min="0" max="100" step="0.01"></div>
+      </div>
+    </article>
+    <article class="dashboard-panel vine-settings-card">
+      <div class="vine-settings-title"><span>05</span><div><h3>Staff & Permissions</h3><p>Set the access rules you want to use for your team.</p></div></div>
+      <div class="vine-settings-switches">
+        <label><span><b>Staff can view sales</b><small>Allow team members to see sales information.</small></span><input id="staffViewSales" type="checkbox"></label>
+        <label><span><b>Staff can view reports</b><small>Allow team members to open business reports.</small></span><input id="staffViewReports" type="checkbox"></label>
+        <label><span><b>Staff can manage inventory</b><small>Allow team members to update stock records.</small></span><input id="staffManageInventory" type="checkbox"></label>
+        <label><span><b>Staff can delete records</b><small>Allow team members to delete business records.</small></span><input id="staffDeleteRecords" type="checkbox"></label>
+      </div>
+      <p class="vine-settings-note">These are saved permission preferences. Enforced individual staff logins and role-based restrictions require staff accounts to be enabled separately.</p>
+    </article>
+    <article class="dashboard-panel vine-settings-card">
+      <div class="vine-settings-title"><span>06</span><div><h3>Notifications</h3><p>Choose which reminders and alerts you want VINE to prepare.</p></div></div>
+      <div class="vine-settings-switches">
+        <label><span><b>Appointment confirmations</b><small>Show confirmation reminders for new bookings.</small></span><input id="notifyBooking" type="checkbox"></label>
+        <label><span><b>Appointment reminders</b><small>Enable reminder preference for upcoming appointments.</small></span><input id="notifyReminder" type="checkbox"></label>
+        <label><span><b>Low-stock alerts</b><small>Highlight products that need restocking.</small></span><input id="notifyLowStock" type="checkbox"></label>
+        <label><span><b>Payment alerts</b><small>Show payment-related notifications.</small></span><input id="notifyPayment" type="checkbox"></label>
+        <label><span><b>Customer birthdays</b><small>Keep birthday reminders enabled.</small></span><input id="notifyBirthday" type="checkbox"></label>
+        <label><span><b>WhatsApp message preference</b><small>Prepare manual WhatsApp messages where available.</small></span><input id="notifyWhatsapp" type="checkbox"></label>
+      </div>
+      <p class="vine-settings-note">WhatsApp messages still open for your review and require you to tap Send. These preferences do not activate automatic messaging.</p>
+    </article>
+    <article class="dashboard-panel vine-settings-card">
+      <div class="vine-settings-title"><span>07</span><div><h3>Invoice & Receipt Settings</h3><p>Set the information printed on your invoices and receipts.</p></div></div>
+      <div class="form-grid">
+        <div class="form-group"><label for="invoicePrefix">Invoice number prefix</label><input id="invoicePrefix" type="text" maxlength="12" placeholder="VINE"></div>
+        <div class="form-group"><label for="receiptFooter">Receipt footer message</label><input id="receiptFooter" type="text" maxlength="180" placeholder="Thank you for choosing us!"></div>
+        <div class="form-group"><label for="invoiceTerms">Invoice terms / notes</label><textarea id="invoiceTerms" rows="3" placeholder="Payment terms and conditions"></textarea></div>
+      </div>
+      <div class="vine-settings-switches">
+        <label><span><b>Show business logo on documents</b><small>Include your logo where document templates support it.</small></span><input id="invoiceShowLogo" type="checkbox"></label>
+        <label><span><b>Show business contact details</b><small>Print your business phone and email.</small></span><input id="invoiceShowContact" type="checkbox"></label>
+      </div>
+    </article>
+    <article class="dashboard-panel vine-settings-card">
+      <div class="vine-settings-title"><span>08</span><div><h3>Data & Security</h3><p>Back up your records and protect your account.</p></div></div>
+      <div class="vine-security-actions">
+        <button type="button" class="btn btn-secondary" onclick="backupVineData()">Download business backup</button>
+        <button type="button" class="btn btn-secondary" onclick="vineExportSettings()">Export settings</button>
+      </div>
+      <div class="form-group"><label for="newAccountPassword">Change account password</label><input id="newAccountPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Enter a new password (8+ characters)"></div>
+      <button type="button" class="btn btn-secondary" onclick="vineChangeAccountPassword()">Update password</button>
+      <p class="vine-settings-note">Backups are downloaded to your device. Keep them in a secure location. Signing out ends your current VINE session.</p>
+      <button type="button" class="btn btn-secondary" onclick="vineLogout()">Sign out of this account</button>
+    </article>
+  </div>
+  <div class="vine-settings-savebar"><span id="vineSettingsStatus" role="status">Your settings are ready to edit.</span><button type="button" class="btn btn-primary" onclick="saveSettings()">Save All Settings</button></div>
+  <div class="dashboard-panel"><h3>About VINE BeautySuite</h3><p>VINE BeautySuite helps salon owners, barbershops and beauty parlours manage their daily operations. Beauty business. Brilliantly managed.</p></div>
+</section>
 
 
             <footer class="app-footer">
@@ -1057,7 +1067,7 @@ async function copyVineSupportRequest(){
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 
-<script src="app.js?v=47"></script>
+<script src="app.js?v=48"></script>
 <script src="booking-portal.js"></script>
 <script src="whatsapp.js"></script>
 <script src="mpesa.js"></script>

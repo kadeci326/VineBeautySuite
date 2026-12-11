@@ -1934,3 +1934,34 @@ body:has(#sidebar.open)::after {
         padding: 11px 12px;
     }
 }
+
+
+/* VINE BEAUTYSUITE — COMPLETE SETTINGS CENTRE */
+.vine-settings-intro{display:flex;flex-direction:column;gap:5px;padding:18px 20px;margin:0 0 18px;border:1px solid #f1d7e2;border-radius:14px;background:linear-gradient(110deg,#fff0f5,#fff)}
+.vine-settings-intro strong{color:#14243d;font-size:16px}.vine-settings-intro span{font-size:13px;color:#718096}
+.vine-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.vine-settings-card{min-width:0;padding:22px}
+.vine-settings-title{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px}
+.vine-settings-title>span{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#fff0f5;color:#bd527c;font-size:12px;font-weight:800}
+.vine-settings-title h3{margin:0 0 5px;color:#14243d;font-size:17px}.vine-settings-title p{margin:0;color:#8792a5;font-size:12px;line-height:1.5}
+.vine-settings-card .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.vine-settings-card .form-group{min-width:0;margin-bottom:14px}
+.vine-settings-card input:not([type=checkbox]):not([type=color]),.vine-settings-card select,.vine-settings-card textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #e6eaf0;border-radius:9px;background:#fff;color:#263247}
+.vine-settings-card input[type=color]{width:100%;height:42px;border:1px solid #e6eaf0;border-radius:9px;background:#fff;padding:4px}
+.vine-settings-card label{font-size:12px;font-weight:600;color:#4b5870}
+.vine-settings-switches{display:grid;gap:0}
+.vine-settings-switches>label{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #f0f2f6;cursor:pointer}
+.vine-settings-switches>label:last-child{border-bottom:0}
+.vine-settings-switches span{display:flex;flex-direction:column;gap:3px}.vine-settings-switches b{font-size:13px;color:#263247}.vine-settings-switches small{font-size:11px;font-weight:400;color:#8792a5;line-height:1.4}
+.vine-settings-switches input{width:18px;height:18px;flex:0 0 18px;accent-color:#d66a91}
+.vine-hours-list{display:grid;gap:0;margin-bottom:15px}
+.vine-hours-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #f0f2f6}
+.vine-hours-row b{font-size:12px;color:#39465c}.vine-hours-head{background:#fbfcfe;padding:10px;border-radius:8px}
+.vine-hours-row input[type=time]{min-width:0;width:100%;padding:8px 5px;border:1px solid #e6eaf0;border-radius:7px;font-size:11px}
+.vine-hours-check{display:flex;align-items:center;gap:5px;font-size:11px!important;white-space:nowrap}.vine-hours-check input{accent-color:#d66a91}
+.vine-settings-note{margin-top:12px;padding:11px 12px;border-radius:9px;background:#f8f9fc;color:#718096;font-size:11px;line-height:1.55}
+.vine-security-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.vine-settings-savebar{position:sticky;bottom:12px;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:14px;margin:18px 0;padding:14px 16px;border:1px solid #f0d9e3;border-radius:13px;background:rgba(255,255,255,.96);box-shadow:0 8px 25px rgba(20,36,61,.10);backdrop-filter:blur(8px)}
+.vine-settings-savebar span{font-size:12px;color:#718096;line-height:1.4}
+@media(max-width:1000px){.vine-settings-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.vine-settings-card{padding:16px}.vine-settings-card .form-grid{grid-template-columns:1fr;gap:0}.vine-hours-row{grid-template-columns:.9fr .8fr 1fr 1fr;gap:5px}.vine-hours-row input[type=time]{font-size:10px}.vine-settings-savebar{align-items:stretch;flex-direction:column}.vine-settings-savebar button{width:100%}}
