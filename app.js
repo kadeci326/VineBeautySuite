@@ -154,6 +154,7 @@ async function initializeVine() {
 
         updateDate();
         renderAll();
+        if (window.location.hash === "#appointments") showPage("appointments");
         hideAppError();
         vineStartAppointmentRealtime();
 
