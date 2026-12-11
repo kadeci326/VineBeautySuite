@@ -1809,6 +1809,9 @@ function vineSetValue(id,value){const el=document.getElementById(id);if(el)el.va
 function vineSetCheck(id,value){const el=document.getElementById(id);if(el)el.checked=!!value;}
 function renderSettings() {
   const cfg=vineSettingsValue();
+  document.documentElement.style.setProperty("--navy",cfg.primary||"#14243d");
+  document.documentElement.style.setProperty("--pink",cfg.accent||"#e889ae");
+  const logo=document.querySelector(".sidebar-brand img");if(logo&&cfg.logo)logo.src=cfg.logo;
   vineSetValue("businessName",settings.name);vineSetValue("businessPhone",settings.phone);vineSetValue("businessType",settings.type);
   ["businessEmail","businessLocation","businessLogo","brandPrimary","brandAccent","specialHours","appointmentInterval","advanceBookingDays","minimumNoticeHours","defaultAppointmentDuration","defaultPaymentMethod","defaultTaxRate","invoicePrefix","receiptFooter","invoiceTerms"].forEach(id=>{
     const map={businessEmail:cfg.email,businessLocation:cfg.location,businessLogo:cfg.logo,brandPrimary:cfg.primary,brandAccent:cfg.accent,specialHours:cfg.specialHours,appointmentInterval:cfg.appointmentInterval,advanceBookingDays:cfg.advanceBookingDays,minimumNoticeHours:cfg.minimumNoticeHours,defaultAppointmentDuration:cfg.defaultAppointmentDuration,defaultPaymentMethod:cfg.defaultPaymentMethod,defaultTaxRate:cfg.taxRate,invoicePrefix:cfg.invoicePrefix,receiptFooter:cfg.receiptFooter,invoiceTerms:cfg.invoiceTerms};
@@ -1849,7 +1852,7 @@ async function saveSettings() {
     };
     if(status)status.textContent="Saving all settings...";
     const supabase=requireSupabase();
-    const {error:profileError}=await supabase.from("businesses").update({business_name:name,phone,type:undefined,business_type:type}).eq("id",businessId).eq("owner_id",currentUser.id);
+    const {error:profileError}=await supabase.from("businesses").update({business_name:name,phone,business_type:type}).eq("id",businessId).eq("owner_id",currentUser.id);
     if(profileError)throw profileError;
     const {error:settingsError}=await supabase.from("business_settings").upsert({business_id:businessId,settings:cfg,updated_at:new Date().toISOString()},{onConflict:"business_id"});
     if(settingsError)throw settingsError;
