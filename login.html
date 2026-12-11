@@ -165,13 +165,11 @@
 
     <h2>Welcome Back</h2>
 
-    <div id="sessionStatus" role="status" aria-live="polite" style="padding:14px;border-radius:10px;background:#fff0f5;color:#8f3e60;text-align:center;font-size:14px;line-height:1.5;margin-bottom:18px">
-        Checking this device for your saved VINE login...
-    </div>
+    <div id="sessionStatus" role="status" aria-live="polite" style="display:none;padding:14px;border-radius:10px;background:#fff0f5;color:#8f3e60;text-align:center;font-size:14px;line-height:1.5;margin-bottom:18px"></div>
     <button type="button" id="retrySessionBtn" style="display:none;margin:0 0 18px;background:#14243d">Try saved login again</button>
     <div id="message" role="status" aria-live="polite"></div>
 
-    <form id="loginForm" style="display:none">
+    <form id="loginForm">
 
         <div class="form-group">
             <label for="email">Email Address</label>
@@ -201,7 +199,7 @@
 
     </form>
 
-    <div class="links" id="registerLinks" style="display:none">
+    <div class="links" id="registerLinks">
         Don't have an account?
         <a href="register.html">Create Account</a>
     </div>
@@ -408,11 +406,8 @@ loginForm.addEventListener("submit", async function(event) {
     }
 });
 
-if (new URLSearchParams(window.location.search).get("manual") === "1") {
-    showLoginForm();
-} else {
-    restoreExistingLogin();
-}
+// Show the sign-in form immediately. Do not block the page on saved-session recovery.
+showLoginForm();
 </script>
 
 
