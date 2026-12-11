@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#14243d">
     <title>VINE BeautySuite | Business Dashboard</title>
-    <link rel="stylesheet" href="style.css?v=49">
+    <link rel="stylesheet" href="style.css?v=50">
     <link rel="manifest" href="manifest.json">
 
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -887,6 +887,19 @@
 <section class="page-section" id="settings">
   <div class="section-heading"><div><h2>Business Settings</h2><p>Manage your business, appointments, payments, team access and data preferences.</p></div></div>
   <div class="vine-settings-intro"><strong>One place for your entire business.</strong><span>Changes are saved securely to your VINE business account.</span></div>
+  <article class="dashboard-panel vine-settings-card vine-display-settings">
+    <div class="vine-settings-title"><span>09</span><div><h3>Display & Personalisation</h3><p>Customise how VINE looks on this device. Your choices are remembered for this business.</p></div></div>
+    <div class="form-grid">
+      <div class="form-group"><label for="vineDisplayMode">Appearance</label><select id="vineDisplayMode" onchange="vineApplyDisplayPreferences(true)"><option value="light">Light mode</option><option value="dark">Dark mode</option></select></div>
+      <div class="form-group"><label for="vineFontSize">Font size</label><select id="vineFontSize" onchange="vineApplyDisplayPreferences(true)"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></div>
+      <div class="form-group"><label for="vineSidebarStyle">Sidebar layout</label><select id="vineSidebarStyle" onchange="vineApplyDisplayPreferences(true)"><option value="expanded">Expanded</option><option value="compact">Compact</option></select></div>
+      <div class="form-group"><label for="vineColourTheme">Colour theme</label><select id="vineColourTheme" onchange="vineApplyDisplayPreferences(true)"><option value="pink">VINE Pink</option><option value="blue">Ocean Blue</option><option value="purple">Royal Purple</option><option value="green">Fresh Green</option></select></div>
+    </div>
+    <div class="vine-settings-switches">
+      <label><span><b>Reduce animations</b><small>Use fewer transitions and motion effects.</small></span><input id="vineReduceMotion" type="checkbox" onchange="vineApplyDisplayPreferences(true)"></label>
+    </div>
+    <p class="vine-settings-note">Display choices are saved automatically on this device and do not change your business-wide settings.</p>
+  </article>
   <div class="vine-settings-grid">
     <article class="dashboard-panel vine-settings-card">
       <div class="vine-settings-title"><span>01</span><div><h3>Business Profile & Branding</h3><p>Your public business details and brand identity.</p></div></div>
@@ -1067,7 +1080,7 @@ async function copyVineSupportRequest(){
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 
-<script src="app.js?v=48"></script>
+<script src="app.js?v=49"></script>
 <script src="booking-portal.js"></script>
 <script src="whatsapp.js"></script>
 <script src="mpesa.js"></script>

@@ -1797,6 +1797,47 @@ const vineSettingDefaults = {
   notifications:{booking:true,reminder:true,lowStock:true,payment:true,birthday:true,whatsapp:true},
   invoicePrefix:"VINE",receiptFooter:"Thank you for choosing us!",invoiceTerms:"",invoiceShowLogo:true,invoiceShowContact:true
 };
+function vineDisplayStorageKey(){return "vineDisplayPreferences_"+(businessId||"default");}
+function vineReadDisplayPreferences(){
+  const defaults={mode:"light",fontSize:"medium",sidebar:"expanded",theme:"pink",reduceMotion:false};
+  try{return Object.assign(defaults,JSON.parse(localStorage.getItem(vineDisplayStorageKey())||"{}"));}catch(error){return defaults;}
+}
+function vineApplyDisplayPreferences(save){
+  const cfg=vineReadDisplayPreferences();
+  const get=id=>document.getElementById(id);
+  if(save){
+    cfg.mode=get("vineDisplayMode")?.value||cfg.mode;
+    cfg.fontSize=get("vineFontSize")?.value||cfg.fontSize;
+    cfg.sidebar=get("vineSidebarStyle")?.value||cfg.sidebar;
+    cfg.theme=get("vineColourTheme")?.value||cfg.theme;
+    cfg.reduceMotion=!!get("vineReduceMotion")?.checked;
+    localStorage.setItem(vineDisplayStorageKey(),JSON.stringify(cfg));
+  }
+  document.body.classList.toggle("vine-dark",cfg.mode==="dark");
+  document.body.classList.toggle("vine-compact-sidebar",cfg.sidebar==="compact");
+  document.body.classList.toggle("vine-reduce-motion",!!cfg.reduceMotion);
+  document.documentElement.style.fontSize=cfg.fontSize==="small"?"14px":cfg.fontSize==="large"?"18px":"16px";
+  const themes={
+    pink:{navy:"#14243d",pink:"#e889ae",pinkDark:"#d66a91",pinkLight:"#fff0f5"},
+    blue:{navy:"#12324a",pink:"#55a6d8",pinkDark:"#347eae",pinkLight:"#eaf6ff"},
+    purple:{navy:"#30234d",pink:"#a78bdf",pinkDark:"#8063bd",pinkLight:"#f3efff"},
+    green:{navy:"#173c35",pink:"#65b99b",pinkDark:"#398e70",pinkLight:"#eaf8f1"}
+  };
+  const theme=themes[cfg.theme]||themes.pink;
+  document.documentElement.style.setProperty("--navy",theme.navy);
+  document.documentElement.style.setProperty("--navy-light",theme.navy);
+  document.documentElement.style.setProperty("--pink",theme.pink);
+  document.documentElement.style.setProperty("--pink-dark",theme.pinkDark);
+  document.documentElement.style.setProperty("--pink-light",theme.pinkLight);
+  if(!save){
+    if(get("vineDisplayMode"))get("vineDisplayMode").value=cfg.mode;
+    if(get("vineFontSize"))get("vineFontSize").value=cfg.fontSize;
+    if(get("vineSidebarStyle"))get("vineSidebarStyle").value=cfg.sidebar;
+    if(get("vineColourTheme"))get("vineColourTheme").value=cfg.theme;
+    if(get("vineReduceMotion"))get("vineReduceMotion").checked=!!cfg.reduceMotion;
+  }
+}
+
 function vineSettingsValue() {
   return Object.assign({},vineSettingDefaults,businessSettings||{},{
     hours:Object.assign({},vineSettingDefaults.hours,(businessSettings||{}).hours||{}),
@@ -1809,6 +1850,7 @@ function vineSetValue(id,value){const el=document.getElementById(id);if(el)el.va
 function vineSetCheck(id,value){const el=document.getElementById(id);if(el)el.checked=!!value;}
 function renderSettings() {
   const cfg=vineSettingsValue();
+  vineApplyDisplayPreferences(false);
   document.documentElement.style.setProperty("--navy",cfg.primary||"#14243d");
   document.documentElement.style.setProperty("--pink",cfg.accent||"#e889ae");
   const logo=document.querySelector(".sidebar-brand img");if(logo&&cfg.logo)logo.src=cfg.logo;

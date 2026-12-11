@@ -1965,3 +1965,23 @@ body:has(#sidebar.open)::after {
 .vine-settings-savebar span{font-size:12px;color:#718096;line-height:1.4}
 @media(max-width:1000px){.vine-settings-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.vine-settings-card{padding:16px}.vine-settings-card .form-grid{grid-template-columns:1fr;gap:0}.vine-hours-row{grid-template-columns:.9fr .8fr 1fr 1fr;gap:5px}.vine-hours-row input[type=time]{font-size:10px}.vine-settings-savebar{align-items:stretch;flex-direction:column}.vine-settings-savebar button{width:100%}}
+
+
+/* DISPLAY & PERSONALISATION */
+body.vine-dark{--background:#111827;--white:#1c2637;--text:#e8edf5;--muted:#a7b2c3;--border:#354155;--shadow:0 8px 28px rgba(0,0,0,.22);color:var(--text);background:var(--background)}
+body.vine-dark .main-content,body.vine-dark .content-wrapper,body.vine-dark .page-content{background:var(--background);color:var(--text)}
+body.vine-dark .topbar,body.vine-dark .panel,body.vine-dark .panel-card,body.vine-dark .quick-panel,body.vine-dark .stat-card,body.vine-dark .table-wrapper,body.vine-dark .table-responsive,body.vine-dark .modal-content,body.vine-dark .vine-settings-card,body.vine-dark .vine-settings-savebar,body.vine-dark .vine-growth-panel,body.vine-dark .vine-calendar-panel,body.vine-dark .vine-upcoming-panel{background:#1c2637!important;color:#e8edf5!important;border-color:#354155!important}
+body.vine-dark h1,body.vine-dark h2,body.vine-dark h3,body.vine-dark h4,body.vine-dark p,body.vine-dark label,body.vine-dark td,body.vine-dark th,body.vine-dark .section-heading,body.vine-dark .panel-heading{color:#e8edf5}
+body.vine-dark input:not([type=checkbox]):not([type=color]),body.vine-dark select,body.vine-dark textarea{background:#111827!important;color:#e8edf5!important;border-color:#46536a!important}
+body.vine-dark table{color:#e8edf5}body.vine-dark th{background:#263449!important}body.vine-dark td{border-color:#354155!important}
+body.vine-dark .vine-settings-intro,body.vine-dark .vine-settings-note{background:#263449!important;color:#bdc8d8!important;border-color:#46536a!important}
+body.vine-dark .vine-settings-title h3,body.vine-dark .vine-settings-switches b{color:#f3f6fb}
+body.vine-dark .vine-settings-switches small,body.vine-dark .vine-settings-title p,body.vine-dark .vine-settings-savebar span{color:#a7b2c3}
+body.vine-dark .vine-hours-head{background:#263449!important}
+body.vine-compact-sidebar .sidebar{width:86px;padding-left:10px;padding-right:10px}
+body.vine-compact-sidebar .sidebar .nav-label,body.vine-compact-sidebar .sidebar .business-label,body.vine-compact-sidebar .sidebar .brand-text{display:none!important}
+body.vine-compact-sidebar .sidebar .nav-item{justify-content:center;padding-left:8px;padding-right:8px}
+body.vine-compact-sidebar .main-content{margin-left:86px}
+body.vine-compact-sidebar .sidebar-brand{justify-content:center}
+body.vine-reduce-motion *,body.vine-reduce-motion *::before,body.vine-reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+@media(max-width:760px){body.vine-compact-sidebar .sidebar{width:255px}body.vine-compact-sidebar .main-content{margin-left:0}body.vine-compact-sidebar .sidebar .nav-label,body.vine-compact-sidebar .sidebar .business-label{display:initial!important}}
