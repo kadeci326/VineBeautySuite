@@ -689,6 +689,7 @@ function renderAppointments() {
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
                     <button class="action-btn" onclick="editAppointment('${escapeHTML(item.id)}')">Edit</button>
                     <button class="action-btn" onclick="changeAppointmentStatus('${escapeHTML(item.id)}')">Status</button>
+                    <button class="action-btn" style="color:#b42318;border-color:#f2c6c2" onclick="deleteAppointment('${escapeHTML(item.id)}')">Delete</button>
                     <button type="button" class="vine-whatsapp-btn vine-whatsapp-inline" onclick="vineOpenAppointmentWhatsApp('${escapeHTML(item.id)}')">WhatsApp</button>
                 </div>
             </td>
@@ -816,6 +817,27 @@ async function editAppointment(id) {
     }
 }
 
+async function deleteAppointment(id) {
+    const item = appointments.find(row => String(row.id) === String(id));
+    if (!item) { alert("Appointment not found. Please refresh and try again."); return; }
+    const confirmed = confirm(
+        "Delete this appointment permanently?\n\nCustomer: " + item.customer +
+        "\nService: " + item.service +
+        "\nDate: " + item.date +
+        "\nTime: " + item.time +
+        "\n\nThis action cannot be undone."
+    );
+    if (!confirmed) return;
+    try {
+        await deleteRow("appointments", item.id);
+        await loadCloudData();
+        renderAll();
+        alert("Appointment deleted successfully.");
+    } catch (error) {
+        showAppError(error.message);
+        alert("Could not delete appointment: " + error.message);
+    }
+}
 async function changeAppointmentStatus(id) {
     try {
         const item = appointments.find(row => String(row.id) === String(id));
