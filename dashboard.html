@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#14243d">
     <title>VINE BeautySuite | Business Dashboard</title>
-    <link rel="stylesheet" href="style.css?v=51">
+    <link rel="stylesheet" href="style.css?v=52">
     <link rel="manifest" href="manifest.json">
 
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,7 +31,7 @@
                 <span>▦</span><span class="nav-label">Dashboard</span></button>
 
             <button class="nav-item" data-page="appointments">
-                <span>▣</span><span class="nav-label">Appointments</span></button>
+                <span>▣</span><span class="nav-label">Appointments</span><span class="vine-pending-badge" id="vinePendingAppointmentBadge" hidden>0</span></button>
 
             <button class="nav-item" data-page="customers">
                 <span>♙</span><span class="nav-label">Customers</span></button>
@@ -94,6 +94,7 @@
             </div>
 
             <div class="topbar-right">
+                <div class="vine-alerts-wrap"><button type="button" id="vineAlertsButton" class="vine-alerts-button" onclick="vineToggleAppointmentAlerts()" aria-label="Appointment notifications" aria-expanded="false">♧<span class="vine-alerts-badge" id="vinePendingAlertBadge" hidden>0</span></button><div class="vine-alerts-panel" id="vineAlertsPanel" hidden><div class="vine-alerts-panel-head"><div><strong>Appointment alerts</strong><small id="vineAlertsSummary">No pending bookings</small></div><button type="button" onclick="vineToggleAppointmentAlerts(false)" aria-label="Close">×</button></div><div class="vine-alerts-actions"><button type="button" class="action-btn" onclick="vineEnableDesktopAlerts()">Enable desktop alerts</button><button type="button" class="action-btn" onclick="vineTestAppointmentSound()">Test sound</button></div><div id="vineRecentAppointmentAlerts" class="vine-recent-alerts"></div><button type="button" class="vine-alerts-viewall" onclick="vineOpenAppointmentsFromAlert()">View all appointments</button></div></div>
                 <span id="todayDate"></span>
                 <div class="user-avatar">V</div>
             </div>
@@ -1106,7 +1107,7 @@ async function copyVineSupportRequest(){
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 
-<script src="app.js?v=50"></script>
+<script src="app.js?v=51"></script>
 <script src="booking-portal.js"></script>
 <script src="whatsapp.js"></script>
 <script src="mpesa.js"></script>

@@ -155,6 +155,7 @@ async function initializeVine() {
         updateDate();
         renderAll();
         hideAppError();
+        vineStartAppointmentRealtime();
 
         supabase.auth.onAuthStateChange((event, newSession) => {
             if (event === "SIGNED_OUT") {
@@ -249,7 +250,8 @@ async function loadCloudData() {
             date: row.appointment_date,
             time: formatTimeForDisplay(row.appointment_time),
             status: row.status || "Pending",
-            notes: row.notes || ""
+            notes: row.notes || "",
+            createdAt: row.created_at || ""
         };
     });
 
@@ -671,6 +673,7 @@ function vineOpenAppointmentWhatsApp(id) {
 
 function renderAppointments() {
     renderAppointmentCalendar();
+    vineRenderAppointmentAlertUI();
     const tbody = document.getElementById("appointmentsTable");
     if (!tbody) return;
 
@@ -2550,3 +2553,28 @@ async function vineDeleteCustomerReview(id) {
         alert("Could not delete review: " + error.message);
     }
 }
+
+
+/* REAL-TIME APPOINTMENT ALERTS */
+let vineAppointmentChannel=null, vineAlertAudioContext=null;
+const vineSeenAppointmentAlerts=new Set();
+function vineRenderAppointmentAlertUI(){
+ const pending=appointments.filter(x=>String(x.status||"Pending").toLowerCase()==="pending").sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+ const count=pending.length;
+ ["vinePendingAppointmentBadge","vinePendingAlertBadge"].forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=!count;el.textContent=count>99?"99+":String(count);}});
+ const summary=document.getElementById("vineAlertsSummary");if(summary)summary.textContent=count+" pending booking"+(count===1?"":"s");
+ const list=document.getElementById("vineRecentAppointmentAlerts");if(!list)return;
+ if(!count){list.innerHTML='<p class="vine-alerts-empty">You are all caught up. New bookings will appear here.</p>';return;}
+ list.innerHTML=pending.slice(0,6).map(x=>{const d=x.date?new Date(x.date+"T00:00:00").toLocaleDateString("en-KE",{day:"numeric",month:"short"}):"";return '<button type="button" class="vine-alert-item" onclick="vineOpenAppointmentsFromAlert()"><span class="vine-alert-item-icon">✦</span><span><strong>'+escapeHTML(x.customer)+'</strong><small>'+escapeHTML(x.service)+' · '+escapeHTML(d)+' · '+escapeHTML(x.time)+'</small></span><span class="vine-alert-item-status">Pending</span></button>';}).join("");
+}
+function vineToggleAppointmentAlerts(force){const p=document.getElementById("vineAlertsPanel"),b=document.getElementById("vineAlertsButton");if(!p||!b)return;const open=typeof force==="boolean"?force:p.hidden;p.hidden=!open;b.setAttribute("aria-expanded",String(open));}
+function vineOpenAppointmentsFromAlert(){vineToggleAppointmentAlerts(false);showPage("appointments");}
+function vineUnlockAppointmentAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!vineAlertAudioContext)vineAlertAudioContext=new C();if(vineAlertAudioContext.state==="suspended")vineAlertAudioContext.resume();return vineAlertAudioContext;}catch(e){return null;}}
+function vinePlayAppointmentAlertSound(){const c=vineUnlockAppointmentAudio();if(!c)return;try{const t=c.currentTime;[0,.22].forEach((offset,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=i?1175:880;g.gain.setValueAtTime(.0001,t+offset);g.gain.exponentialRampToValueAtTime(.12,t+offset+.025);g.gain.exponentialRampToValueAtTime(.0001,t+offset+.18);o.connect(g);g.connect(c.destination);o.start(t+offset);o.stop(t+offset+.19);});}catch(e){}}
+async function vineEnableDesktopAlerts(){vineUnlockAppointmentAudio();if(!("Notification"in window)){alert("This browser does not support desktop notifications. Keep VINE open for live alerts.");return;}try{const p=await Notification.requestPermission();if(p==="granted"){alert("Desktop appointment alerts are enabled on this browser.");vinePlayAppointmentAlertSound();}else alert("Allow notifications for this site in your browser settings to receive desktop alerts.");}catch(e){alert("Could not enable desktop alerts. Check browser permissions.");}}
+function vineTestAppointmentSound(){vineUnlockAppointmentAudio();vinePlayAppointmentAlertSound();}
+function vineShowAppointmentToast(x){let t=document.getElementById("vineAppointmentToast");if(!t){t=document.createElement("div");t.id="vineAppointmentToast";t.className="vine-appointment-toast";document.body.appendChild(t);}t.innerHTML='<div class="vine-toast-icon">✦</div><div class="vine-toast-copy"><strong>New appointment booking!</strong><span>'+escapeHTML(x.customer)+' booked '+escapeHTML(x.service)+' for '+escapeHTML(x.date)+' at '+escapeHTML(x.time)+'.</span></div><button type="button" onclick="vineOpenAppointmentsFromAlert()">View</button><button type="button" aria-label="Dismiss" onclick="document.getElementById(\\'vineAppointmentToast\\')?.remove()">×</button>';if(t._hideTimer)clearTimeout(t._hideTimer);t._hideTimer=setTimeout(()=>t.remove(),12000);}
+async function vineShowDesktopAppointmentNotification(x){if(!("Notification"in window)||Notification.permission!=="granted")return;const title="New appointment booking",body=x.customer+" · "+x.service+" · "+x.date+" at "+x.time;try{const reg=await navigator.serviceWorker?.getRegistration();if(reg&&reg.showNotification)await reg.showNotification(title,{body,icon:"./vine-icon.svg",badge:"./vine-icon.svg",tag:"vine-appointment-"+x.id,renotify:true,data:{url:new URL("dashboard.html#appointments",location.href).toString()}});else new Notification(title,{body,tag:"vine-appointment-"+x.id});}catch(e){try{new Notification(title,{body});}catch(ignored){}}}
+async function vineHandleNewAppointment(payload){const row=payload&&payload.new;if(!row||!row.id||vineSeenAppointmentAlerts.has(row.id))return;vineSeenAppointmentAlerts.add(row.id);try{await loadCloudData();renderAll();}catch(e){console.error("Could not refresh new appointment:",e);}const x=appointments.find(a=>String(a.id)===String(row.id));if(!x||document.getElementById("notifyBooking")?.checked===false)return;vineShowAppointmentToast(x);vinePlayAppointmentAlertSound();vineShowDesktopAppointmentNotification(x);}
+function vineStartAppointmentRealtime(){if(!businessId||vineAppointmentChannel)return;vineAppointmentChannel=requireSupabase().channel("vine-appointments-"+businessId).on("postgres_changes",{event:"INSERT",schema:"public",table:"appointments",filter:"business_id=eq."+businessId},payload=>vineHandleNewAppointment(payload)).subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("VINE live appointment alerts:",status);});}
+window.addEventListener("beforeunload",()=>{if(vineAppointmentChannel&&window.vineSupabase){window.vineSupabase.removeChannel(vineAppointmentChannel);vineAppointmentChannel=null;}});
