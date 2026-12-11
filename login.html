@@ -408,7 +408,11 @@ loginForm.addEventListener("submit", async function(event) {
     }
 });
 
-restoreExistingLogin();
+if (new URLSearchParams(window.location.search).get("manual") === "1") {
+    showLoginForm();
+} else {
+    restoreExistingLogin();
+}
 </script>
 
 
