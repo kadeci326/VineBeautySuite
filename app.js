@@ -1900,10 +1900,14 @@ function renderSales() {
           <tr><td>${escapeHTML(item.description)}</td><td>${money(item.amount)}</td>
           <td><span class="vine-payment-chip">${escapeHTML(item.method)}</span></td>
           <td>${escapeHTML(item.date)}</td>
-          <td class="vine-sale-actions"><button class="action-btn" onclick="printSaleReceipt(${index})">Receipt</button></td></tr>
+          <td class="vine-sale-actions">
+            <button class="action-btn" onclick="printSaleReceipt(${index})">Receipt</button>
+            <button class="action-btn" style="background:#fee2e2;color:#991b1b;margin-left:6px" onclick="deleteSaleRecord('${escapeHTML(item.id)}')">Delete</button>
+          </td></tr>
         `).join('') || emptyRow(5, 'No sales recorded yet.');
         const head = table.closest('table')?.querySelector('thead tr');
-        if (head && head.children.length === 4) head.insertAdjacentHTML('beforeend','<th>Receipt</th>');
+        if (head && head.children.length === 4) head.insertAdjacentHTML('beforeend','<th>Actions</th>');
+        else if (head && head.children.length === 5 && head.lastElementChild.textContent.trim() === 'Receipt') head.lastElementChild.textContent = 'Actions';
     }
     let summary = document.getElementById('vineSalesPeriodSummary');
     const section = document.getElementById('sales');
@@ -1916,6 +1920,21 @@ function renderSales() {
       <div class="vine-report-card"><span>Today's sales</span><strong>${money(vinePeriodTotal('today'))}</strong></div>
       <div class="vine-report-card"><span>Last 7 days</span><strong>${money(vinePeriodTotal('week'))}</strong></div>
       <div class="vine-report-card"><span>This month</span><strong>${money(vinePeriodTotal('month'))}</strong></div>`;
+}
+
+async function deleteSaleRecord(id) {
+    const sale = sales.find(item => String(item.id) === String(id));
+    if (!sale) return;
+    if (!confirm('Delete this sale record for ' + money(sale.amount) + '? This cannot be undone.')) return;
+    try {
+        await deleteRow('sales', sale.id);
+        await loadCloudData();
+        renderAll();
+        alert('Sale record deleted successfully.');
+    } catch (error) {
+        showAppError(error.message);
+        alert('Could not delete this sale record: ' + error.message);
+    }
 }
 
 function addSale() {
