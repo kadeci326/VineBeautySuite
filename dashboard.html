@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#14243d">
     <title>VINE BeautySuite | Business Dashboard</title>
-    <link rel="stylesheet" href="style.css?v=50">
+    <link rel="stylesheet" href="style.css?v=51">
     <link rel="manifest" href="manifest.json">
 
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,6 +35,9 @@
 
             <button class="nav-item" data-page="customers">
                 <span>♙</span><span class="nav-label">Customers</span></button>
+
+            <button class="nav-item" data-page="reviews">
+                <span>★</span><span class="nav-label">Customer Reviews</span></button>
 
             <button class="nav-item" data-page="services">
                 <span>✦</span><span class="nav-label">Services</span></button>
@@ -835,6 +838,29 @@
             </section>
 
 
+            <!-- ================= CUSTOMER REVIEWS ================= -->
+
+            <section class="page-section" id="reviews">
+                <div class="section-heading">
+                    <div><h2>Customer Reviews & Ratings</h2><p>Collect feedback, celebrate great experiences and respond to customers.</p></div>
+                </div>
+                <div class="stats-grid vine-review-stats">
+                    <div class="stat-card"><div class="stat-icon pink">★</div><p>Average public rating</p><h2 id="vineReviewAverage">—</h2></div>
+                    <div class="stat-card"><div class="stat-icon navy">✓</div><p>Published reviews</p><h2 id="vineReviewPublishedCount">0</h2></div>
+                    <div class="stat-card"><div class="stat-icon pink">◷</div><p>Awaiting approval</p><h2 id="vineReviewPendingCount">0</h2></div>
+                </div>
+                <div class="dashboard-panel vine-review-share">
+                    <div><h3>Share your review link</h3><p>Send this link to customers after their visit. They can leave a star rating and a comment without creating an account.</p></div>
+                    <div class="vine-review-link-row"><input id="vineReviewShareLink" type="url" readonly aria-label="Customer review link"><button class="btn btn-primary" onclick="vineCopyCustomerReviewLink()">Copy review link</button></div>
+                    <small>New reviews are private until you approve them. Only published reviews count toward your public average.</small>
+                </div>
+                <div class="dashboard-panel vine-review-list-panel">
+                    <div class="vine-review-list-heading"><div><h3>Customer feedback</h3><p>Publish, hide, reply to or delete reviews.</p></div></div>
+                    <div id="vineCustomerReviewsList" class="vine-customer-reviews-list"><div class="vine-review-empty">Loading customer reviews...</div></div>
+                </div>
+            </section>
+
+
             <!-- ================= REPORTS ================= -->
 
             <section class="page-section" id="reports">
@@ -1080,7 +1106,7 @@ async function copyVineSupportRequest(){
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 
-<script src="app.js?v=49"></script>
+<script src="app.js?v=50"></script>
 <script src="booking-portal.js"></script>
 <script src="whatsapp.js"></script>
 <script src="mpesa.js"></script>

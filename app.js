@@ -26,6 +26,7 @@ let invoices = [];
 let loyaltyTransactions = [];
 let waitlistEntries = [];
 let marketingCampaigns = [];
+let customerReviews = [];
 let settings = { name: "", phone: "", type: "Combined Business" };
 let businessSettings = {};
 
@@ -37,6 +38,7 @@ const pageTitles = {
     dashboard: ["Dashboard", "Welcome to your business overview."],
     appointments: ["Appointments", "Manage customer bookings."],
     customers: ["Customers", "Manage your customer database."],
+    reviews: ["Customer Reviews & Ratings", "Read, respond to and manage customer feedback."],
     services: ["Services", "Manage your business services."],
     staff: ["Staff Management", "Manage your business team."],
     inventory: ["Inventory", "Monitor your products and stock."],
@@ -182,10 +184,11 @@ async function loadCloudData() {
         supabase.from("loyalty_transactions").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
         supabase.from("appointment_waitlist").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
         supabase.from("marketing_campaigns").select("*").eq("business_id", businessId).order("created_at", { ascending: false }),
-        supabase.from("business_settings").select("settings").eq("business_id", businessId).maybeSingle()
+        supabase.from("business_settings").select("settings").eq("business_id", businessId).maybeSingle(),
+        supabase.from("customer_reviews").select("*").eq("business_id", businessId).order("created_at", { ascending: false })
     ]);
 
-    const tableNames = ["customers", "services", "staff", "inventory", "appointments", "sales", "invoices", "loyalty transactions", "appointment waitlist", "marketing campaigns", "business settings"];
+    const tableNames = ["customers", "services", "staff", "inventory", "appointments", "sales", "invoices", "loyalty transactions", "appointment waitlist", "marketing campaigns", "business settings", "customer reviews"];
     for (let i = 0; i < requests.length; i++) {
         if (requests[i].error) {
             throw new Error("Could not load " + tableNames[i] + ": " + requests[i].error.message);
@@ -279,6 +282,7 @@ async function loadCloudData() {
     }));
     marketingCampaigns = requests[9].data || [];
     businessSettings = (requests[10].data && requests[10].data.settings) || {};
+    customerReviews = requests[11].data || [];
 
 }
 
@@ -1930,6 +1934,7 @@ function renderAll() {
     renderDashboard();
     renderAppointments();
     renderCustomers();
+    renderCustomerReviews();
     renderServices();
     renderStaff();
     renderInventory();
@@ -2430,4 +2435,118 @@ function renderVineGrowthInsights() {
       <div class="vine-growth-metrics"><div><small>Returning-customer rate</small><strong>${retention}%</strong></div><div><small>No-show rate</small><strong>${noShowRate}%</strong></div><div><small>Completed visits</small><strong>${completed.length}</strong></div><div><small>No-shows recorded</small><strong>${noShows.length}</strong></div></div>
       <div class="vine-insight-columns"><div><h4>Completed appointments by staff</h4>${staffRows.map(x=>`<div class="vine-insight-bar"><div><span>${escapeHTML(x.name)}</span><strong>${x.count}</strong></div><i><b style="width:${Math.round(x.count/maxStaff*100)}%"></b></i></div>`).join("")||'<p>No staff performance data yet.</p>'}</div><div><h4>Top customers by recorded spend</h4>${topCustomers.map(x=>`<div class="vine-campaign-item"><strong>${escapeHTML(x.customer.name)}</strong><b>${money(x.metrics.spend)}</b></div>`).join("")||'<p>No customer spending data yet.</p>'}</div></div>
       <p class="vine-growth-note">Revenue is based on recorded sales and paid invoices. VINE does not label this as net profit because product-level cost allocation is not yet recorded consistently.</p>`;
+}
+
+
+/* CUSTOMER REVIEWS & RATINGS */
+
+function vineCustomerReviewLink() {
+    const reviewPath = window.location.pathname.replace(/dashboard\.html$/i, "review.html");
+    const url = new URL(reviewPath, window.location.origin);
+    url.searchParams.set("business", businessId || "");
+    url.searchParams.set("name", settings.name || "Your beauty business");
+    return url.toString();
+}
+
+async function vineCopyCustomerReviewLink() {
+    const link = vineCustomerReviewLink();
+    const field = document.getElementById("vineReviewShareLink");
+    if (field) field.value = link;
+    try {
+        await navigator.clipboard.writeText(link);
+        alert("Customer review link copied. Share it with your customers!");
+    } catch (error) {
+        if (field) {
+            field.focus();
+            field.select();
+            alert("Select and copy the review link from the box.");
+        } else {
+            prompt("Copy your customer review link:", link);
+        }
+    }
+}
+
+function renderCustomerReviews() {
+    const list = document.getElementById("vineCustomerReviewsList");
+    if (!list) return;
+    const published = customerReviews.filter(review => review.status === "published");
+    const pending = customerReviews.filter(review => review.status === "pending");
+    const average = published.length
+        ? (published.reduce((sum, review) => sum + Number(review.rating || 0), 0) / published.length).toFixed(1)
+        : "—";
+    const averageEl = document.getElementById("vineReviewAverage");
+    const publishedEl = document.getElementById("vineReviewPublishedCount");
+    const pendingEl = document.getElementById("vineReviewPendingCount");
+    const linkEl = document.getElementById("vineReviewShareLink");
+    if (averageEl) averageEl.textContent = average + (published.length ? " / 5" : "");
+    if (publishedEl) publishedEl.textContent = published.length;
+    if (pendingEl) pendingEl.textContent = pending.length;
+    if (linkEl) linkEl.value = vineCustomerReviewLink();
+
+    if (!customerReviews.length) {
+        list.innerHTML = '<div class="vine-review-empty"><strong>No reviews yet</strong><p>Copy your review link and share it with customers after their appointments.</p></div>';
+        return;
+    }
+
+    list.innerHTML = customerReviews.map(review => {
+        const rating = Math.max(0, Math.min(5, Number(review.rating || 0)));
+        const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+        const status = review.status || "pending";
+        const date = review.created_at ? new Date(review.created_at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" }) : "";
+        const safeId = escapeHTML(review.id);
+        const nextAction = status === "published"
+            ? '<button class="action-btn" onclick="vineSetCustomerReviewStatus(\'' + safeId + '\',\'hidden\')">Hide review</button>'
+            : '<button class="action-btn" onclick="vineSetCustomerReviewStatus(\'' + safeId + '\',\'published\')">Publish review</button>';
+        return '<article class="vine-review-card">' +
+            '<div class="vine-review-card-head"><div><strong>' + escapeHTML(review.customer_name) + '</strong><span class="vine-review-service">' + escapeHTML(review.service_name) + ' · ' + escapeHTML(date) + '</span></div>' +
+            '<span class="vine-review-status ' + escapeHTML(status) + '">' + escapeHTML(status) + '</span></div>' +
+            '<div class="vine-review-stars" aria-label="' + rating + ' out of 5 stars">' + stars + '</div>' +
+            '<p class="vine-review-text">' + escapeHTML(review.review_text) + '</p>' +
+            '<label for="vineReviewReply_' + safeId + '">Your response</label>' +
+            '<textarea id="vineReviewReply_' + safeId + '" rows="2" maxlength="1200" placeholder="Thank the customer or respond to their feedback...">' + escapeHTML(review.owner_reply || "") + '</textarea>' +
+            '<div class="vine-review-actions"><button class="action-btn" onclick="vineSaveCustomerReviewReply(\'' + safeId + '\')">Save response</button>' +
+            nextAction + '<button class="action-btn danger" onclick="vineDeleteCustomerReview(\'' + safeId + '\')">Delete</button></div>' +
+            (review.owner_reply ? '<div class="vine-review-owner-reply"><strong>Your response</strong><p>' + escapeHTML(review.owner_reply) + '</p></div>' : "") +
+            '</article>';
+    }).join("");
+}
+
+async function vineSetCustomerReviewStatus(id, status) {
+    if (!["published", "hidden"].includes(status)) return;
+    try {
+        await updateRow("customer_reviews", id, { status: status });
+        await loadCloudData();
+        renderCustomerReviews();
+    } catch (error) {
+        alert("Could not update review: " + error.message);
+    }
+}
+
+async function vineSaveCustomerReviewReply(id) {
+    const field = document.getElementById("vineReviewReply_" + id);
+    if (!field) return;
+    const reply = field.value.trim();
+    if (reply.length > 1200) return alert("Your response is too long.");
+    try {
+        await updateRow("customer_reviews", id, {
+            owner_reply: reply || null,
+            replied_at: reply ? new Date().toISOString() : null
+        });
+        await loadCloudData();
+        renderCustomerReviews();
+        alert("Your response has been saved.");
+    } catch (error) {
+        alert("Could not save response: " + error.message);
+    }
+}
+
+async function vineDeleteCustomerReview(id) {
+    if (!confirm("Delete this customer review permanently?")) return;
+    try {
+        await deleteRow("customer_reviews", id);
+        await loadCloudData();
+        renderCustomerReviews();
+    } catch (error) {
+        alert("Could not delete review: " + error.message);
+    }
 }

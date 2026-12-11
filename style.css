@@ -1985,3 +1985,37 @@ body.vine-compact-sidebar .main-content{margin-left:86px}
 body.vine-compact-sidebar .sidebar-brand{justify-content:center}
 body.vine-reduce-motion *,body.vine-reduce-motion *::before,body.vine-reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 @media(max-width:760px){body.vine-compact-sidebar .sidebar{width:255px}body.vine-compact-sidebar .main-content{margin-left:0}body.vine-compact-sidebar .sidebar .nav-label,body.vine-compact-sidebar .sidebar .business-label{display:initial!important}}
+
+
+/* CUSTOMER REVIEWS & RATINGS */
+.vine-review-share,.vine-review-list-panel{padding:22px;margin:18px 0}
+.vine-review-share h3,.vine-review-list-heading h3{margin:0 0 7px;color:#14243d;font-size:17px}
+.vine-review-share p,.vine-review-list-heading p{margin:0 0 14px;color:#718096;font-size:13px;line-height:1.55}
+.vine-review-link-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 9px}
+.vine-review-link-row input{flex:1 1 260px;min-width:0;padding:12px;border:1px solid #e2e7ef;border-radius:9px;background:#f8fafc;color:#34445b}
+.vine-review-share small{display:block;color:#8490a3;font-size:11px;line-height:1.5}
+.vine-review-list-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}
+.vine-customer-reviews-list{display:grid;gap:13px}
+.vine-review-card{padding:17px;border:1px solid #edf0f5;border-radius:13px;background:#fff}
+.vine-review-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.vine-review-card-head strong{display:block;color:#14243d;font-size:14px}
+.vine-review-service{display:block;color:#8792a5;font-size:11px;margin-top:4px}
+.vine-review-status{display:inline-flex;padding:5px 9px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:10px;font-weight:800;text-transform:capitalize}
+.vine-review-status.published{background:#ecfdf3;color:#15803d}
+.vine-review-status.pending{background:#fff7ed;color:#c2410c}
+.vine-review-status.hidden{background:#f1f5f9;color:#64748b}
+.vine-review-stars{color:#e5a000;letter-spacing:2px;font-size:19px;margin:12px 0 5px}
+.vine-review-text{color:#435168;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.vine-review-card>label{display:block;color:#536176;font-size:11px;font-weight:700;margin:13px 0 6px}
+.vine-review-card textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e2e7ef;border-radius:9px;font:inherit;font-size:13px;resize:vertical}
+.vine-review-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.vine-review-actions .danger{color:#b42318;border-color:#f3c4c0}
+.vine-review-owner-reply{margin-top:12px;padding:11px 13px;border-radius:9px;background:#fff0f5;color:#4b5870;font-size:12px}
+.vine-review-owner-reply p{margin:5px 0 0;white-space:pre-wrap}
+.vine-review-empty{padding:28px 18px;text-align:center;border:1px dashed #dce2eb;border-radius:12px;color:#718096;font-size:13px}
+.vine-review-empty strong{display:block;color:#14243d;margin-bottom:6px}
+.vine-review-empty p{margin:0;line-height:1.5}
+body.vine-dark .vine-review-card{background:#1c2637;border-color:#354155}
+body.vine-dark .vine-review-card-head strong,body.vine-dark .vine-review-text{color:#e8edf5}
+body.vine-dark .vine-review-card textarea,body.vine-dark .vine-review-link-row input{background:#111827;color:#e8edf5;border-color:#46536a}
+@media(max-width:600px){.vine-review-share,.vine-review-list-panel{padding:15px}.vine-review-link-row{align-items:stretch;flex-direction:column}.vine-review-link-row button{width:100%}.vine-review-card{padding:14px}}
