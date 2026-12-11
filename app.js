@@ -1198,6 +1198,7 @@ async function addStaff() {
         const role = await vineFormSelect("Choose employee role", [
             { value: "Stylist", label: "Stylist" }, { value: "Barber", label: "Barber" },
             { value: "Beautician", label: "Beautician" }, { value: "Nail Technician", label: "Nail Technician" },
+            { value: "Lash Tech", label: "Lash Tech" }, { value: "Ear Piercing", label: "Ear Piercing" },
             { value: "Makeup Artist", label: "Makeup Artist" }, { value: "Receptionist", label: "Receptionist" },
             { value: "Manager", label: "Manager" }, { value: "Other", label: "Other" }
         ]);
