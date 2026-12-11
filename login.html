@@ -335,71 +335,48 @@ retrySessionBtn.addEventListener("click", restoreExistingLogin);
 
 loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-
-    if (!supabase) {
-        showMessage("VINE could not connect to Supabase. Please check your internet connection.");
-        return;
-    }
-
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    message.style.display = "none";
+    sessionStatus.style.display = "block";
+    sessionStatus.textContent = "Signing in securely... please wait.";
     loginBtn.disabled = true;
     loginBtn.textContent = "Signing in...";
-
     try {
+        if (!supabase) throw new Error("VINE could not connect to Supabase. Check your internet connection.");
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-
         const user = data.user;
         if (!user || !user.email_confirmed_at) {
             await supabase.auth.signOut({ scope: "local" });
-            showMessage("Please confirm your email address before logging in.");
-            return;
+            throw new Error("Please confirm your email address before logging in.");
         }
-
-        const { data: business, error: businessError } = await supabase
-            .from("businesses")
-            .select("id")
-            .eq("owner_id", user.id)
-            .maybeSingle();
+        sessionStatus.textContent = "Checking your VINE business account...";
+        const { data: business, error: businessError } = await supabase.from("businesses").select("id").eq("owner_id", user.id).maybeSingle();
         if (businessError) throw businessError;
-        if (!business) throw new Error("No VINE business profile was found for this account. Please contact VINE support.");
-
-        const { data: activeLicense, error: licenseError } = await supabase
-            .from("vine_licenses")
-            .select("id")
-            .eq("business_id", business.id)
-            .eq("status", "active")
-            .limit(1)
-            .maybeSingle();
+        if (!business) throw new Error("Your login was accepted, but no VINE business profile was found. Please contact VINE support.");
+        sessionStatus.textContent = "Checking your permanent VINE licence...";
+        const { data: activeLicense, error: licenseError } = await supabase.from("vine_licenses").select("id").eq("business_id", business.id).eq("status", "active").limit(1).maybeSingle();
         if (licenseError) throw licenseError;
-
         if (!activeLicense) {
-            const { data: license, error: statusError } = await supabase
-                .from("vine_licenses")
-                .select("status")
-                .eq("business_id", business.id)
-                .order("created_at", { ascending: false })
-                .limit(1)
-                .maybeSingle();
-            if (statusError) throw statusError;
-
             await supabase.auth.signOut({ scope: "local" });
-            if (license?.status === "suspended") {
-                showMessage("This VINE account is suspended. Please contact VINE support.");
-            } else {
-                showMessage("Your VINE account is registered. Please arrange payment. Permanent access will begin after VINE confirms payment.");
-            }
-            return;
+            throw new Error("Your account is registered, but its permanent licence is not active yet. Please contact VINE support after payment.");
         }
-
         localStorage.setItem("vineBusinessId", business.id);
-        sessionStatus.style.display = "block";
-        sessionStatus.textContent = "Login successful. VINE will remember this device, so you won't need to enter your password every time.";
-        window.location.replace("dashboard.html");
+        const { data: verifiedSession, error: verifyError } = await supabase.auth.getSession();
+        if (verifyError) throw verifyError;
+        if (!verifiedSession.session) throw new Error("Your login session could not be saved on this device. Please allow site storage and try again.");
+        sessionStatus.textContent = "Login successful. Opening your VINE dashboard...";
+        passwordInput.value = "";
+        window.location.assign(new URL("dashboard.html", window.location.href).href);
     } catch (error) {
         console.error("VINE login error:", error);
-        showMessage(error.message || "Login failed. Please check your details and try again.");
+        sessionStatus.style.display = "none";
+        showMessage(error.message || "Login failed. Please try again.");
+        passwordInput.value = "";
+        emailInput.value = email;
     } finally {
         loginBtn.disabled = false;
         loginBtn.textContent = "Login to Your Account";
