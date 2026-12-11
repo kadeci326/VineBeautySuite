@@ -326,7 +326,10 @@ async function restoreExistingLogin() {
         showLoginForm();
     } catch (error) {
         console.warn("VINE saved-session check failed:", error);
-        showRestoreError("We found a saved login, but couldn't verify it just now. Check your internet connection and try again. You do not need to enter your password yet.");
+        showRestoreError("We couldn't verify the saved login. You can still sign in below, or try checking the saved login again.");
+        // Never leave the user trapped behind the saved-session check.
+        loginForm.style.display = "block";
+        registerLinks.style.display = "block";
     }
 }
 
