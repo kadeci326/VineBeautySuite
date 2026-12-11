@@ -1072,7 +1072,8 @@ async function copyVineSupportRequest(){
 
         try {
             if (window.vineSupabase) {
-                await window.vineSupabase.auth.signOut();
+                const { error } = await window.vineSupabase.auth.signOut({ scope: "local" });
+                if (error) throw error;
             }
 
             localStorage.removeItem("vineBusinessId");
