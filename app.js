@@ -616,7 +616,7 @@ function renderAppointmentCalendar() {
         upcoming.innerHTML = next.length ? next.map(item =>
             '<div class="vine-upcoming-item"><div class="vine-upcoming-avatar">' + escapeHTML(String(item.customer || "?").trim().charAt(0).toUpperCase()) + '</div><div class="vine-upcoming-details"><strong>' + escapeHTML(item.customer) + '</strong><small>' +
             escapeHTML(item.service) + ' · ' + escapeHTML(item.staff) + '</small></div><div class="vine-upcoming-time"><strong>' +
-            escapeHTML(item.time) + '</strong><small>' + escapeHTML(item.date) + '</small></div><button type="button" class="vine-whatsapp-btn vine-upcoming-whatsapp" onclick="vineOpenAppointmentWhatsApp(\'' + escapeHTML(item.id) + '\')">WhatsApp</button></div>'
+            escapeHTML(item.time) + '</strong><small>' + escapeHTML(item.date) + '</small></div><button type="button" class="vine-whatsapp-btn vine-upcoming-whatsapp" onclick="vineOpenAppointmentWhatsApp(\'' + escapeHTML(item.id) + '\')">Send Confirmation</button></div>'
         ).join("") : '<div class="vine-upcoming-empty"><span>✦</span><strong>No upcoming bookings</strong><small>New appointments will appear here.</small></div>';
     }
 }
@@ -644,13 +644,18 @@ function vineOpenAppointmentWhatsApp(id) {
     }
     const businessName = settings.name || "our salon";
     const dateText = item.date ? new Date(item.date + "T00:00:00").toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : item.date;
-    const greeting = item.status === "Confirmed" ? "Hello " + item.customer + "! Your appointment is confirmed." : "Hello " + item.customer + "! This is a reminder about your appointment.";
+    const greeting = "Hello " + item.customer + ",";
+    const bookingStatus = item.status === "Confirmed"
+        ? "Your appointment is confirmed."
+        : "We have received your appointment request and look forward to welcoming you.";
     const message = greeting + "\n\n" +
+        "Thank you for booking with " + businessName + "! ❤️\n\n" +
+        bookingStatus + "\n\n" +
         "Service: " + item.service + "\n" +
         "Date: " + dateText + "\n" +
         "Time: " + item.time + "\n" +
         "Team member: " + item.staff + "\n\n" +
-        "We look forward to seeing you!\n" + businessName;
+        "If you need to make any changes, please contact us. Thank you for choosing us!";
     const url = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
     window.open(url, "_blank", "noopener,noreferrer");
 }
@@ -690,7 +695,7 @@ function renderAppointments() {
                     <button class="action-btn" onclick="editAppointment('${escapeHTML(item.id)}')">Edit</button>
                     <button class="action-btn" onclick="changeAppointmentStatus('${escapeHTML(item.id)}')">Status</button>
                     <button class="action-btn" style="color:#b42318;border-color:#f2c6c2" onclick="deleteAppointment('${escapeHTML(item.id)}')">Delete</button>
-                    <button type="button" class="vine-whatsapp-btn vine-whatsapp-inline" onclick="vineOpenAppointmentWhatsApp('${escapeHTML(item.id)}')">WhatsApp</button>
+                    <button type="button" class="vine-whatsapp-btn vine-whatsapp-inline" onclick="vineOpenAppointmentWhatsApp('${escapeHTML(item.id)}')">Send Confirmation</button>
                 </div>
             </td>
             <td class="vine-whatsapp-cell">
