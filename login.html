@@ -193,7 +193,7 @@
             >
         </div>
 
-        <button type="button" id="loginBtn">
+        <button type="submit" id="loginBtn">
             Login to Your Account
         </button>
 
@@ -290,16 +290,11 @@ async function restoreExistingLogin() {
             return;
         }
 
-        const { data: activeLicense, error: licenseError } = await supabase
-            .from("vine_licenses")
-            .select("id,status")
-            .eq("business_id", business.id)
-            .eq("status", "active")
-            .limit(1)
-            .maybeSingle();
+        const { data: hasActiveLicense, error: licenseError } = await supabase
+            .rpc("vine_has_active_license", { p_business_id: business.id });
         if (licenseError) throw licenseError;
 
-        if (activeLicense) {
+        if (hasActiveLicense === true) {
             localStorage.setItem("vineBusinessId", business.id);
             sessionStatus.textContent = "You're signed in. Opening your VINE dashboard...";
             window.location.replace("dashboard.html");
@@ -333,7 +328,8 @@ async function restoreExistingLogin() {
 
 retrySessionBtn.addEventListener("click", restoreExistingLogin);
 
-loginBtn.addEventListener("click", async function() {
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
     const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById("password");
     const email = emailInput.value.trim();
@@ -358,12 +354,14 @@ loginBtn.addEventListener("click", async function() {
         if (businessError) throw businessError;
         if (!business) throw new Error("Your login was accepted, but no VINE business profile was found. Please contact VINE support.");
         sessionStatus.textContent = "Checking your permanent VINE licence...";
-        const { data: activeLicense, error: licenseError } = await supabase.from("vine_licenses").select("id").eq("business_id", business.id).eq("status", "active").limit(1).maybeSingle();
+        const { data: hasActiveLicense, error: licenseError } = await supabase
+            .rpc("vine_has_active_license", { p_business_id: business.id });
         if (licenseError) throw licenseError;
-        if (!activeLicense) {
+        if (hasActiveLicense !== true) {
             await supabase.auth.signOut({ scope: "local" });
             throw new Error("Your account is registered, but its permanent licence is not active yet. Please contact VINE support after payment.");
         }
+
         localStorage.setItem("vineBusinessId", business.id);
         const { data: verifiedSession, error: verifyError } = await supabase.auth.getSession();
         if (verifyError) throw verifyError;
