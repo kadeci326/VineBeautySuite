@@ -127,16 +127,12 @@ async function initializeVine() {
         localStorage.setItem("vineBusinessId", businessId);
 
         // Permanent VINE access is controlled by the owner-issued licence.
-        const { data: activeLicense, error: licenseError } = await supabase
-            .from("vine_licenses")
-            .select("id,status")
-            .eq("business_id", businessId)
-            .eq("status", "active")
-            .maybeSingle();
+        const { data: hasActiveLicense, error: licenseError } = await supabase
+            .rpc("vine_has_active_license", { p_business_id: businessId });
 
         if (licenseError) throw licenseError;
 
-        if (!activeLicense) {
+        if (hasActiveLicense !== true) {
             showAppError("This VINE account does not currently have an active permanent licence. Please contact the VINE administrator.");
             return;
         }
