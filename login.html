@@ -169,7 +169,7 @@
     <button type="button" id="retrySessionBtn" style="display:none;margin:0 0 18px;background:#14243d">Try saved login again</button>
     <div id="message" role="status" aria-live="polite"></div>
 
-    <form id="loginForm" onsubmit="event.preventDefault(); return false;">
+    <form id="loginForm" novalidate>
 
         <div class="form-group">
             <label for="email">Email Address</label>
@@ -193,7 +193,7 @@
             >
         </div>
 
-        <button type="submit" id="loginBtn">
+        <button type="button" id="loginBtn">
             Login to Your Account
         </button>
 
@@ -328,13 +328,14 @@ async function restoreExistingLogin() {
 
 retrySessionBtn.addEventListener("click", restoreExistingLogin);
 
-loginForm.addEventListener("submit", async function(event) {
+loginBtn.addEventListener("click", async function(event) {
     event.preventDefault();
     const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById("password");
     const email = emailInput.value.trim();
     const password = passwordInput.value;
     if (!email || !password) { showMessage("Please enter both your email and password."); return; }
+    if (!emailInput.checkValidity()) { showMessage("Please enter a valid email address."); emailInput.focus(); return; }
     message.style.display = "none";
     sessionStatus.style.display = "block";
     sessionStatus.textContent = "Signing in securely... please wait.";
@@ -376,6 +377,13 @@ loginForm.addEventListener("submit", async function(event) {
 
 // Show the sign-in form immediately. Do not block the page on saved-session recovery.
 showLoginForm();
+if (!supabase) showMessage("VINE could not load its secure sign-in service. Check your internet connection and reload this page.");
+loginForm.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        loginBtn.click();
+    }
+});
 </script>
 
 
