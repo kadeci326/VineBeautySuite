@@ -626,7 +626,7 @@ function renderAppointmentCalendar() {
         upcoming.innerHTML = next.length ? next.map(item =>
             '<div class="vine-upcoming-item"><div class="vine-upcoming-avatar">' + escapeHTML(String(item.customer || "?").trim().charAt(0).toUpperCase()) + '</div><div class="vine-upcoming-details"><strong>' + escapeHTML(item.customer) + '</strong><small>' +
             escapeHTML(item.service) + ' · ' + escapeHTML(item.staff) + '</small></div><div class="vine-upcoming-time"><strong>' +
-            escapeHTML(item.time) + '</strong><small>' + escapeHTML(item.date) + '</small></div><button type="button" class="vine-whatsapp-btn vine-upcoming-whatsapp" onclick="vineOpenAppointmentWhatsApp(\'' + escapeHTML(item.id) + '\')">Send Confirmation</button></div>'
+            escapeHTML(item.time) + '</strong><small>' + escapeHTML(item.date) + '</small></div><button type="button" class="vine-whatsapp-btn vine-upcoming-whatsapp" onclick="vineOpenAppointmentWhatsApp(\'' + escapeHTML(item.id) + '\')">Send Confirmation</button><button type="button" class="vine-whatsapp-btn vine-upcoming-whatsapp" onclick="vineSendAppointmentReminder(\'' + escapeHTML(item.id) + '\')">Send Reminder</button></div>'
         ).join("") : '<div class="vine-upcoming-empty"><span>✦</span><strong>No upcoming bookings</strong><small>New appointments will appear here.</small></div>';
     }
 }
@@ -670,6 +670,36 @@ function vineOpenAppointmentWhatsApp(id) {
     window.open(url, "_blank", "noopener,noreferrer");
 }
 
+/* WHATSAPP APPOINTMENT REMINDER — opens a ready-to-send reminder */
+function vineSendAppointmentReminder(id) {
+    const item = appointments.find(row => String(row.id) === String(id));
+    if (!item) {
+        alert("Appointment not found. Please refresh and try again.");
+        return;
+    }
+    if (item.status === "Cancelled") {
+        alert("This appointment is cancelled. A reminder cannot be sent.");
+        return;
+    }
+    const customer = customers.find(row => String(row.id) === String(item.customerId));
+    const number = vineWhatsAppNumber(customer?.phone || "");
+    if (!number || number.length < 11) {
+        alert("This customer does not have a valid phone number. Please update their phone number in Customer Management first.");
+        return;
+    }
+    const businessName = settings.name || "our salon";
+    const dateText = item.date ? new Date(item.date + "T00:00:00").toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : item.date;
+    const message = "Hello " + item.customer + "! ❤️\n\n" +
+        "A friendly reminder from " + businessName + " about your upcoming appointment.\n\n" +
+        "Service: " + item.service + "\n" +
+        "Date: " + dateText + "\n" +
+        "Time: " + item.time + "\n" +
+        "Team member: " + item.staff + "\n\n" +
+        "We look forward to seeing you! Please reply to this message if you need to make any changes. Thank you!";
+    const url = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+
 /* APPOINTMENTS — SEARCH, FILTER, RESCHEDULE AND STATUS */
 
 function renderAppointments() {
@@ -707,10 +737,12 @@ function renderAppointments() {
                     <button class="action-btn" onclick="changeAppointmentStatus('${escapeHTML(item.id)}')">Status</button>
                     <button class="action-btn" style="color:#b42318;border-color:#f2c6c2" onclick="deleteAppointment('${escapeHTML(item.id)}')">Delete</button>
                     <button type="button" class="vine-whatsapp-btn vine-whatsapp-inline" onclick="vineOpenAppointmentWhatsApp('${escapeHTML(item.id)}')">Send Confirmation</button>
+                    <button type="button" class="vine-whatsapp-btn vine-whatsapp-inline" onclick="vineSendAppointmentReminder('${escapeHTML(item.id)}')">Send Reminder</button>
                 </div>
             </td>
             <td class="vine-whatsapp-cell">
                 <button type="button" class="vine-whatsapp-btn" onclick="vineOpenAppointmentWhatsApp('${escapeHTML(item.id)}')"><span aria-hidden="true">●</span> WhatsApp</button>
+                <button type="button" class="vine-whatsapp-btn" onclick="vineSendAppointmentReminder('${escapeHTML(item.id)}')">Remind</button>
             </td>
         </tr>
     `).join("") || emptyRow(7, search || statusFilter || dateFilter ? "No appointments match these filters." : "No appointments available.");

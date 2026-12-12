@@ -1,4 +1,4 @@
-const CACHE_NAME = "vine-beautysuite-v72";
+const CACHE_NAME = "vine-beautysuite-v73";
 const APP_SHELL = ["./", "./index.html", "./register.html", "./login.html", "./login.js", "./dashboard.html", "./review.html", "./booking.html", "./vine-admin.html", "./manifest.json", "./vine-admin-manifest.json", "./vine-icon.svg", "./vine-admin-icon-192.png", "./vine-admin-icon-512.png", "./style.css", "./supabase-config.js", "./app.js", "./review-portal.js", "./booking.js", "./booking-portal.js", "./whatsapp.js", "./mpesa.js", "./mpesa-history.js"];
 
 self.addEventListener("install", event => {
