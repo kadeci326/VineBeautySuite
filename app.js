@@ -626,7 +626,7 @@ function renderAppointmentCalendar() {
         upcoming.innerHTML = next.length ? next.map(item =>
             '<div class="vine-upcoming-item"><div class="vine-upcoming-avatar">' + escapeHTML(String(item.customer || "?").trim().charAt(0).toUpperCase()) + '</div><div class="vine-upcoming-details"><strong>' + escapeHTML(item.customer) + '</strong><small>' +
             escapeHTML(item.service) + ' · ' + escapeHTML(item.staff) + '</small></div><div class="vine-upcoming-time"><strong>' +
-            escapeHTML(item.time) + '</strong><small>' + escapeHTML(item.date) + '</small></div><button type="button" class="vine-whatsapp-btn vine-upcoming-whatsapp" onclick="vineOpenAppointmentWhatsApp(\'' + escapeHTML(item.id) + '\')">Send Confirmation</button><button type="button" class="vine-whatsapp-btn vine-upcoming-whatsapp" onclick="vineSendAppointmentReminder(\'' + escapeHTML(item.id) + '\')">Send Reminder</button></div>'
+            escapeHTML(item.time) + '</strong><small>' + escapeHTML(item.date) + '</small></div><button type="button" class="vine-whatsapp-btn vine-upcoming-whatsapp" onclick="vineOpenAppointmentWhatsApp(\'' + escapeHTML(item.id) + '\')">Send Confirmation</button><button type="button" class="vine-whatsapp-btn vine-upcoming-whatsapp" onclick="vineSendAppointmentReminder(\'' + escapeHTML(item.id) + '\')">Send Reminder</button><button type="button" class="vine-whatsapp-btn vine-upcoming-whatsapp" onclick="vineNotifyAssignedStaff(\'' + escapeHTML(item.id) + '\')">Notify Staff</button></div>'
         ).join("") : '<div class="vine-upcoming-empty"><span>✦</span><strong>No upcoming bookings</strong><small>New appointments will appear here.</small></div>';
     }
 }
@@ -700,6 +700,34 @@ function vineSendAppointmentReminder(id) {
     window.open(url, "_blank", "noopener,noreferrer");
 }
 
+/* WHATSAPP STAFF BOOKING NOTIFICATION — opens a ready-to-send message */
+function vineNotifyAssignedStaff(id) {
+    const item = appointments.find(row => String(row.id) === String(id));
+    if (!item) { alert("Appointment not found. Please refresh and try again."); return; }
+    if (!item.staffId) {
+        alert("No team member is assigned to this appointment yet. Edit the appointment and assign a staff member first.");
+        return;
+    }
+    const employee = staff.find(row => String(row.id) === String(item.staffId));
+    const number = vineWhatsAppNumber(employee?.phone || "");
+    if (!employee || !number || number.length < 11) {
+        alert("The assigned staff member does not have a valid phone number. Update their number in Staff Management first.");
+        return;
+    }
+    const customer = customers.find(row => String(row.id) === String(item.customerId));
+    const customerNumber = customer?.phone || "Not provided";
+    const dateText = item.date ? new Date(item.date + "T00:00:00").toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : item.date;
+    const message = "Hello " + employee.name + "! 👋\n\n" +
+        "You have a new appointment booking at " + (settings.name || "the business") + ".\n\n" +
+        "Customer: " + item.customer + "\n" +
+        "Service: " + item.service + "\n" +
+        "Date: " + dateText + "\n" +
+        "Time: " + item.time + "\n" +
+        "Customer phone: " + customerNumber + "\n\n" +
+        "Please confirm your availability with the business. Thank you!";
+    window.open("https://wa.me/" + number + "?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
+}
+
 /* APPOINTMENTS — SEARCH, FILTER, RESCHEDULE AND STATUS */
 
 function renderAppointments() {
@@ -738,11 +766,13 @@ function renderAppointments() {
                     <button class="action-btn" style="color:#b42318;border-color:#f2c6c2" onclick="deleteAppointment('${escapeHTML(item.id)}')">Delete</button>
                     <button type="button" class="vine-whatsapp-btn vine-whatsapp-inline" onclick="vineOpenAppointmentWhatsApp('${escapeHTML(item.id)}')">Send Confirmation</button>
                     <button type="button" class="vine-whatsapp-btn vine-whatsapp-inline" onclick="vineSendAppointmentReminder('${escapeHTML(item.id)}')">Send Reminder</button>
+                    <button type="button" class="vine-whatsapp-btn vine-whatsapp-inline" onclick="vineNotifyAssignedStaff('${escapeHTML(item.id)}')">Notify Staff</button>
                 </div>
             </td>
             <td class="vine-whatsapp-cell">
                 <button type="button" class="vine-whatsapp-btn" onclick="vineOpenAppointmentWhatsApp('${escapeHTML(item.id)}')"><span aria-hidden="true">●</span> WhatsApp</button>
                 <button type="button" class="vine-whatsapp-btn" onclick="vineSendAppointmentReminder('${escapeHTML(item.id)}')">Remind</button>
+                <button type="button" class="vine-whatsapp-btn" onclick="vineNotifyAssignedStaff('${escapeHTML(item.id)}')">Staff</button>
             </td>
         </tr>
     `).join("") || emptyRow(7, search || statusFilter || dateFilter ? "No appointments match these filters." : "No appointments available.");
